@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Hypothesis Testing Bible</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,600;8..60,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap');
+
+  :root {
+    --core-blue: #1B4F72;
+    --core-bg: #D6EAF8;
+    --mod-green: #1E8449;
+    --mod-bg: #D5F5E3;
+    --warn-red: #922B21;
+    --warn-bg: #FADBD8;
+    --note-gold: #7D6608;
+    --note-bg: #FEF9E7;
+    --panel-purple: #6C3483;
+    --panel-bg: #E8DAEF;
+    --link-gray: #566573;
+    --text: #2C3E50;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    color: var(--text);
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    line-height: 1.65;
+    background: #FDFEFE;
+  }
+
+  h1 { font-size: 2.2rem; color: var(--core-blue); margin-bottom: 0.2em; }
+  h1 + .subtitle { font-size: 1.15rem; color: var(--link-gray); margin-bottom: 2rem; font-style: italic; }
+  h2 { font-size: 1.5rem; color: var(--core-blue); margin: 2.8rem 0 1rem; border-bottom: 2px solid var(--core-bg); padding-bottom: 0.3em; }
+  h3 { font-size: 1.15rem; margin: 1.4rem 0 0.5rem; color: var(--text); }
+  h4 { font-size: 1.0rem; margin: 1rem 0 0.4rem; color: var(--link-gray); }
+
+  p { margin: 0.6em 0; }
+
+  .box {
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 1.2rem 0;
+    border-left: 5px solid;
+  }
+  .box-title {
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 0.5em;
+  }
+
+  .core   { background: var(--core-bg);   border-color: var(--core-blue); }
+  .core .box-title { color: var(--core-blue); }
+  .mod    { background: var(--mod-bg);    border-color: var(--mod-green); }
+  .mod .box-title { color: var(--mod-green); }
+  .warn   { background: var(--warn-bg);   border-color: var(--warn-red); }
+  .warn .box-title { color: var(--warn-red); }
+  .note   { background: var(--note-bg);   border-color: var(--note-gold); }
+  .note .box-title { color: var(--note-gold); }
+  .panel  { background: var(--panel-bg);  border-color: var(--panel-purple); }
+  .panel .box-title { color: var(--panel-purple); }
+
+  .change { color: var(--mod-green); font-weight: 600; }
+  .change::before { content: "⟹ "; font-weight: 700; }
+  .why { color: var(--link-gray); font-style: italic; }
+  .why::before { content: "Why: "; font-weight: 600; font-style: normal; }
+  .what::before { content: "What changes: "; font-weight: 600; color: var(--mod-green); }
+
+  .equiv-note {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-red);
+    border-radius: 4px;
+    padding: 0.6em 1em;
+    margin: 0.8em 0;
+    font-size: 0.95rem;
+  }
+  .equiv-note strong { color: var(--warn-red); }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+  }
+  th, td {
+    border: 1px solid #D5D8DC;
+    padding: 0.5em 0.8em;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #EBF5FB; font-family: 'Source Sans 3', sans-serif; font-weight: 600; }
+  tr:nth-child(even) { background: #F8F9F9; }
+
+  .toc {
+    background: #F4F6F7;
+    border-radius: 8px;
+    padding: 1.2rem 1.5rem;
+    margin: 1.5rem 0 2rem;
+  }
+  .toc a { color: var(--core-blue); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .toc ul { list-style: none; padding-left: 0; }
+  .toc li { padding: 0.25em 0; }
+  .toc li::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--core-blue); border-radius: 50%; margin-right: 0.6em; vertical-align: middle; }
+
+  ul.compact { margin: 0.4em 0; padding-left: 1.5em; }
+  ul.compact li { margin: 0.25em 0; }
+  ol.compact { margin: 0.4em 0; padding-left: 1.5em; }
+  ol.compact li { margin: 0.25em 0; }
+
+  .section-intro { font-size: 1.05rem; color: var(--link-gray); margin-bottom: 1.2rem; }
+
+  @media print {
+    body { max-width: none; padding: 1cm; font-size: 10pt; }
+    .box { break-inside: avoid; }
+    h2 { break-before: page; }
+  }
+</style>
+</head>
+<body>
+
+<h1>The Hypothesis Testing Bible</h1>
+<p class="subtitle">Every test is a quadratic form. Once you see that, nothing surprises you.</p>
+
+<div class="box note">
+  <div class="box-title">How to read this document</div>
+  <p><strong style="color:var(--core-blue);">Blue boxes</strong> are root concepts &mdash; the formulas everything else is a modification of.
+  <strong style="color:var(--mod-green);">Green boxes</strong> show what happens when one assumption changes.
+  <strong style="color:var(--warn-red);">Red boxes</strong> highlight equivalences ("these two things you thought were different are the same") and traps.
+  <strong style="color:var(--note-gold);">Yellow boxes</strong> are conceptual notes &mdash; the "wait, why?" moments.
+  <strong style="color:var(--panel-purple);">Purple boxes</strong> are special applications (IV-robust tests, etc.).
+  Arrows ($\Longrightarrow$) tell you exactly what changed from one box to the next.</p>
+</div>
+
+<nav class="toc">
+  <ul>
+    <li><a href="#skeleton">1. The anatomy of every test</a></li>
+    <li><a href="#wald">2. Root: Wald, t, F &mdash; the linear-model trio</a></li>
+    <li><a href="#distros">3. Why $\chi^2$, $F$, $t$, $N$ &mdash; and how they nest</a></li>
+    <li><a href="#trinity">4. The Holy Trinity: Wald, LR, LM</a></li>
+    <li><a href="#spec">5. Specification tests: when the test is about your assumptions</a></li>
+    <li><a href="#iv">6. IV-specific tests: Anderson&ndash;Rubin and weak-instrument robustness</a></li>
+    <li><a href="#cp">7. Mallows $C_p$: why it isn't a hypothesis test</a></li>
+    <li><a href="#ci">8. Confidence intervals: the dual of tests</a></li>
+    <li><a href="#delta">9. The delta method</a></li>
+    <li><a href="#patterns">10. What each R300 question is really asking</a></li>
+    <li><a href="#reject">11. When is rejecting good vs bad?</a></li>
+    <li><a href="#ref">12. Quick reference table</a></li>
+  </ul>
+</nav>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="skeleton">1. The Anatomy of Every Test</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<p class="section-intro">Before any specific test, internalise the shape they all share.</p>
+
+<div class="box core">
+  <div class="box-title">Root: Every hypothesis test is the same five-step ritual</div>
+
+  <p>You have data, an estimator $\hat\theta$, and a claim $H_0$ about the truth. You want to know whether the data is so far from what $H_0$ predicts that you can reasonably reject $H_0$. The whole apparatus &mdash; $z$, $t$, $F$, $\chi^2$, Wald, LR, LM, Hausman, Sargan, Anderson&ndash;Rubin &mdash; is just different ways to <em>measure that distance</em> and turn it into a probability statement.</p>
+
+  <p>Every test you ever build follows the same five steps:</p>
+
+  <ol class="compact">
+    <li>State the null $H_0$ and the alternative $H_1$.</li>
+    <li>Pick a test statistic $T$ &mdash; some function of the data that is <em>large</em> when $H_0$ is far from the truth.</li>
+    <li>Find the distribution of $T$ <em>under $H_0$</em>. This is the hard step. It is usually $\chi^2$, $F$, $t$, or $N$, depending on what assumptions you can make.</li>
+    <li>Pick a critical value $c$ such that $P(T &gt; c \mid H_0) = \alpha$ (your tolerance for a false rejection, the <em>size</em> of the test).</li>
+    <li>Reject $H_0$ if the observed $T &gt; c$.</li>
+  </ol>
+
+  <p>Step 3 is where all the cleverness lives. CLT gives you asymptotic normality. Normality of the errors gives you exact $t$ and $F$. The delta method propagates normality through nonlinear functions. The sandwich estimator keeps step 3 valid under heteroskedasticity. <strong>Almost every theorem in econometrics is in service of step 3.</strong></p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Two meanings of "size" &mdash; don't confuse them</div>
+
+  <p><strong>The size of the test ($\alpha$)</strong> is your tolerance for a false rejection: 0.10, 0.05, 0.01. It's a probability you set in advance. The critical value is chosen to enforce this size: $P(T &gt; c \mid H_0) = \alpha$.</p>
+
+  <p><strong>The size of the test statistic</strong> is the actual number $T$ you computed: 2.4, 3.13, 35.14. You compare this against the critical value $c$.</p>
+
+  <p>"The test has size 5%" means $\alpha = 0.05$. "The Wald statistic is 3.13" means $T = 3.13$, which is bigger than the 10% critical value $c = 2.71$ but smaller than the 5% critical value $c = 3.84$.</p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Why "large $T$ = reject"</div>
+
+  <p>For Wald, LR, LM, and any $\chi^2$ or $F$ statistic, the test statistic is <em>non-negative by construction</em>. Wald and LM are quadratic forms (always $\geq 0$). LR is twice a log-likelihood difference (always $\geq 0$ because the unrestricted MLE has more freedom). They all live on the positive real line and follow $\chi^2$ or $F$ under $H_0$ &mdash; both one-sided distributions concentrated near zero.</p>
+
+  <p>So if $H_0$ is true, you expect $T$ to land in the bulk near zero (sampling noise). If $H_0$ is false, the data shows a real departure and $T$ grows. Large $T$ = "this would be a freak event under $H_0$" = reject.</p>
+
+  <p>The $t$-statistic is the exception &mdash; it's two-sided and signed. But $t^2$ is just the scalar Wald, so once you square, it lives in the positive tail like everything else. That's why $1.96^2 = 3.84$ is exactly the 5% critical value of $\chi^2(1)$: same test, two scalings.</p>
+</div>
+
+<div class="box warn">
+  <div class="box-title">Type I and Type II errors are not symmetric</div>
+
+  <p>The size $\alpha$ controls the <em>Type I</em> error rate: probability of rejecting $H_0$ when $H_0$ is true. You set this directly. Conventional choices are 5% or 10%.</p>
+
+  <p>The <em>Type II</em> error rate $\beta$ &mdash; probability of failing to reject $H_0$ when $H_1$ is true &mdash; is determined by sample size, effect size, and the test's design. You don't set it directly. The <em>power</em> of the test is $1 - \beta$.</p>
+
+  <p>The asymmetry has a practical consequence: <strong>"failed to reject" is not "accepted."</strong> A small noisy sample fails to reject almost any null, but that's evidence of low power, not evidence the null is true. Always ask: <em>could I have detected the alternative if it were true?</em></p>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="wald">2. The Root: Wald, $t$, $F$ &mdash; The Linear-Model Trio</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<p class="section-intro">In the linear model, three tests do almost all the work. They are not three different tests &mdash; they are <em>one</em> test, scaled three ways.</p>
+
+<div class="box core">
+  <div class="box-title">Root: The Wald test &mdash; "how far is $R\hat\beta$ from $q$, in units of its standard error?"</div>
+
+  <p>You have an estimate $\hat\beta$ and want to test the linear restriction $H_0: R\beta = q$, where $R$ is a $p \times k$ matrix encoding $p$ linear constraints. For instance:</p>
+  <table>
+    <tr><th>Hypothesis</th><th>$R$</th><th>$q$</th><th>$p$ (restrictions)</th></tr>
+    <tr><td>$\beta_2 = 0$</td><td>$(0\;\;1)$</td><td>$0$</td><td>1</td></tr>
+    <tr><td>$\beta_1 = \beta_2 = 0$</td><td>$\begin{pmatrix}1&0\\0&1\end{pmatrix}$</td><td>$\binom{0}{0}$</td><td>2</td></tr>
+    <tr><td>$\beta_1 = \beta_2$</td><td>$(1\;\;{-1})$</td><td>$0$</td><td>1</td></tr>
+    <tr><td>$\beta_1 = \beta_2 = \beta_3$</td><td>$\begin{pmatrix}1&-1&0\\0&1&-1\end{pmatrix}$</td><td>$\binom{0}{0}$</td><td>2 (not 3!)</td></tr>
+  </table>
+
+  <p>Note the last row: "three things equal" is <em>two</em> independent restrictions, not three. $p$ is the rank of $R$ &mdash; the number of independent constraints &mdash; and it is what determines the degrees of freedom of the limiting $\chi^2$.</p>
+
+  <h4>Where does the Wald formula come from?</h4>
+
+  <p>Under $H_0$, the deviation $R\hat\beta - q$ should be near zero, modulo sampling noise. By CLT, $R\hat\beta - q$ is asymptotically normal with mean zero and variance $R\,\text{Var}(\hat\beta)\,R'$. To turn this into a test statistic, standardise it &mdash; in the multivariate sense &mdash; by dividing by its variance:</p>
+
+  $$\boxed{W = (R\hat\beta - q)'\,\big[R\,\widehat{\text{Var}}(\hat\beta)\,R'\big]^{-1}\,(R\hat\beta - q) \;\xrightarrow{d}\; \chi^2(p)}$$
+
+  <p>This is the <em>multivariate analogue of $z^2$</em>. In the scalar case it collapses to $(\text{deviation})^2 / (\text{variance})$ &mdash; just a squared $z$-statistic. In the matrix case it weights the deviation vector by the inverse of its variance matrix. Either way, the structure is "deviation, scaled by uncertainty, squared."</p>
+
+  <h4>What assumptions do we need?</h4>
+
+  <p>Only that $\hat\beta$ is asymptotically normal: $\sqrt{n}(\hat\beta - \beta) \xrightarrow{d} N(0, V)$. This holds under the standard OLS assumptions <em>without</em> requiring normal errors &mdash; it's the CLT doing the work. You do need a consistent estimator of $\text{Var}(\hat\beta)$, and the choice of estimator matters: use White/robust SEs if errors are heteroskedastic, Newey&ndash;West if serially correlated, clustered if observations come in groups.</p>
+</div>
+
+<div class="box mod">
+  <div class="box-title">Modification 1: Scalar case ($p = 1$) $\Longrightarrow$ the $t$-statistic</div>
+
+  <p class="what">When there is only one restriction, the matrices collapse to scalars. $R\hat\beta - q$ is a single number, $R\,\widehat{\text{Var}}(\hat\beta)\,R'$ is a single number, and the quadratic form becomes a square.</p>
+
+  $$W = \frac{(R\hat\beta - q)^2}{\widehat{\text{Var}}(R\hat\beta)} = t^2, \qquad t = \frac{R\hat\beta - q}{se(R\hat\beta)}$$
+
+  <p>So the $t$-statistic is the <em>signed square root</em> of the scalar Wald. Squaring throws away the sign and lands you in the one-sided $\chi^2(1)$ world. Keeping the sign keeps you in the two-sided $N(0,1)$ world. Same test, two phrasings.</p>
+
+  <div class="equiv-note"><strong>Critical-value equivalence.</strong> A two-sided 5% $z$-test rejects when $|t| &gt; 1.96$. The corresponding $\chi^2(1)$ test rejects when $t^2 &gt; 1.96^2 = 3.84$. These are the same threshold, just expressed before and after squaring. So <em>$\chi^2(1)$ at 5% = $1.96^2$, $\chi^2(1)$ at 10% = $1.645^2 \approx 2.71$, $\chi^2(1)$ at 1% = $2.576^2 \approx 6.63$</em>. You don't need a separate $\chi^2$ table for one-restriction tests &mdash; just square the normal critical value.</div>
+</div>
+
+<div class="box mod">
+  <div class="box-title">Modification 2: Finite sample + homoskedastic + normal errors $\Longrightarrow$ the $F$-test</div>
+
+  <p class="what">Under homoskedasticity, $\widehat{\text{Var}}(\hat\beta) = \hat\sigma^2(X'X)^{-1}$. Plug this into the Wald and divide by $p$:</p>
+
+  $$F = \frac{W}{p} = \frac{(R\hat\beta - q)' [R(X'X)^{-1}R']^{-1}(R\hat\beta - q)/p}{\hat\sigma^2}$$
+
+  <h4>Why does $W = \mathrm{SSR}_R - \mathrm{SSR}_U$ when $\sigma^2$ is treated as known?</h4>
+
+  <p>This is one of the most-used algebraic facts in econometrics, and it's worth seeing the derivation once. The claim is:</p>
+
+  $$(R\hat\beta - q)'\,\big[R(X'X)^{-1}R'\big]^{-1}\,(R\hat\beta - q) = \mathrm{SSR}_R - \mathrm{SSR}_U$$
+
+  <p>The intuition: the Wald measures how far $\hat\beta$ is from the constraint, weighted by the precision matrix. The right-hand side measures how much the residual sum of squares grows when you impose the constraint. These are the same quantity because the unrestricted OLS $\hat\beta$ is the projection that <em>minimises</em> SSR, so any deviation from it (such as imposing $R\beta = q$) raises SSR by exactly the squared distance, weighted by the local curvature of the SSR surface &mdash; which is $R(X'X)^{-1}R'$.</p>
+
+  <p>Substituting, with $\hat\sigma^2 = \mathrm{SSR}_U/(n-k)$:</p>
+
+  $$F = \frac{(\mathrm{SSR}_R - \mathrm{SSR}_U)/p}{\mathrm{SSR}_U/(n-k)} \sim F(p,\, n-k) \quad \text{(exact, under normal errors)}$$
+
+  <p>So $F$ asks the same question as the Wald, but rephrased in terms of "how much worse does the model fit when I impose the restriction?" &mdash; because under homoskedasticity the two questions are the same.</p>
+
+  <div class="equiv-note"><strong>Wald = $p \cdot F$, exactly.</strong> They are the same statistic, scaled differently. As $n \to \infty$, $F(p, n-k) \to \chi^2(p)/p$, so $pF \to \chi^2(p) = W$. The $F$-distribution is the finite-sample version that accounts for the fact that $\hat\sigma^2$ in the denominator is itself estimated &mdash; more on this below.</div>
+</div>
+
+<div class="box note">
+  <div class="box-title">Why does $F$ exist if it's just $W/p$? &mdash; the standard-error-imprecision question</div>
+
+  <p>When you compute $t = (\hat\beta - \beta_0)/SE(\hat\beta)$, you are dividing one random number by another. The numerator's randomness is obvious: $\hat\beta$ varies sample-to-sample. But the <em>denominator is also random</em>, because $SE(\hat\beta) = \hat\sigma/\sqrt{X'X}$ and $\hat\sigma^2$ is computed from the residuals of the same data.</p>
+
+  <p>If you somehow knew $\sigma^2$ exactly &mdash; a god-given constant &mdash; the denominator would be a fixed number. The ratio would be exactly $N(0,1)$ under $H_0$, and the critical value would be 1.96. With many observations, $\hat\sigma^2$ is razor-sharp and behaves <em>as if</em> it were known &mdash; that's the asymptotic regime, where $\chi^2$ and $z$ are valid. With few observations, $\hat\sigma^2$ is jumpy: sometimes too small (making $t$ artificially large) and sometimes too big (making $t$ artificially small). The extra noise in the denominator <em>fattens the tails</em> of the test statistic's distribution, and the $t$-distribution captures exactly this fattening.</p>
+
+  <p>The numbers tell the story:</p>
+
+  <table>
+    <tr><th>df</th><th>5% two-sided $t$ crit</th><th>extra padding vs 1.96</th></tr>
+    <tr><td>4</td><td>2.78</td><td>+42%</td></tr>
+    <tr><td>10</td><td>2.23</td><td>+14%</td></tr>
+    <tr><td>30</td><td>2.04</td><td>+4%</td></tr>
+    <tr><td>$\infty$</td><td>1.96</td><td>0%</td></tr>
+  </table>
+
+  <p>By df $\approx 30$, the imprecision of $\hat\sigma^2$ is small enough that $t$ and $z$ critical values nearly coincide &mdash; this is the rule-of-thumb cutoff for "use the asymptotic normal." Below that, the $t$-distribution is the honest accounting for the fact that you're dividing by a noisy number.</p>
+
+  <h4>Concrete example</h4>
+
+  <p>Two clinical trials report $\hat\beta = 5$ and $SE = 2$, so $t = 2.5$ in both cases.</p>
+  <p>In a trial with $n = 500$, the estimate $SE = 2$ is locked in to within a fraction of a percent. The drug really does seem to work: compare $t = 2.5$ to 1.96 and reject.</p>
+  <p>In a trial with $n = 5$, the estimate $SE = 2$ is a wild guess from four residuals. The true $SE$ could realistically be anywhere from 1 to 4 &mdash; and if it were 4, the true $t$ would be 1.25, nowhere near significant. The $t(4)$ distribution forces you to clear 2.78 instead of 1.96 to reject. Same point estimate, same reported SE, but you must be more cautious because your SE is itself unreliable.</p>
+
+  <p>This is why the same exam question (R300 2025 Q1c) with $n = 2$ and non-normal errors produces only 50% coverage from a "95%" $t$-CI: when both the small-sample protection (normal errors) and the asymptotic protection (large $n$) fail, neither $t$ nor $z$ rescues you.</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="distros">3. Why $\chi^2$, $F$, $t$, $N$ &mdash; And How They Nest</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<p class="section-intro">There are only four distributions in this entire course. Knowing how they collapse into each other is half of test theory.</p>
+
+<div class="box core">
+  <div class="box-title">Root: $\chi^2(q)$ is what a quadratic form in normal vectors looks like</div>
+
+  <p>The chi-squared distribution is, by definition, the distribution of a sum of $q$ independent squared standard normals: $\chi^2(q) = Z_1^2 + Z_2^2 + \cdots + Z_q^2$. This is why it appears everywhere in testing: every Wald-style quadratic form $(\hat\theta - \theta_0)' V^{-1} (\hat\theta - \theta_0)$ is, after the right linear transformation, exactly such a sum.</p>
+
+  <p>Specifically: if $X \sim N(0, V)$ is a $q$-dimensional normal vector, then $X' V^{-1} X \sim \chi^2(q)$. The proof is one line: define $Z = V^{-1/2} X$, which is $N(0, I)$, so $X' V^{-1} X = Z'Z = \sum Z_i^2 \sim \chi^2(q)$.</p>
+
+  <p>Every test statistic in this course is an instance of this fact &mdash; with $X$ being some asymptotically normal "deviation" and $V$ its variance.</p>
+</div>
+
+<div class="box mod">
+  <div class="box-title">$t$-distribution: a normal divided by a noisy estimate of its scale</div>
+
+  <p class="what">Replace the known scale $\sigma$ with an estimate $\hat\sigma$ from the same sample.</p>
+
+  $$t(m) = \frac{Z}{\sqrt{\chi^2(m)/m}}, \qquad Z \perp \chi^2(m)$$
+
+  <p>where $Z \sim N(0,1)$ and $\chi^2(m)$ is independent of it. As $m \to \infty$, the denominator $\sqrt{\chi^2(m)/m} \to 1$ in probability (by LLN, since $E[\chi^2(m)/m] = 1$ and the variance $\to 0$), so $t(m) \to N(0,1)$. The <em>thicker tails</em> of $t$ at small $m$ are entirely due to the noise in the denominator.</p>
+</div>
+
+<div class="box mod">
+  <div class="box-title">$F$-distribution: ratio of two independent $\chi^2$'s, each scaled by its df</div>
+
+  $$F(q, m) = \frac{\chi^2(q)/q}{\chi^2(m)/m}$$
+
+  <p>The numerator is the "test signal" with $q$ restrictions; the denominator is the "noise estimate" with $m$ residual degrees of freedom. As $m \to \infty$, the denominator $\to 1$, so $F(q, m) \to \chi^2(q)/q$. Multiply by $q$: $q F(q, m) \to \chi^2(q)$. This is why <em>asymptotically, $pF$ and the Wald $\chi^2(p)$ are the same.</em></p>
+</div>
+
+<div class="box warn">
+  <div class="box-title">Equivalence: the four-way nesting of $N$, $t$, $F$, $\chi^2$</div>
+
+  <p>Memorise these &mdash; every "this is the same as that" surprise on the exam follows from one of them.</p>
+
+  $$\begin{aligned}
+    Z^2 &\sim \chi^2(1) &\quad &\text{(squared normal is chi-squared with 1 df)} \\
+    t(\infty) &= N(0,1) &\quad &\text{(t with infinite df is just normal)} \\
+    t^2(m) &\sim F(1, m) &\quad &\text{(squared t is F with one numerator df)} \\
+    F(q, \infty) &= \chi^2(q)/q &\quad &\text{(F with infinite denominator df)} \\
+    qF(q, m) &\xrightarrow{d} \chi^2(q) \text{ as } m \to \infty &\quad &\text{(asymptotic Wald)}
+  \end{aligned}$$
+
+  <p><strong>The grand collapse:</strong> for large $n$, every test in this document reduces to a $\chi^2(p)$ test. The $t$, $F$, and $z$ versions are all finite-sample-corrected forms of the same underlying object.</p>
+</div>
+
+<div class="box note">
+  <div class="box-title">When to use $t/F$ vs $z/\chi^2$</div>
+
+  <p>The decision is <em>not</em> about confidence level &mdash; it's about what assumptions you're willing to make and what guarantees you want.</p>
+
+  <p><strong>Use $t$ or $F$ when</strong> you are willing to assume conditionally normal homoskedastic errors and you want exact finite-sample inference. Under those assumptions, the $t$- and $F$-distributions are <em>mathematically exact</em>, regardless of $n$. The $t$-test reduces to $z$ as $n \to \infty$ but is the right answer for small samples.</p>
+
+  <p><strong>Use $z$ or $\chi^2$ when</strong> you are doing asymptotic inference: large sample, no normality assumption, possibly using sandwich/HAC variance estimators (which are inherently asymptotic). Wald, LR, and LM tests in MLE settings are also $\chi^2$-based by construction. Sample size matters here &mdash; the asymptotic approximation needs $n$ to be large enough for CLT to bite.</p>
+
+  <div class="equiv-note"><strong>The exam trap.</strong> If errors are non-normal and $n$ is tiny, neither guarantee holds: $t$ isn't exact (no normality) and $z$ isn't valid (no CLT). The R300 2025 Q1c with $n=2$ and binary $\pm 1$ errors gives a "95%" $t$-CI with actual coverage of 50% &mdash; the procedure has both feet in the air.</div>
+</div>
+
+<div class="box note">
+  <div class="box-title">Critical-value cheat sheet (commit to memory)</div>
+  <table>
+    <tr><th>Quantile</th><th>$N(0,1)$</th><th>$\chi^2(1)$</th><th>$\chi^2(2)$</th><th>$\chi^2(3)$</th></tr>
+    <tr><td>90%</td><td>1.645 (one-sided), 1.645 two-sided 10%</td><td>2.71</td><td>4.61</td><td>6.25</td></tr>
+    <tr><td>95%</td><td>1.96 (two-sided 5%)</td><td>3.84</td><td>5.99</td><td>7.81</td></tr>
+    <tr><td>99%</td><td>2.58 (two-sided 1%)</td><td>6.63</td><td>9.21</td><td>11.34</td></tr>
+  </table>
+  <p>Notice $1.96^2 = 3.84$ and $1.645^2 = 2.71$. The two-sided $z$-test critical value, squared, is the $\chi^2(1)$ critical value at the same significance level. They are the same test.</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="trinity">4. The Holy Trinity: Wald, LR, LM</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<p class="section-intro">Beyond the linear model, in any maximum-likelihood setting, three tests do the work. They are asymptotically equivalent &mdash; the choice between them is computational.</p>
+
+<div class="box core">
+  <div class="box-title">Root: three vantage points on the same likelihood landscape</div>
+
+  <p>You have a log-likelihood $\ell(\theta)$ and want to test $H_0: g(\theta) = 0$ imposing $p$ restrictions. Picture the log-likelihood as a hill in $\theta$-space:</p>
+
+  <ul class="compact">
+    <li>$\hat\theta$ &mdash; the <strong>unrestricted MLE</strong> &mdash; sits at the peak of the hill.</li>
+    <li>$\tilde\theta$ &mdash; the <strong>restricted MLE</strong> &mdash; sits at the highest point reachable while satisfying $g(\theta) = 0$.</li>
+  </ul>
+
+  <p>Three natural questions you could ask about whether $H_0$ is true:</p>
+
+  <ol class="compact">
+    <li><strong>How far apart are the two estimates?</strong> &mdash; this is Wald.</li>
+    <li><strong>How much higher is the unrestricted peak than the restricted one?</strong> &mdash; this is LR.</li>
+    <li><strong>How steep is the log-likelihood at the restricted point?</strong> If $\tilde\theta$ is also approximately a peak (zero gradient), the constraint isn't pulling us off the optimum &mdash; this is LM.</li>
+  </ol>
+
+  <p>Under $H_0$, all three are exactly zero in the limit. Under $H_1$, all three grow. Their formal definitions:</p>
+
+  $$W = g(\hat\theta)' \,\big[\hat G\, \hat V\, \hat G' \big]^{-1}\, g(\hat\theta)$$
+  $$LR = 2\big[\ell(\hat\theta) - \ell(\tilde\theta)\big]$$
+  $$LM = S(\tilde\theta)' \,\mathcal{I}^{-1}(\tilde\theta)\, S(\tilde\theta)$$
+
+  <p>where $S(\theta) = \partial \ell / \partial \theta$ is the score (gradient) and $\mathcal{I}(\theta) = \text{Var}[S]$ is the Fisher information. Under $H_0$, all three converge in distribution to $\chi^2(p)$.</p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Three primitives: score, information, log-likelihood</div>
+
+  <p>Once you understand three quantities, you can build any of LR, Wald, or LM from scratch for any model.</p>
+
+  <p><strong>The score</strong> $S(\theta) = \partial \ell / \partial \theta$ is the gradient of the log-likelihood. It tells you which direction in parameter space increases the likelihood. At the unrestricted MLE, $S(\hat\theta) = 0$ by first-order condition. At the restricted MLE $\tilde\theta$, the score is generally non-zero &mdash; its size is what LM measures.</p>
+
+  <p><strong>The Fisher information</strong> $\mathcal{I}(\theta) = -E\big[\partial^2 \ell / \partial\theta\partial\theta'\big] = E[S(\theta)S(\theta)']$ is two things at once: the curvature of $\ell$ and the variance of the score. The information equality says these are equal &mdash; that's a deep fact, not a definition.</p>
+
+  <p>Why both definitions matter: Wald uses $\mathcal{I}$ as the <em>variance of $\hat\theta$</em> (since $\sqrt{n}(\hat\theta - \theta) \to N(0, \mathcal{I}_1^{-1})$). LM uses $\mathcal{I}$ as the <em>variance of the score</em> (to standardise it). They are the same matrix, used in two different ways.</p>
+
+  <p><strong>The log-likelihood values</strong> $\ell(\hat\theta)$ and $\ell(\tilde\theta)$ are LR's raw material. Nothing fancy &mdash; just the numerical heights of the likelihood at the two estimates.</p>
+</div>
+
+<div class="box mod">
+  <div class="box-title">Why all three converge to the same $\chi^2(p)$ &mdash; the Taylor-expansion proof</div>
+
+  <p class="what">Taylor-expand the log-likelihood around the unrestricted MLE $\hat\theta$ and watch the three statistics emerge as the same quantity to leading order.</p>
+
+  <p>Around $\hat\theta$, with $S(\hat\theta) = 0$:</p>
+
+  $$\ell(\theta) \approx \ell(\hat\theta) - \tfrac{1}{2}(\theta - \hat\theta)' \mathcal{I}_n(\hat\theta) (\theta - \hat\theta)$$
+
+  <p>Plug in $\theta = \tilde\theta$ and rearrange:</p>
+
+  $$LR = 2[\ell(\hat\theta) - \ell(\tilde\theta)] \approx (\hat\theta - \tilde\theta)' \mathcal{I}_n (\hat\theta - \tilde\theta)$$
+
+  <p>The right-hand side is exactly the Wald statistic with $\mathcal{I}_n^{-1}$ playing the role of variance &mdash; because $\hat\theta - \tilde\theta$ is the deviation and $\mathcal{I}_n$ is its precision. So <strong>$LR \approx W$</strong> to second order.</p>
+
+  <p>Similarly, expand the score around $\hat\theta$: $S(\tilde\theta) \approx S(\hat\theta) - \mathcal{I}_n(\hat\theta - \tilde\theta) = -\mathcal{I}_n(\hat\theta - \tilde\theta)$ (since $S(\hat\theta) = 0$). Plug into LM:</p>
+
+  $$LM = S(\tilde\theta)' \mathcal{I}_n^{-1} S(\tilde\theta) \approx (\hat\theta - \tilde\theta)' \mathcal{I}_n (\hat\theta - \tilde\theta) = W$$
+
+  <p>So <strong>$LM \approx W \approx LR$</strong>. All three are the same quadratic form, computed from different inputs:</p>
+
+  <ul class="compact">
+    <li>Wald computes $(\hat\theta - \tilde\theta)' \mathcal{I}_n (\hat\theta - \tilde\theta)$ directly using $\hat\theta$ and the constraint $g(\tilde\theta) = 0$.</li>
+    <li>LR uses log-likelihood values to compute it implicitly.</li>
+    <li>LM uses the score at $\tilde\theta$ to compute it via the inverse information.</li>
+  </ul>
+
+  <p>Three rearrangements of the same Taylor expansion, agreeing in the limit but not at finite $n$.</p>
+</div>
+
+<div class="box mod">
+  <div class="box-title">Choosing which one to use &mdash; computational convenience</div>
+
+  <p>Because the three are asymptotically equivalent and compared to the same $\chi^2(p)$ critical value, the choice is purely about <em>what you've already computed</em>:</p>
+
+  <table>
+    <tr><th>Use this</th><th>When you've already computed...</th><th>Classic example</th></tr>
+    <tr><td>Wald</td><td>The full unrestricted model only</td><td>Default after fitting an MLE; default for OLS coefficient tests</td></tr>
+    <tr><td>LR</td><td>Both restricted and unrestricted models</td><td>Comparing nested model specifications you already fit</td></tr>
+    <tr><td>LM</td><td>The simple/restricted model only</td><td>Testing for a model extension before bothering to fit it (heteroskedasticity, serial correlation, omitted nonlinearity)</td></tr>
+  </table>
+
+  <p>The pattern: <em>you don't refit the model just to test it.</em> If you've fit the simple version, use LM. If you've fit the complex version, use Wald. If you've fit both, use LR.</p>
+</div>
+
+<div class="box warn">
+  <div class="box-title">Berndt&ndash;Savin: in finite samples, $W \geq LR \geq LM$</div>
+
+  <p>In finite samples, the three statistics typically obey $W \geq LR \geq LM$. They can give different decisions! The R300 exam tested this directly: an exponential MLE testing $\lambda = 1$ produced</p>
+
+  $$LR \approx 2.4, \quad W \approx 3.13, \quad LM \approx 3.13$$
+
+  <p>with $n = 400$. The 10% critical value of $\chi^2(1)$ is 2.71, and the 5% critical value is 3.84. So at the 10% level, $LR$ fails to reject (2.4 &lt; 2.71) while $W$ and $LM$ reject (3.13 &gt; 2.71). At the 5% level, all three fail to reject. The three statistics are asymptotically equivalent, but at $n = 400$ they disagree.</p>
+
+  <p><strong>Lesson:</strong> always report which test you used. Don't be shocked if they disagree at moderate $n$. The disagreement reflects a real fact about the second-order behaviour of the likelihood, not a bug.</p>
+</div>
+
+<div class="box mod">
+  <div class="box-title">$F$-test = LR under normal linear model with known $\sigma^2$</div>
+
+  <p class="what">Specialise the abstract LR formula to the normal linear model.</p>
+
+  <p>Under $\varepsilon \sim N(0, \sigma^2 I)$ with $\sigma^2$ known, the log-likelihood is:</p>
+
+  $$\ell = -\tfrac{n}{2}\ln(2\pi\sigma^2) - \frac{\mathrm{SSR}}{2\sigma^2}$$
+
+  <p>So:</p>
+
+  $$LR = 2[\ell(\hat\theta) - \ell(\tilde\theta)] = \frac{\mathrm{SSR}_R - \mathrm{SSR}_U}{\sigma^2}$$
+
+  <p>This is the famous "LR equals difference in SSR over $\sigma^2$" formula. Compare to the Wald form derived earlier: $W = (\mathrm{SSR}_R - \mathrm{SSR}_U)/\hat\sigma^2$. With $\sigma^2$ known, LR is exact; with $\sigma^2$ estimated, you get the $F$-test, which is finite-sample-correct under normality.</p>
+
+  <div class="equiv-note"><strong>$F$-test, Wald, and LR are the same test in the linear model.</strong> $F$ uses $\hat\sigma^2$ in the denominator and an exact $F$-distribution. Wald uses $\hat\sigma^2$ and an asymptotic $\chi^2$. LR (with $\sigma^2$ known) uses $\sigma^2$ and an exact $\chi^2$. All three measure $\mathrm{SSR}_R - \mathrm{SSR}_U$ in the right scale.</div>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="spec">5. Specification Tests: When the Test Is About Your Assumptions</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<p class="section-intro">So far every test has asked "is this coefficient zero?" Specification tests ask a different question: "is one of my modelling assumptions broken?" The machinery is still Wald or LM &mdash; but the framing flips, and rejection is often <em>bad news</em>.</p>
+
+<div class="box core">
+  <div class="box-title">Root: every specification test is Wald or LM in disguise</div>
+
+  <p>There are two recurring patterns:</p>
+
+  <p><strong>Pattern A: compare two estimators of the same parameter.</strong> One estimator is consistent under both your maintained assumption and its violation; the other is consistent only under the assumption (and usually more efficient when the assumption holds). Under the null that the assumption holds, both estimators target the same value, so their difference should be near zero. Hausman, RE-vs-FE, and the Durbin&ndash;Wu&ndash;Hausman endogeneity test all follow this pattern.</p>
+
+  <p><strong>Pattern B: test that a moment condition holds.</strong> Your assumption implies that some sample average should converge to zero (e.g. instruments uncorrelated with errors, or squared residuals uncorrelated with regressors). Run an auxiliary regression and test joint significance via $nR^2$. Sargan, Breusch&ndash;Pagan, White, and Anderson&ndash;Rubin all follow this pattern.</p>
+
+  <p>Both patterns produce a quadratic form that's $\chi^2$-distributed under the null. The "named tests" are just specific instantiations.</p>
+</div>
+
+<div class="box mod">
+  <div class="box-title">Hausman test &mdash; Wald applied to the difference of two estimators</div>
+
+  <p class="what">Replace the "deviation $R\hat\beta - q$" in the Wald formula with the difference between two estimators.</p>
+
+  <p>You have $\hat\beta_C$ (consistent under both $H_0$ and $H_1$) and $\hat\beta_E$ (efficient and consistent under $H_0$, inconsistent under $H_1$). Under $H_0$, both estimate the same $\beta$, so $d := \hat\beta_C - \hat\beta_E \xrightarrow{p} 0$. Apply Wald to test $H_0: d = 0$:</p>
+
+  $$H = d' \,\big[\widehat{\text{Var}}(d)\big]^{-1}\, d \;\xrightarrow{d}\; \chi^2(k)$$
+
+  <h4>Why $\mathrm{Var}(d) = \mathrm{Var}(\hat\beta_C) - \mathrm{Var}(\hat\beta_E)$ &mdash; the Hausman lemma</h4>
+
+  <p>This is the non-obvious step that makes the test computable. The standard Wald formula needs $\mathrm{Var}(d) = \mathrm{Var}(\hat\beta_C) + \mathrm{Var}(\hat\beta_E) - 2\,\mathrm{Cov}(\hat\beta_C, \hat\beta_E)$, which requires the cross-covariance &mdash; usually a pain to estimate. The Hausman lemma lets you skip it.</p>
+
+  <p>The lemma: under $H_0$, if $\hat\beta_E$ is efficient (achieves the Cram&eacute;r&ndash;Rao bound), then $\mathrm{Cov}(\hat\beta_C - \hat\beta_E,\, \hat\beta_E) = 0$. The intuition: if the "excess noise" $\hat\beta_C - \hat\beta_E$ were correlated with $\hat\beta_E$, you could combine them into an estimator beating $\hat\beta_E$ &mdash; contradicting efficiency. The proof is by contradiction: assume the covariance is non-zero, build the linear combination $\hat\beta_E + \alpha(\hat\beta_C - \hat\beta_E)$, choose $\alpha$ to minimise variance, show the resulting estimator beats $\hat\beta_E$.</p>
+
+  <p>Once you have zero covariance, decompose $\hat\beta_C = \hat\beta_E + (\hat\beta_C - \hat\beta_E)$ as a sum of two uncorrelated pieces, so:</p>
+
+  $$\mathrm{Var}(\hat\beta_C) = \mathrm{Var}(\hat\beta_E) + \mathrm{Var}(\hat\beta_C - \hat\beta_E) \quad\Longrightarrow\quad \mathrm{Var}(d) = \mathrm{Var}(\hat\beta_C) - \mathrm{Var}(\hat\beta_E)$$
+
+  <p>So you only need the two individual variances, not the cross-covariance. This is what makes the Hausman test practical.</p>
+
+  <h4>Application 1: Random Effects vs Fixed Effects</h4>
+
+  <p>$\hat\beta_{FE}$ is consistent regardless of whether the individual effect $\delta_i$ is correlated with $x_{it}$. $\hat\beta_{RE}$ is efficient when $\delta_i \perp x_{it}$ but inconsistent when not. Set $\hat\beta_C = \hat\beta_{FE}$, $\hat\beta_E = \hat\beta_{RE}$. Reject $\Rightarrow$ $\delta_i$ is correlated with $x_{it}$ $\Rightarrow$ RE is biased $\Rightarrow$ <strong>use FE</strong>.</p>
+
+  <h4>Application 2: Durbin&ndash;Wu&ndash;Hausman endogeneity test</h4>
+
+  <p>$\hat\beta_{2SLS}$ is consistent regardless of whether $x_2$ is endogenous (assuming valid instruments). $\hat\beta_{OLS}$ is efficient when $x_2$ is exogenous but inconsistent when endogenous. Set $\hat\beta_C = \hat\beta_{2SLS}$, $\hat\beta_E = \hat\beta_{OLS}$. Reject $\Rightarrow$ $x_2$ is endogenous $\Rightarrow$ <strong>use IV</strong>.</p>
+
+  <p>There's an algebraically equivalent control-function form that's much easier to compute: regress the suspect regressor on instruments to get residuals $\hat v$; add $\hat v$ to the original OLS regression and run a $t$-test on its coefficient. Reject $\Leftrightarrow$ endogenous. This is the same Hausman test, written as an auxiliary regression.</p>
+
+  <div class="equiv-note"><strong>Trap.</strong> If your instrument set is a linear combination of the regressors and the suspect variable, the first-stage residual $\hat v$ is identically zero. The auxiliary regression then has perfect multicollinearity and the test is undefined. The R300 2024 final tested exactly this configuration.</div>
+</div>
+
+<div class="box mod">
+  <div class="box-title">Sargan / J-test &mdash; LM applied to overidentifying moment conditions</div>
+
+  <p class="what">Replace "the score of the likelihood" in LM with "the sample moment $W'\hat\varepsilon$ from the IV moment conditions."</p>
+
+  <p>If you have $L$ instruments and $K$ endogenous regressors with $L &gt; K$, you have $L - K$ "extra" moment conditions. If your instruments are valid, the 2SLS residuals should be uncorrelated with all instruments: $E[W' \varepsilon] = 0$. After fitting 2SLS, regress the residuals on the instruments. If $R^2$ is high, the residuals are correlated with the instruments &mdash; the moment conditions are violated &mdash; the instruments aren't all valid.</p>
+
+  $$J = nR^2 = n \cdot \frac{\hat\varepsilon' P_W \hat\varepsilon}{\hat\varepsilon' \hat\varepsilon} \;\xrightarrow{d}\; \chi^2(L - K)$$
+
+  <p>The degrees of freedom are $L - K$, not $L$, because the 2SLS residuals are constructed to be orthogonal to $K$ specific linear combinations of the instruments (the projected regressors $\hat X = P_W X$). Only $L - K$ "free" instrument directions remain to test.</p>
+
+  <h4>Why does the test have no power when $L = K$?</h4>
+
+  <p>With exact identification, the 2SLS first-order conditions force $W' \hat\varepsilon = 0$ exactly &mdash; mechanically, by the way the estimator is constructed. So $R^2 = 0$ identically, and $J = 0$ regardless of whether instruments are actually valid. You need <em>extra</em> instruments to test validity. This is why "instrument validity" is fundamentally untestable in the just-identified case &mdash; you have to assume it.</p>
+
+  <h4>What does it mean when $J$ is huge?</h4>
+
+  <p>It means the 2SLS residuals are heavily explained by the instruments &mdash; so much that the moment conditions $E[W'\varepsilon] = 0$ are clearly violated. In the R300 2025 midterm Q2d, the $J$-statistic is $nR^2 = 100 \cdot 1 = 100$ because the 2SLS residuals are <em>perfectly</em> a linear combination of the instruments. Reject overwhelmingly: instruments are invalid.</p>
+
+  <div class="equiv-note"><strong>Sargan = $J$-test = LM moment-condition test.</strong> They're the same statistic. In efficient GMM with optimal weight matrix, this is also called the "$J$-statistic" because it's the value of the GMM objective function at the optimum.</div>
+</div>
+
+<div class="box mod">
+  <div class="box-title">Breusch&ndash;Pagan and White &mdash; LM tests for heteroskedasticity</div>
+
+  <p class="what">If errors are homoskedastic, $\varepsilon_i^2$ should not depend on $x_i$. Test by regressing $\hat\varepsilon_i^2$ on $x_i$ (or $x_i$ and its squares/cross-products in the White variant) and checking joint significance.</p>
+
+  $$BP = nR^2_{\text{aux}} \;\xrightarrow{d}\; \chi^2(p)$$
+
+  <p>where $p$ is the number of regressors in the auxiliary regression. <strong>Reject $\Rightarrow$ heteroskedasticity</strong> $\Rightarrow$ switch to robust standard errors.</p>
+
+  <p>This is the same auxiliary-regression $nR^2$ template as Sargan, applied to a different moment condition. The unifying view: whenever you have a hypothesis "$E[\text{thing}_1 \cdot \text{thing}_2] = 0$," you can test it by regressing thing$_1$ on thing$_2$ and computing $nR^2$. That covariance moment condition becomes a $\chi^2$ statistic almost mechanically.</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="iv">6. IV-Specific Tests: Anderson&ndash;Rubin and Weak-Instrument Robustness</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<p class="section-intro">When instruments are weak, the standard Wald test on $\hat\beta_{IV}$ stops being valid. Anderson&ndash;Rubin sidesteps the problem entirely.</p>
+
+<div class="box panel">
+  <div class="box-title">The problem: weak instruments break Wald-style IV inference</div>
+
+  <p>The Wald (or $t$) test on $\hat\beta_{IV}$ is justified by asymptotic normality: $\sqrt{n}(\hat\beta_{IV} - \beta) \to N(0, V)$. This requires the instruments to be sufficiently correlated with the endogenous regressors &mdash; the "first-stage strength" condition $E[Z'X]$ bounded away from zero. When instruments are weak, the asymptotic normality fails: $\hat\beta_{IV}$ has a non-normal, often bimodal finite-sample distribution. Wald-type confidence intervals can have actual coverage of 30% when nominal is 95%. The test is unreliable in exactly the situations you most want it to work.</p>
+
+  <p>Anderson&ndash;Rubin avoids this by never using $\hat\beta_{IV}$ directly.</p>
+</div>
+
+<div class="box mod">
+  <div class="box-title">Anderson&ndash;Rubin (AR) test &mdash; LM applied to moment conditions at a hypothesised $\beta_0$</div>
+
+  <p class="what">Don't estimate $\beta$. Instead, plug a hypothesised value $\beta_0$ into the moment condition and test whether the moments are zero.</p>
+
+  <p>Setup: $y = X\beta + u$ with instruments $Z$ ($L$ of them). To test $H_0: \beta = \beta_0$:</p>
+
+  <ol class="compact">
+    <li>Form $\tilde y = y - X\beta_0$. Under $H_0$, $\tilde y = u$.</li>
+    <li>If instruments are valid, $E[Z'u] = 0$, so the coefficients in a regression of $\tilde y$ on $Z$ should all be zero.</li>
+    <li>Test joint significance via $nR^2$ from this auxiliary regression.</li>
+  </ol>
+
+  $$AR = nR^2_{\tilde y \text{ on } Z} \;\xrightarrow{d}\; \chi^2(L)$$
+
+  <p>Notice: this never uses $\hat\beta_{IV}$. You only need to fix $\beta_0$ and run an auxiliary regression. So whether the first stage is strong or weak makes no difference &mdash; the test is <strong>fully robust to weak instruments</strong>.</p>
+
+  <h4>What does AR cost you?</h4>
+
+  <p>AR uses all $L$ instruments without "concentrating" on the direction $\hat\beta_{IV}$ cares about, so it's less powerful than Wald-on-$\hat\beta_{IV}$ when instruments are <em>strong</em>. The trade-off: AR is safer but blunter. Use it when first-stage strength is in doubt.</p>
+
+  <div class="equiv-note"><strong>AR is an LM-style test.</strong> It tests the moment condition $E[Z'(y - X\beta_0)] = 0$ using only the restricted estimate $\beta_0$. Just like LM only needs the restricted MLE. The $\chi^2(L)$ degrees of freedom come from the $L$ moment conditions being tested.</div>
+
+  <h4>Inverting AR for confidence sets</h4>
+
+  <p>By the test-CI duality, the set $\{\beta_0 : AR(\beta_0) \leq \chi^2_{0.95}(L)\}$ is a 95% confidence set for $\beta$ &mdash; valid even with weak instruments. Unlike a Wald-based CI, the AR confidence set can be empty, infinite, or disjoint when the data don't pin $\beta$ down. <em>This is a feature</em>: the geometry of the set honestly reflects the identification strength of your instruments.</p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Connections among Sargan, AR, and Hausman</div>
+
+  <p>All three tests live in the IV ecosystem and use overlapping machinery. Here's how they differ:</p>
+
+  <table>
+    <tr><th>Test</th><th>What it tests</th><th>Estimates needed</th><th>Distribution</th></tr>
+    <tr><td>Sargan / $J$</td><td>Instrument validity (with $\beta$ estimated)</td><td>$\hat\beta_{2SLS}$ from full data</td><td>$\chi^2(L - K)$</td></tr>
+    <tr><td>Anderson&ndash;Rubin</td><td>$\beta = \beta_0$ (with instruments assumed valid)</td><td>Just plug in $\beta_0$</td><td>$\chi^2(L)$</td></tr>
+    <tr><td>Hausman / DWH</td><td>Endogeneity of regressor</td><td>Both $\hat\beta_{OLS}$ and $\hat\beta_{2SLS}$</td><td>$\chi^2(K)$</td></tr>
+  </table>
+
+  <p>Sargan and AR both use auxiliary $nR^2$ regressions on instruments, but they're testing different things and have different degrees of freedom. Hausman compares two estimators directly. All three are facets of the same Wald/LM machinery applied to different aspects of the IV setup.</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="cp">7. Mallows $C_p$: Why It Isn't a Hypothesis Test</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<div class="box note">
+  <div class="box-title">Model selection vs hypothesis testing &mdash; different questions, different answers</div>
+
+  <p>Mallows $C_p$ shows up alongside hypothesis tests, but it's a different kind of object. It's worth understanding why.</p>
+
+  $$C_p = \frac{\mathrm{SSR}_p}{\hat\sigma^2_{\text{full}}} - n + 2p$$
+
+  <p>You compute $C_p$ for each candidate model and pick the one minimising it. This is a <em>model selection criterion</em>, not a test. It doesn't have a null hypothesis, doesn't have a critical value, and doesn't control any error rate. It just trades off fit (the SSR term) against complexity (the $2p$ penalty).</p>
+
+  <p>Compared to a hypothesis test for the same purpose:</p>
+
+  <table>
+    <tr><th></th><th>$F$-test</th><th>Mallows $C_p$</th></tr>
+    <tr><td>Goal</td><td>Decide whether extra regressors are statistically significant</td><td>Pick model that minimises expected prediction error</td></tr>
+    <tr><td>Threshold</td><td>Random: $F$-distribution critical value at level $\alpha$</td><td>Fixed: penalty $2$ per extra parameter</td></tr>
+    <tr><td>Controls</td><td>Type I error rate at $\alpha$</td><td>Bias-variance trade-off &mdash; no controlled error rate</td></tr>
+    <tr><td>Asymptotic behaviour</td><td>Power $\to 1$ when alternative is true</td><td>Selects true model with positive but not unit probability; can over-fit</td></tr>
+  </table>
+
+  <p>Under homoskedastic normal errors, $C_p$ is essentially AIC: same penalty structure, same selection rankings. They are the "frequentist prediction error" and "information-theoretic" framings of the same procedure.</p>
+
+  <p>One classic exam pattern: the $F$-test fails to reject (so you'd keep the smaller model under hypothesis-testing logic), but $C_p$ prefers the larger model. This isn't a contradiction &mdash; they're optimising different objectives. The $F$-test maintains a 95% probability of keeping the smaller model under the null; $C_p$ accepts a 5% over-fitting rate as the cost of better prediction.</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="ci">8. Confidence Intervals: The Dual of Tests</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<div class="box core">
+  <div class="box-title">Root: a CI is the set of nulls a test would not reject</div>
+
+  <p>This is the test-CI duality, and it's the most important fact about confidence intervals.</p>
+
+  <p>A 95% confidence interval for $\theta$ is, by definition, the set of values $\theta_0$ for which a 5% test of $H_0: \theta = \theta_0$ would <em>not</em> reject. That's it. Every CI is the inversion of a test, and every test gives you a CI.</p>
+
+  <p>Why this matters: if you understand a test, you automatically understand its associated CI. And in unfamiliar settings &mdash; weak instruments, boundary parameters, nonlinear functions &mdash; you can construct a valid CI by picking the right test and inverting it.</p>
+
+  <h4>The standard symmetric CI from inverting a $z$-test</h4>
+
+  <p>The two-sided $z$-test of $H_0: \theta = \theta_0$ at level $\alpha$ rejects when $|(\hat\theta - \theta_0)/SE(\hat\theta)| &gt; z_{1-\alpha/2}$. Inverting:</p>
+
+  $$CI_{1-\alpha}(\theta) = \big\{\theta_0 : |\hat\theta - \theta_0| \leq z_{1-\alpha/2}\, SE(\hat\theta)\big\} = \hat\theta \pm z_{1-\alpha/2}\, SE(\hat\theta)$$
+
+  <p>For 95%, $z = 1.96$. For 90%, $z = 1.645$. For 99%, $z = 2.576$.</p>
+</div>
+
+<div class="box warn">
+  <div class="box-title">The most-tested misconception: "there's a 95% probability that $\theta$ is in this CI"</div>
+
+  <p>This statement is <strong>wrong</strong> in the frequentist framework. $\theta$ is a fixed (unknown) constant, not a random variable. The interval is what's random &mdash; it shifts sample to sample. A particular interval either contains $\theta$ or it doesn't; there's no probability about it.</p>
+
+  <p>The correct statement: <strong>"if we repeated this procedure across many datasets, 95% of the resulting intervals would contain $\theta$."</strong> This is a long-run frequency statement about the procedure, not a probability about any specific interval.</p>
+
+  <p>The Bayesian framework permits the first phrasing &mdash; for a credible interval based on a posterior distribution &mdash; but R300 is frequentist, so always frame coverage as a property of the procedure.</p>
+</div>
+
+<div class="box mod">
+  <div class="box-title">"Probability of being in range" &mdash; a different forward calculation</div>
+
+  <p class="what">Given the asymptotic distribution of $\hat\theta$, compute $P(a \leq \hat\theta \leq b)$. This is <em>not</em> a CI &mdash; it's a probability about the estimator.</p>
+
+  $$P(a \leq \hat\theta \leq b) \approx \Phi\!\left(\frac{b - \theta}{SE(\hat\theta)}\right) - \Phi\!\left(\frac{a - \theta}{SE(\hat\theta)}\right)$$
+
+  <p>This is just standardising $\hat\theta$ and reading off normal probabilities. The R300 2026 midterm Q1d does this: $\hat\beta_0 \approx N(\beta_0, 0.14)$, so $P(0.1 \leq \hat\beta_0 \leq 0.2) = \Phi(0.535) - \Phi(0.267) \approx 0.10$.</p>
+
+  <p><strong>Don't confuse this with a CI.</strong> A CI is constructed from $\hat\theta$ and brackets plausible values of $\theta$. A "probability of being in range" calculation goes the other direction: given $\theta$ (or its asymptotic distribution centred on it), where will $\hat\theta$ fall? The first treats the estimator as known and the parameter as uncertain; the second treats the parameter as known and the estimator as random.</p>
+</div>
+
+<div class="box warn">
+  <div class="box-title">When the standard CI breaks</div>
+
+  <p>The symmetric $\hat\theta \pm 1.96\, SE$ formula relies on $\hat\theta$ being approximately normal with the stated SE. Several settings break this:</p>
+
+  <ul class="compact">
+    <li><strong>Small $n$, non-normal errors.</strong> Neither the exact $t$-distribution (no normality) nor the asymptotic $z$ (no CLT) is valid. The R300 2025 Q1c exam question makes this concrete: with $n = 2$ and binary $\pm 1$ errors, a "95%" $t$-CI has actual coverage of 50%. Both safety nets fail simultaneously.</li>
+    <li><strong>Boundary parameters.</strong> If the true parameter sits on the edge of its space (variance = 0, probability = 1), $\hat\theta$ is not asymptotically normal &mdash; it has a half-normal or mixture distribution. Standard CI is invalid.</li>
+    <li><strong>Highly nonlinear transformations.</strong> A CI for $g(\hat\theta)$ built by transforming the endpoints of a CI for $\hat\theta$ does not have correct coverage when $g$ is sharply curved. Use the delta method for the $SE$, or invert a test in $g$-space.</li>
+    <li><strong>Weak instruments in IV.</strong> Wald-based IV CIs have terrible coverage when first-stage is weak. Use AR-inverted CIs instead.</li>
+  </ul>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="delta">9. The Delta Method</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<div class="box core">
+  <div class="box-title">Root: linearisation propagates asymptotic normality through smooth functions</div>
+
+  <p>You have $\sqrt{n}(\hat\theta - \theta) \xrightarrow{d} N(0, V)$. You want the asymptotic distribution of some smooth function $g(\hat\theta)$. The delta method:</p>
+
+  $$\sqrt{n}\big(g(\hat\theta) - g(\theta)\big) \xrightarrow{d} N\big(0,\; \nabla g(\theta)' V \nabla g(\theta)\big)$$
+
+  <p>The proof is just a first-order Taylor expansion: $g(\hat\theta) \approx g(\theta) + \nabla g(\theta)'(\hat\theta - \theta)$. Multiply by $\sqrt{n}$ and recognise the right-hand side as a linear function of an asymptotically normal vector. Linear functions of normals are normal, with variance $\nabla g' V \nabla g$.</p>
+
+  <h4>Why first order is enough</h4>
+
+  <p>The remainder in the Taylor expansion is $O_p(\|\hat\theta - \theta\|^2) = O_p(1/n)$. The first-order term is $O_p(1/\sqrt{n})$. So at $\sqrt{n}$ scale, the remainder vanishes and only the first-order term contributes to the limiting distribution.</p>
+
+  <h4>When the delta method fails</h4>
+
+  <p>If $\nabla g(\theta) = 0$ at the true $\theta$, the linear term is gone and the leading behaviour is second-order. Then $g(\hat\theta) - g(\theta) = O_p(1/n)$, not $O_p(1/\sqrt{n})$, and the limiting distribution is $\chi^2$, not normal. This rarely matters in practice but is the same kind of degeneracy as boundary parameters.</p>
+</div>
+
+<div class="box mod">
+  <div class="box-title">Worked example 1: scalar function of a scalar parameter</div>
+
+  <p>From R300 midterm 2025 Q4b. You estimate $\hat\beta_2 = 0.6036$ with $\widehat{\mathrm{Var}}(\hat\beta_2) = 0.0273$, and you want the SE of $\hat g = 2/\hat\beta_2^2$.</p>
+
+  <p>Set $g(\beta) = 2\beta^{-2}$. Then $g'(\beta) = -4\beta^{-3}$. Plug in $\hat\beta_2 = 0.6036$: $g'(0.6036) = -4/0.6036^3 \approx -18.2$.</p>
+
+  $$\widehat{\mathrm{Var}}(\hat g) = \big[g'(\hat\beta_2)\big]^2 \cdot \widehat{\mathrm{Var}}(\hat\beta_2) = (18.2)^2 \cdot 0.0273 \approx 9 \quad\Longrightarrow\quad SE(\hat g) \approx 3$$
+
+  <p>To test $H_0: g = 9.8$ with $\hat g = 2/0.6036^2 \approx 5.49$: $t = (5.49 - 9.8)/3 \approx -1.44$. $|t| &lt; 1.96$, fail to reject.</p>
+</div>
+
+<div class="box mod">
+  <div class="box-title">Worked example 2: function of a parameter vector</div>
+
+  <p>From R300 final 2024 Q2d. You have $\hat\alpha, \hat\beta$ from MLE with full $2 \times 2$ asymptotic variance matrix $\hat V$, and you want $\hat x^* = (q - \hat\alpha)/\hat\beta$ where $q = \Phi^{-1}(0.99) = 2.33$.</p>
+
+  <p>Gradient: $\nabla g(\alpha, \beta) = (-1/\beta,\; -(q - \alpha)/\beta^2)'$. Evaluate at $\hat\alpha = 0$, $\hat\beta = 32.8$: $\nabla g \approx (-0.030,\; -0.0037)'$.</p>
+
+  $$\widehat{\mathrm{Var}}(\hat x^*) = \nabla g(\hat\alpha, \hat\beta)' \,\hat V\, \nabla g(\hat\alpha, \hat\beta)$$
+
+  <p>This is a $1 \times 2$ vector, times a $2 \times 2$ matrix, times a $2 \times 1$ vector &mdash; a scalar. With $\hat V = \begin{pmatrix}0.01 & -0.15 \\ -0.15 & 2.41\end{pmatrix}$, the result is $\widehat{\mathrm{Var}}(\hat x^*) \approx 8.6 \times 10^{-6}$, so $SE(\hat x^*) \approx 0.003$.</p>
+
+  <p>Notice how the matrix form handles the cross-covariance $\mathrm{Cov}(\hat\alpha, \hat\beta) = -0.15$ automatically. If you'd treated $\hat\alpha$ and $\hat\beta$ as independent, you'd miss this term and get the wrong SE.</p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Where the delta method shows up under different names</div>
+
+  <p>The delta method is a tool, not a test, but it underlies several named tests:</p>
+
+  <ul class="compact">
+    <li><strong>The LM test</strong> standardises the score by its variance: $LM = S' \mathcal{I}^{-1} S$. This is the delta method applied to the score function, recognising that the score is asymptotically $N(0, \mathcal{I})$ and forming a quadratic-form test of "is the score zero?"</li>
+    <li><strong>SE for marginal effects in probit/logit</strong> requires the delta method &mdash; the marginal effect $\phi(x'\hat\beta)\hat\beta_j$ is a nonlinear function of $\hat\beta$.</li>
+    <li><strong>SE for ratios, products, elasticities</strong> are all delta-method calculations.</li>
+  </ul>
+
+  <p>Whenever the quantity of interest is a smooth function of an asymptotically normal estimator, the delta method gives you its SE.</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="patterns">10. What Each R300 Question Is Really Asking</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<p class="section-intro">Below: the recurring exam patterns, paired with the underlying skill each one is probing. Memorising the formula doesn't help on the next variant &mdash; understanding the skill does.</p>
+
+<div class="box note">
+  <div class="box-title">Pattern 1: "Compute LR, Wald, LM and compare them"</div>
+
+  <p>Surface task: plug values into three formulas. Real skill: build each statistic from scratch given any parametric model. That requires fluency with the three primitives &mdash; score, information, log-likelihood values &mdash; and recognising that all three test statistics are different ways of measuring the same Taylor-expansion deviation from $H_0$. If you can't write down the score for a Gamma distribution from memory, you cannot do these problems; if you can, all three statistics fall out mechanically.</p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Pattern 2: "Compute $P(a \leq \hat\beta \leq b)$"</div>
+
+  <p>Surface task: standardise and use $\Phi$. Real skill: distinguish forward probability about the estimator from inverse statements about the parameter. The estimator is random; the parameter is fixed. This is a probability about $\hat\beta$'s sampling distribution under a known asymptotic distribution &mdash; not a CI. The student who confuses these directions ends up trying to invert into a CI when no inversion is needed.</p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Pattern 3: "LR with $\sigma^2$ known reduces to $\mathrm{SSR}_R - \mathrm{SSR}_U$"</div>
+
+  <p>Surface task: recognise the shortcut. Real skill: derive special cases from the general formula. The abstract LR is $2[\ell(\hat\theta) - \ell(\tilde\theta)]$. Plug in the normal log-likelihood with $\sigma^2$ known and watch $-2\ell = \mathrm{SSR}/\sigma^2 + \text{const}$, so the difference becomes $(\mathrm{SSR}_R - \mathrm{SSR}_U)/\sigma^2$. When $\sigma^2$ is unknown, this exact form breaks &mdash; you get the $F$-test instead. The skill is moving fluently between abstract LR and concrete linear-model LR.</p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Pattern 4: "Apply the FE degrees-of-freedom correction"</div>
+
+  <p>Surface task: multiply by $\sqrt{(nT-1)/(nT-n-1)}$. Real skill: understand that fixed-effects estimation absorbs $n$ degrees of freedom, and that the within-transformation software treats this incorrectly. Default within-SE divides $\mathrm{SSR}$ by $nT - 1$, as if you'd estimated only one parameter; the correct denominator is $nT - n - 1$ because you implicitly estimated $n$ individual fixed effects. The deeper lesson: <em>before testing anything, sanity-check that your variance estimator accounts for ALL the parameters you implicitly estimated.</em> Otherwise every $t$-statistic built on it is wrong by the same factor.</p>
+
+  <p>The R300 2024 final Q4b weaponises this directly: $t = 1.0 / 0.4 = 2.5$ with the wrong SE rejects, but $t = 1.0 / 0.56 = 1.79$ with the correct SE fails to reject.</p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Pattern 5: "Find the asymptotic distribution of the test statistic itself"</div>
+
+  <p>Surface task: derive limit of $F$ as $n \to \infty$. Real skill: recognise that test statistics are random variables with their own distributions. They obey LLN, CLT, and Slutsky just like any other estimator. $F = \chi^2(q)/q \div \chi^2(m)/m$, and by LLN the denominator $\to 1$, so $F \to \chi^2(q)/q$. By CLT applied to chi-squared (which has variance $2k$), $[\chi^2(k) - k]/\sqrt{k} \to N(0, 2)$. Combining, $\sqrt{n}(F - 1) \to N(0, 4)$. The R300 2024 final Q4d tests exactly this.</p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Pattern 6: "Tiny sample, non-normal errors &mdash; does the $t$-CI cover at 95%?"</div>
+
+  <p>Surface task: enumerate cases. Real skill: distinguish exact validity from asymptotic validity, and know what each requires. The $t$-distribution is exact under normal homoskedastic errors, full stop. The $t$-distribution is asymptotically valid for any errors with finite variance, by CLT. With non-normal errors AND small $n$, both guarantees fail. The R300 2025 Q1c with $n = 2$ and $\pm 1$ errors gives 50% coverage instead of 95% &mdash; a stark demonstration that $t$-CIs need <em>at least one of</em> {normal errors, large $n$}.</p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Pattern 7: "Composite or inequality null &mdash; derive the LR"</div>
+
+  <p>Surface task: handle a non-standard null. Real skill: understand that the restricted MLE is the maximiser of the likelihood over the null <em>set</em>. With a point null, $\tilde\theta = \theta_0$. With a region null like $\beta_1^2 + \beta_2^2 \leq 1$, $\tilde\theta$ is the unrestricted MLE if it lies inside the region, or the projection onto the boundary if outside. Consequence: LR can be exactly zero whenever the unrestricted MLE satisfies the constraint. The limiting distribution under $H_0$ is no longer pure $\chi^2$ &mdash; it's a chi-bar-squared mixture with mass at zero. Critical values usually need simulation. The skill probed: <em>tests are built around restricted optimisations, and the geometry of the constraint set drives the limiting distribution.</em></p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Pattern 8: "Joint test &mdash; counting restrictions correctly"</div>
+
+  <p>Surface task: count $p$, plug into formula. Real skill: count $p$ as the rank of $R$, the number of <em>independent</em> linear constraints. Trickier than it looks: "$\beta_1 = \beta_2 = \beta_3$" is two restrictions, not three. "All ten fixed effects equal" is nine restrictions, not ten. "$\beta_1 = 0$ AND $\beta_2 + \beta_3 = 1$" is two. Then know that 5% critical values for $\chi^2(p)$ are not $1.96^2$ for all $p$: $\chi^2(1) \to 3.84$, $\chi^2(2) \to 5.99$, $\chi^2(3) \to 7.81$. Comparing a 2-restriction Wald to 3.84 leads to false rejection.</p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Pattern 9: "Sargan with extreme $R^2$"</div>
+
+  <p>Surface task: compute $nR^2$. Real skill: understand <em>why</em> the auxiliary regression has high $R^2$. 2SLS residuals are constructed orthogonal to the projected regressors $P_Z X$, but not to $Z$ directly when overidentified. If the residual structure happens to be a linear combination of $Z$, the moment condition $E[Z'\varepsilon] = 0$ is mechanically violated and Sargan blows up. The skill: <em>recognise that any auxiliary regression of "things that should be orthogonal" tests that orthogonality, and the test rejects exactly when it fails.</em></p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Pattern 10: "Use the delta method for SE of a function of estimates"</div>
+
+  <p>Surface task: compute the gradient, sandwich it. Real skill: see the delta method as the linearisation principle. Taylor-expand to first order: $g(\hat\theta) \approx g(\theta) + \nabla g'(\hat\theta - \theta)$. The right-hand side is a linear function of an asymptotically normal vector, hence normal with variance $\nabla g' V \nabla g$. The whole method is "normality is preserved under linearisation."</p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Pattern 11: "Hausman test &mdash; why $\mathrm{Var}(d) = \mathrm{Var}(\hat\beta_C) - \mathrm{Var}(\hat\beta_E)$?"</div>
+
+  <p>Surface task: plug into the Hausman formula. Real skill: derive the variance simplification from the Hausman lemma. Under $H_0$, the efficient estimator $\hat\beta_E$ achieves the Cram&eacute;r&ndash;Rao bound; the "excess noise" $\hat\beta_C - \hat\beta_E$ is uncorrelated with $\hat\beta_E$ (else you could form a more efficient combination). So $\mathrm{Var}(\hat\beta_C) = \mathrm{Var}(\hat\beta_E) + \mathrm{Var}(\hat\beta_C - \hat\beta_E)$, giving $\mathrm{Var}(d) = \mathrm{Var}(\hat\beta_C) - \mathrm{Var}(\hat\beta_E)$. The lemma is the engine that lets you compute the test from two individual variances rather than a cross-covariance.</p>
+</div>
+
+<div class="box note">
+  <div class="box-title">Pattern 12: "Endogeneity test fails because of multicollinearity"</div>
+
+  <p>Surface task: notice the test is undefined. Real skill: trace the identification logic. The control-function form of the DWH test relies on the first-stage residual $\hat v$ carrying variation in the suspect regressor that is independent of the regressors. If the "instrument set" is just a linear combination of regressors and the suspect variable, $\hat v \equiv 0$ by construction, and including it in the second stage adds no information. The R300 2024 final tested this: instruments $w_i = (x_{1i}', x_{2i}^2)'$ work; instruments $z_i = (x_{1i}', -x_{2i})'$ fail because $z_i$ is just a linear transformation of the original regressors.</p>
+</div>
+
+<div class="box warn">
+  <div class="box-title">The single transferable skill</div>
+
+  <p>Every R300 hypothesis question secretly asks: <strong>can you write down the sampling distribution of the relevant deviation under $H_0$, and turn that into a quadratic form whose distribution you know?</strong></p>
+
+  <p>The four moves are:</p>
+  <ol class="compact">
+    <li>Identify what's being estimated and how.</li>
+    <li>Derive its asymptotic distribution under $H_0$ using LLN, CLT, Slutsky, and the delta method.</li>
+    <li>Form a quadratic-in-deviation test statistic.</li>
+    <li>Match to a known limiting distribution and compare to the critical value.</li>
+  </ol>
+
+  <p>Every named test &mdash; Wald, $t$, $F$, LR, LM, Hausman, Sargan, Anderson&ndash;Rubin, Breusch&ndash;Pagan &mdash; is a particular execution of this loop. If you can do the four moves, no question can surprise you.</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="reject">11. When Is Rejecting Good vs Bad?</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<div class="box note">
+  <div class="box-title">The framing depends on whether the test confirms a hypothesis or checks an assumption</div>
+
+  <p>Tests fall into two categories &mdash; and rejection means opposite things in each.</p>
+
+  <p><strong>Tests of substantive hypotheses</strong> ask "does this effect exist?" or "is this coefficient non-zero?" Rejection here is <em>good news</em>: you found a significant effect. Failing to reject is bad news: the data couldn't distinguish your hypothesis from zero.</p>
+
+  <p><strong>Specification tests</strong> ask "is my modelling assumption valid?" Rejection here is <em>bad news</em>: an assumption you wanted to maintain has failed, and you have to either fix the model or use a more robust estimator. Failing to reject is good news: the assumption isn't visibly broken.</p>
+
+  <table>
+    <tr><th>Test</th><th>What rejection means</th><th>Is rejection "good"?</th></tr>
+    <tr><td>$t$-test on coefficient of interest</td><td>Coefficient is non-zero; effect exists</td><td>Usually good (confirms hypothesis)</td></tr>
+    <tr><td>$F$-test on group of coefficients</td><td>At least one is non-zero</td><td>Usually good</td></tr>
+    <tr><td>Anderson&ndash;Rubin against $\beta_0 = 0$</td><td>Real effect, even with weak instruments</td><td>Usually good</td></tr>
+    <tr><td>$F$-test for fixed-effect heterogeneity</td><td>Pooled OLS rejected, FE needed</td><td>Informative; tells you which spec to use</td></tr>
+    <tr><td>DWH endogeneity test</td><td>OLS biased, IV needed</td><td>Informative; identifies the right strategy</td></tr>
+    <tr><td>Hausman (RE vs FE)</td><td>RE inconsistent, must use FE</td><td>Bad: you lose the efficiency of RE</td></tr>
+    <tr><td>Sargan / J-test</td><td>At least one instrument is invalid</td><td>Bad: your IV strategy fails</td></tr>
+    <tr><td>Breusch&ndash;Pagan / White</td><td>Heteroskedasticity present</td><td>Bad: must use robust SEs</td></tr>
+    <tr><td>Most specification tests</td><td>An assumption you maintained has failed</td><td>Bad: model is broken</td></tr>
+  </table>
+
+  <p>The deep principle: <em>rejection is good when it confirms what you wanted to find; bad when it signals a problem with your modelling assumptions.</em> The test statistic doesn't know which of these you're doing &mdash; that's your job to understand.</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="ref">12. Quick Reference Table</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<div class="box note">
+  <div class="box-title">Every test in one place</div>
+  <table>
+    <tr><th>Test</th><th>Tests</th><th>Family</th><th>Statistic</th><th>Distribution</th></tr>
+    <tr><td>$z$ / $t$</td><td>One coefficient</td><td>Wald, $p=1$</td><td>$(\hat\beta - \beta_0)/SE$</td><td>$N(0,1)$ or $t(n-k)$</td></tr>
+    <tr><td>$F$</td><td>$p$ linear restrictions</td><td>Wald, linear, normal errors</td><td>$\big[(\mathrm{SSR}_R - \mathrm{SSR}_U)/p\big] / \big[\mathrm{SSR}_U/(n-k)\big]$</td><td>$F(p, n-k)$</td></tr>
+    <tr><td>Wald</td><td>Any restriction</td><td>Trinity (uses $\hat\theta_U$)</td><td>$g(\hat\theta)' V^{-1} g(\hat\theta)$</td><td>$\chi^2(p)$</td></tr>
+    <tr><td>LR</td><td>Any restriction in MLE</td><td>Trinity (uses both $\hat\theta_U, \tilde\theta_R$)</td><td>$2[\ell(\hat\theta_U) - \ell(\tilde\theta_R)]$</td><td>$\chi^2(p)$</td></tr>
+    <tr><td>LM (Score)</td><td>Any restriction in MLE</td><td>Trinity (uses $\tilde\theta_R$)</td><td>$S(\tilde\theta_R)' \mathcal{I}^{-1} S(\tilde\theta_R)$</td><td>$\chi^2(p)$</td></tr>
+    <tr><td>Hausman</td><td>Two estimators agree</td><td>Wald on $\hat\beta_C - \hat\beta_E$</td><td>$d' [\mathrm{Var}(\hat\beta_C) - \mathrm{Var}(\hat\beta_E)]^{-1} d$</td><td>$\chi^2(k)$</td></tr>
+    <tr><td>DWH endogeneity</td><td>Regressor exogeneity</td><td>Hausman or auxiliary regression</td><td>$t$-test on $\hat v$ in expanded OLS</td><td>$N(0,1)$ or $\chi^2$</td></tr>
+    <tr><td>Sargan / $J$</td><td>Instrument validity</td><td>LM on overid moments</td><td>$nR^2$ of 2SLS residuals on $W$</td><td>$\chi^2(L - K)$</td></tr>
+    <tr><td>Anderson&ndash;Rubin</td><td>$\beta = \beta_0$ in IV</td><td>LM on moments at $\beta_0$</td><td>$nR^2$ of $(y - X\beta_0)$ on $Z$</td><td>$\chi^2(L)$</td></tr>
+    <tr><td>Breusch&ndash;Pagan</td><td>Homoskedasticity</td><td>LM on squared residuals</td><td>$nR^2$ of $\hat\varepsilon^2$ on $X$</td><td>$\chi^2(p)$</td></tr>
+    <tr><td>White</td><td>Homoskedasticity (general)</td><td>LM on squared residuals</td><td>$nR^2$ of $\hat\varepsilon^2$ on $X, X^2, $ cross</td><td>$\chi^2(p)$</td></tr>
+    <tr><td>Mallows $C_p$</td><td>(Not a test)</td><td>Model selection</td><td>$\mathrm{SSR}/\hat\sigma^2_{\text{full}} + 2p - n$</td><td>&mdash; (lower is better)</td></tr>
+  </table>
+</div>
+
+<div class="box core">
+  <div class="box-title">The single shape that fits every test</div>
+
+  <p>Step back. Almost every statistic in this document is a <strong>quadratic form in something asymptotically normal, divided by an estimate of its variance</strong>:</p>
+
+  $$T = (\text{deviation from } H_0)' \,\big[\widehat{\mathrm{Var}}(\text{deviation})\big]^{-1}\, (\text{deviation from } H_0)$$
+
+  <p>What changes between tests is only the deviation:</p>
+
+  <ul class="compact">
+    <li>$\hat\beta - \beta_0$ &mdash; $t$-test, scalar Wald.</li>
+    <li>$R\hat\beta - q$ &mdash; $F$-test, multi-restriction Wald.</li>
+    <li>$\hat\beta_C - \hat\beta_E$ &mdash; Hausman, DWH.</li>
+    <li>$g(\hat\theta) - g_0$ &mdash; delta-method test.</li>
+    <li>$Z'\hat\varepsilon$ (a moment condition that should be zero) &mdash; Sargan, AR.</li>
+    <li>$Z'\hat\varepsilon^2$ (squared residuals on regressors) &mdash; Breusch&ndash;Pagan, White.</li>
+    <li>$S(\tilde\theta)$ (score at restricted point) &mdash; LM.</li>
+    <li>$\ell(\hat\theta) - \ell(\tilde\theta)$ (log-likelihood difference) &mdash; LR.</li>
+  </ul>
+
+  <p>One template, infinite tests. If you spot the deviation and the variance, the rest is bookkeeping.</p>
+</div>
+
+<p style="text-align:center; color:var(--link-gray); font-style:italic; margin-top:3rem; padding-top:2rem; border-top:1px solid #D5D8DC;">Built for ofir.hendel@gmail.com &mdash; R300 Advanced Econometric Methods, 2026 prep.</p>
+
+</body>
+</html>

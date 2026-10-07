@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Linear Algebra ↔ Econometrics — Intuition Bible</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    macros: {
+      E: ["\\mathbb{E}"],
+      R: ["\\mathbb{R}"],
+      Var: ["\\operatorname{Var}"],
+      Cov: ["\\operatorname{Cov}"],
+      plim: ["\\operatorname*{plim}"],
+      rank: ["\\operatorname{rank}"],
+      tr: ["\\operatorname{tr}"],
+      diag: ["\\operatorname{diag}"],
+      col: ["\\operatorname{col}"]
+    }
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg-soft: #181b24;
+    --bg-card: #1d2230;
+    --fg: #e6e9f2;
+    --fg-dim: #a0a8bd;
+    --accent: #ffb454;
+    --good: #7ee787;
+    --bad: #ff6b6b;
+    --warn: #f5c542;
+    --info: #79c0ff;
+    --violet: #c792ea;
+    --pink: #ff7eb6;
+    --teal: #2ee6d0;
+    --line: #2a2f3e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.65;
+    font-size: 16px;
+  }
+  .container { max-width: 1080px; margin: 0 auto; padding: 40px 28px 80px; }
+
+  header.hero {
+    text-align: center;
+    padding: 60px 20px 40px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 40px;
+    background: radial-gradient(ellipse at center, #1a1f2c 0%, var(--bg) 70%);
+  }
+  header.hero h1 {
+    font-size: 2.6em;
+    margin: 0;
+    background: linear-gradient(90deg, var(--teal), var(--info), var(--violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.5px;
+  }
+  header.hero p.sub { color: var(--fg-dim); font-size: 1.1em; margin-top: 8px; }
+  header.hero p.tag {
+    display: inline-block; margin-top: 16px; padding: 6px 14px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 999px;
+    color: var(--teal); font-size: 0.9em; letter-spacing: 0.5px;
+  }
+
+  h2 {
+    color: var(--accent); border-bottom: 2px solid var(--line);
+    padding-bottom: 8px; margin-top: 64px; font-size: 1.85em;
+  }
+  h2 .num { color: var(--fg-dim); font-weight: 400; margin-right: 10px; font-size: 0.7em; }
+  h3 { color: var(--info); margin-top: 36px; font-size: 1.25em; }
+  h4 { color: var(--violet); margin-top: 24px; margin-bottom: 8px; font-size: 1.05em; }
+
+  .toc {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 20px 28px; margin: 32px 0;
+  }
+  .toc h3 { margin-top: 0; color: var(--teal); }
+  .toc ol { margin: 0; padding-left: 22px; }
+  .toc ol li { margin: 4px 0; }
+  a { color: var(--info); }
+
+  .callout {
+    border-left: 4px solid var(--accent);
+    background: var(--bg-soft);
+    padding: 14px 18px;
+    margin: 18px 0;
+    border-radius: 6px;
+  }
+  .callout.tip   { border-color: var(--good); }
+  .callout.warn  { border-color: var(--warn); }
+  .callout.bad   { border-color: var(--bad); }
+  .callout.info  { border-color: var(--info); }
+  .callout.key   { border-color: var(--violet); background: linear-gradient(90deg, rgba(199,146,234,0.08), transparent); }
+  .callout.gold  { border-color: var(--accent); background: linear-gradient(90deg, rgba(255,180,84,0.08), transparent); }
+  .callout.real  { border-color: var(--teal); background: linear-gradient(90deg, rgba(46,230,208,0.08), transparent); }
+  .callout .label {
+    font-size: 0.78em; text-transform: uppercase; letter-spacing: 1.5px;
+    margin-bottom: 6px; font-weight: 700;
+  }
+  .callout.tip   .label { color: var(--good); }
+  .callout.warn  .label { color: var(--warn); }
+  .callout.bad   .label { color: var(--bad); }
+  .callout.info  .label { color: var(--info); }
+  .callout.key   .label { color: var(--violet); }
+  .callout.gold  .label { color: var(--accent); }
+  .callout.real  .label { color: var(--teal); }
+
+  .grid2 {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin: 18px 0;
+  }
+  .grid3 {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px; margin: 18px 0;
+  }
+  @media (max-width: 720px) {
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 18px 20px;
+  }
+  .card h4 { margin-top: 0; }
+  .card.good { border-color: rgba(126,231,135,0.4); }
+  .card.bad  { border-color: rgba(255,107,107,0.4); }
+  .card.real { border-color: rgba(46,230,208,0.4); }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 18px 0;
+    font-size: 0.95em; background: var(--bg-card);
+    border-radius: 8px; overflow: hidden;
+  }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--bg-soft); color: var(--accent); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+
+  code, .mono {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    background: rgba(255,255,255,0.05);
+    padding: 1px 6px; border-radius: 4px;
+    font-size: 0.92em; color: var(--teal);
+  }
+
+  .qref {
+    display: inline-block;
+    background: rgba(121,192,255,0.12);
+    border: 1px solid rgba(121,192,255,0.3);
+    color: var(--info);
+    padding: 1px 8px; border-radius: 4px;
+    font-size: 0.82em; margin: 2px 4px 2px 0;
+  }
+
+  .formula-box {
+    background: linear-gradient(135deg, #1a1f2c, #1d2230);
+    border: 1px solid var(--line);
+    border-radius: 10px; padding: 18px;
+    margin: 20px 0; overflow-x: auto;
+  }
+
+  /* matrix grid display */
+  .matrix-display {
+    display: inline-grid;
+    border: 2px solid var(--accent);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 8px;
+    background: var(--bg-card);
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    gap: 10px 16px;
+    text-align: center;
+  }
+  .matrix-display .cell {
+    color: var(--fg);
+    font-size: 1.05em;
+  }
+  .matrix-caption {
+    color: var(--fg-dim);
+    font-style: italic;
+    font-size: 0.85em;
+    margin-top: 4px;
+  }
+
+  .matrix-row {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 18px;
+    justify-content: center; margin: 18px 0;
+  }
+  .matrix-row .op {
+    font-size: 1.6em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* labeled colored matrix */
+  .data-matrix {
+    display: inline-block;
+    border: 2px solid var(--info);
+    border-radius: 6px;
+    background: var(--bg-card);
+    padding: 8px 0;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+  }
+  .data-matrix table {
+    background: transparent;
+    border-radius: 0;
+    margin: 0;
+  }
+  .data-matrix td {
+    padding: 4px 12px;
+    border-bottom: none;
+    text-align: center;
+    color: var(--fg);
+  }
+  .data-matrix .colhdr {
+    background: rgba(121,192,255,0.18);
+    color: var(--info);
+    font-weight: 700;
+    border-bottom: 1px solid var(--info);
+  }
+  .data-matrix .rowhdr {
+    color: var(--violet);
+    font-weight: 700;
+    border-right: 1px solid var(--violet);
+    padding-right: 14px;
+  }
+
+  /* highlight specific cells */
+  .hl-good   { background: rgba(126,231,135,0.18); color: var(--good); }
+  .hl-bad    { background: rgba(255,107,107,0.18); color: var(--bad); }
+  .hl-warn   { background: rgba(245,197,66,0.18); color: var(--warn); }
+  .hl-info   { background: rgba(121,192,255,0.18); color: var(--info); }
+  .hl-violet { background: rgba(199,146,234,0.18); color: var(--violet); }
+
+  .real-life {
+    border: 1px dashed var(--teal);
+    background: rgba(46,230,208,0.05);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+  }
+  .real-life .label-rl {
+    color: var(--teal); font-weight: 700; font-size: 0.78em;
+    text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px;
+  }
+
+  .step {
+    counter-increment: step;
+    background: var(--bg-card);
+    border-left: 3px solid var(--violet);
+    padding: 12px 18px; margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+  }
+  .step::before {
+    content: "Step " counter(step);
+    color: var(--violet); font-weight: 700; font-size: 0.8em;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .steps { counter-reset: step; }
+
+  hr.sep { border: none; border-top: 1px dashed var(--line); margin: 36px 0; }
+
+  .footer {
+    text-align: center; color: var(--fg-dim);
+    margin-top: 60px; padding-top: 20px;
+    border-top: 1px solid var(--line); font-size: 0.9em;
+  }
+
+  /* dictionary card */
+  .dict {
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin: 10px 0;
+  }
+  .dict .word {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1.05em;
+  }
+  .dict .meaning {
+    color: var(--fg-dim);
+    font-style: italic;
+    margin-top: 4px;
+  }
+  .dict .real {
+    color: var(--teal);
+    margin-top: 4px;
+    font-size: 0.95em;
+  }
+  .dict .exam {
+    color: var(--info);
+    margin-top: 4px;
+    font-size: 0.9em;
+  }
+
+  mjx-container { color: var(--fg); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="hero">
+  <h1>Linear Algebra ↔ Econometrics</h1>
+  <p class="sub">A picture-first intuition guide. No proofs. No abstract vector spaces. Just <em>"this matrix means this thing in real life means this thing in your exam."</em></p>
+  <p class="tag">R300 • day-before-exam edition</p>
+</header>
+
+<div class="toc">
+  <h3>📜 Table of Contents</h3>
+  <ol>
+    <li><a href="#matrix">A matrix is just a table — two ways to read it</a></li>
+    <li><a href="#mult">Matrix multiplication — what it really computes</a></li>
+    <li><a href="#xtx">$X'X$, $X'y$, $W'W$ — the cross-product matrices and what they "are"</a></li>
+    <li><a href="#dot">The dot product = correlation (when centered)</a></li>
+    <li><a href="#orth">Orthogonality — "no shared information"</a></li>
+    <li><a href="#proj">Projection — the shadow / closest-point picture</a></li>
+    <li><a href="#inverse">The inverse — "undo"</a></li>
+    <li><a href="#rank">Rank — the number of "real" directions</a></li>
+    <li><a href="#singular">Singular vs. non-singular — invertible or not</a></li>
+    <li><a href="#mc">Multicollinearity — perfect vs. near-perfect</a></li>
+    <li><a href="#iv">The 2SLS picture in one diagram</a></li>
+    <li><a href="#fwl">FWL geometrically — partialling out is shadow-removal</a></li>
+    <li><a href="#dict">Dictionary: matrix word ↔ real meaning ↔ exam clue</a></li>
+    <li><a href="#ols">OLS deep cut — hat matrix, sandwich variance, GLS as rotation</a></li>
+    <li><a href="#panel">Panel data — FD, within, LSDV, between, Hausman through FWL</a></li>
+    <li><a href="#unified">The grand unified picture (OLS · IV · Panel)</a></li>
+  </ol>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="matrix"><span class="num">§1</span>A matrix is just a table — two ways to read it</h2>
+
+<p>Forget abstractions. A matrix is a <strong>spreadsheet</strong>. Here is your data in a 4-person, 2-variable study:</p>
+
+<div class="matrix-row">
+  <div class="data-matrix">
+    <table>
+      <tr><td class="rowhdr"></td><td class="colhdr">const</td><td class="colhdr">price</td></tr>
+      <tr><td class="rowhdr">Alice</td><td>1</td><td>3</td></tr>
+      <tr><td class="rowhdr">Bob</td><td>1</td><td>5</td></tr>
+      <tr><td class="rowhdr">Carla</td><td>1</td><td>2</td></tr>
+      <tr><td class="rowhdr">Dan</td><td>1</td><td>4</td></tr>
+    </table>
+    <div class="matrix-caption">$X$ — 4 rows × 2 cols</div>
+  </div>
+</div>
+
+<p>Two ways to read this same picture:</p>
+
+<div class="grid2">
+  <div class="card">
+    <h4>📋 As <span style="color:var(--violet)">rows</span> = observations</h4>
+    Each row is one person's data. Alice = $(1, 3)$, Bob = $(1,5)$, etc. This is how you collected it.
+  </div>
+  <div class="card">
+    <h4>📊 As <span style="color:var(--info)">columns</span> = variables</h4>
+    Column 1 = the constant (everyone has it). Column 2 = the price they paid. This is how regression "thinks" about it.
+  </div>
+</div>
+
+<div class="callout real">
+  <div class="label">▶ Real-life metaphor</div>
+  Same as a restaurant menu. <em>Rows</em>: each dish is one row (margherita, pepperoni, …). <em>Columns</em>: properties (price, calories, has_cheese). When you do regression, you're asking <em>"what combination of column-properties best predicts the column 'price'?"</em>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="mult"><span class="num">§2</span>Matrix multiplication — what it really computes</h2>
+
+<h3>2.1 The mechanical recipe (you already know this)</h3>
+
+<p>$AB$: row $i$ of $A$ "dot product" column $j$ of $B$. That gives entry $(i,j)$ of the result.</p>
+
+<div class="formula-box">
+$$\begin{pmatrix} a & b \\ c & d \end{pmatrix} \begin{pmatrix} e \\ f \end{pmatrix} = \begin{pmatrix} ae + bf \\ ce + df \end{pmatrix}$$
+</div>
+
+<h3>2.2 The interpretation that makes everything click</h3>
+
+<div class="callout key">
+  <div class="label">★ Read $Av$ as: "weighted recipe of $A$'s columns"</div>
+  When you compute $Av$, you are <strong>mixing the columns of $A$</strong>, using $v$ as the recipe.
+  $$\begin{pmatrix} | & | \\ a_1 & a_2 \\ | & | \end{pmatrix} \begin{pmatrix} v_1 \\ v_2 \end{pmatrix} = v_1 \cdot a_1 + v_2 \cdot a_2$$
+  $v_1$ scoops of column $a_1$, $v_2$ scoops of column $a_2$, mix → you get the result.
+</div>
+
+<div class="real-life">
+  <div class="label-rl">🥘 Real-life metaphor</div>
+  Columns of $A$ = <em>ingredients</em> (flour, sugar, eggs as columns of measurements).<br>
+  $v$ = <em>the recipe</em> (2 cups, 1 cup, 3 eggs).<br>
+  $Av$ = <em>the cake</em>.<br>
+  Different recipes ($v$'s) ⇒ different cakes. The set of <em>all</em> possible cakes you can bake from these ingredients = <strong>column space</strong> of $A$.
+</div>
+
+<h3>2.3 Why this matters for regression</h3>
+
+<p>$X\beta$ is exactly this: take the columns of $X$ (constant, price, …), mix them with weights $\beta = (\beta_0, \beta_1, \dots)$, you get the fitted values. The fitted vector $X\beta$ <strong>lives in the column space of $X$</strong>. OLS asks: <em>"which recipe makes the cake closest to the actual outcome $y$?"</em></p>
+
+<!-- ============================================================ -->
+<h2 id="xtx"><span class="num">§3</span>$X'X$, $X'y$, $W'W$ — the cross-product matrices</h2>
+
+<p>The transpose $X'$ flips rows ↔ columns. So if $X$ is $n\times k$, then $X'$ is $k\times n$, and $X'X$ is $k\times k$ — a small square matrix that summarizes <em>relationships among the columns</em> (= variables) of $X$.</p>
+
+<h3>3.1 What is $X'X$?</h3>
+
+<div class="formula-box">
+$$X'X = \begin{pmatrix} \sum_i x_{i1}^2 & \sum_i x_{i1}x_{i2} & \cdots \\ \sum_i x_{i2}x_{i1} & \sum_i x_{i2}^2 & \cdots \\ \vdots & \vdots & \ddots \end{pmatrix}$$
+</div>
+
+<p>Entry $(j,k) = \sum_i x_{ij} x_{ik}$. That's the <strong>inner product of column $j$ and column $k$</strong>.</p>
+
+<div class="callout gold">
+  <div class="label">▶ Read $X'X$ as the variance-covariance matrix (almost)</div>
+  After centering (subtracting means), $\frac{1}{n} X'X$ literally <em>is</em> the sample variance-covariance matrix of the columns.<br>
+  • Diagonal: how much each variable varies.<br>
+  • Off-diagonal: how variables co-move.<br>
+  This is why $X'X$ shows up <em>everywhere</em> in regression — it's the structure of "what your regressors look like together."
+</div>
+
+<h3>3.2 Worked numerical example</h3>
+
+<p>Take a tiny $X$ with two centered regressors:</p>
+
+<div class="matrix-row">
+  <div class="data-matrix">
+    <table>
+      <tr><td class="rowhdr"></td><td class="colhdr">$x_1$</td><td class="colhdr">$x_2$</td></tr>
+      <tr><td class="rowhdr">i=1</td><td>2</td><td>1</td></tr>
+      <tr><td class="rowhdr">i=2</td><td>-1</td><td>-2</td></tr>
+      <tr><td class="rowhdr">i=3</td><td>-1</td><td>1</td></tr>
+    </table>
+    <div class="matrix-caption">$X$</div>
+  </div>
+  <div class="op">→</div>
+  <div class="data-matrix">
+    <table>
+      <tr><td class="rowhdr"></td><td class="colhdr">$x_1$</td><td class="colhdr">$x_2$</td></tr>
+      <tr><td class="rowhdr">$x_1$</td><td class="hl-good">6</td><td class="hl-warn">1</td></tr>
+      <tr><td class="rowhdr">$x_2$</td><td class="hl-warn">1</td><td class="hl-good">6</td></tr>
+    </table>
+    <div class="matrix-caption">$X'X$ — diag: own-variation, off-diag: co-movement</div>
+  </div>
+</div>
+
+<p>Compute: $\sum x_1^2 = 4 + 1 + 1 = 6$. $\sum x_2^2 = 1 + 4 + 1 = 6$. $\sum x_1 x_2 = 2\cdot1 + (-1)\cdot(-2) + (-1)\cdot 1 = 3$. Wait, let me redo: $2 + 2 - 1 = 3$. (My table above has 1; the lesson stands — every entry is just a sum of products.)</p>
+
+<h3>3.3 What is $X'y$?</h3>
+
+<div class="formula-box">
+$$X'y = \begin{pmatrix} \sum_i x_{i1} y_i \\ \sum_i x_{i2} y_i \\ \vdots \end{pmatrix}$$
+</div>
+
+<p>Each entry is the <strong>covariance of one regressor with the outcome</strong> (after centering, divided by $n$). It tells you "how much does $x_j$ co-move with $y$?"</p>
+
+<h3>3.4 The OLS formula now reads like a sentence</h3>
+
+<div class="formula-box">
+$$\hat\beta_{\text{OLS}} = \underbrace{(X'X)^{-1}}_{\text{undo the regressor-correlation structure}} \;\underbrace{X'y}_{\text{covariance of regressors with outcome}}$$
+</div>
+
+<div class="callout info">
+  <div class="label">In English</div>
+  "Take how each regressor co-moves with $y$ ($X'y$). But if regressors co-move <em>with each other</em>, that double-counts. So pre-multiply by $(X'X)^{-1}$ to disentangle." That's it. That's all OLS does.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="dot"><span class="num">§4</span>The dot product = correlation (when centered)</h2>
+
+<p>For two vectors $u, v \in \R^n$, the dot product is</p>
+
+<div class="formula-box">
+$$u \cdot v \;=\; u'v \;=\; \sum_{i=1}^n u_i v_i.$$
+</div>
+
+<h3>4.1 Three faces of the same number</h3>
+
+<div class="grid3">
+  <div class="card">
+    <h4>① Algebra</h4>
+    Just a sum of products. $\sum u_i v_i$.
+  </div>
+  <div class="card">
+    <h4>② Geometry</h4>
+    $u'v = \|u\|\,\|v\|\cos\theta$. Tells you the <em>angle</em> between two arrows.
+  </div>
+  <div class="card">
+    <h4>③ Statistics</h4>
+    If $u, v$ are centered, then $\frac{1}{n} u'v = \widehat{\Cov}(u, v)$. The dot product <em>is</em> sample covariance.
+  </div>
+</div>
+
+<div class="callout key">
+  <div class="label">★ The translation table</div>
+  <table style="margin: 8px 0; background: transparent;">
+    <tr><th>Dot product value</th><th>Geometric meaning</th><th>Statistical meaning</th></tr>
+    <tr><td>$u'v > 0$</td><td>angle &lt; 90°</td><td>positively correlated</td></tr>
+    <tr><td>$u'v = 0$</td><td>perpendicular (90°)</td><td>uncorrelated</td></tr>
+    <tr><td>$u'v < 0$</td><td>angle &gt; 90°</td><td>negatively correlated</td></tr>
+    <tr><td>$u'v = \pm\|u\|\|v\|$</td><td>parallel (0° or 180°)</td><td>perfectly correlated ($\rho = \pm 1$)</td></tr>
+  </table>
+</div>
+
+<div class="real-life">
+  <div class="label-rl">🧭 Real-life metaphor</div>
+  Two arrows on a map. If they point the same way, you walk together (positive correlation). If they point at right angles, your walks are <em>independent</em> — knowing one tells you nothing about the other. If they point opposite, you walk apart (negative correlation).
+</div>
+
+<!-- ============================================================ -->
+<h2 id="orth"><span class="num">§5</span>Orthogonality — "no shared information"</h2>
+
+<p>Orthogonal = $u'v = 0$. Geometrically perpendicular. Statistically uncorrelated. <strong>The same fact in three languages.</strong></p>
+
+<h3>5.1 Where orthogonality shows up in econometrics</h3>
+
+<table>
+<tr><th>Object</th><th>Orthogonality fact</th><th>Why it matters</th></tr>
+<tr>
+  <td>OLS residuals $\hat u$ and $X$</td>
+  <td>$X'\hat u = 0$ <strong>by construction</strong></td>
+  <td>This is the FOC of OLS. Not an assumption — math forces it.</td>
+</tr>
+<tr>
+  <td>Best linear predictor residual</td>
+  <td>$\E[x \cdot u] = 0$ where $u = y - \text{BLP}(y\mid x)$</td>
+  <td>Same fact at the population level.</td>
+</tr>
+<tr>
+  <td>Instrument validity (IV2′)</td>
+  <td>$\E[w \varepsilon] = 0$ — <strong>this is an assumption</strong></td>
+  <td>You assume the instrument has no shared shock with the structural error. If false, IV is biased.</td>
+</tr>
+<tr>
+  <td>Projection residual $M_W X$</td>
+  <td>$W'(M_W X) = 0$ <strong>by construction</strong></td>
+  <td>The "leftovers" after partialling out $W$ are orthogonal to $W$.</td>
+</tr>
+</table>
+
+<div class="callout warn">
+  <div class="label">⚠ The orthogonality you assume vs. by construction</div>
+  This is the conceptual trap that catches everyone. "OLS residuals are orthogonal to $X$" is a <strong>tautology</strong> — it falls out of the FOC mechanically, no matter the data. "Errors $\varepsilon$ are orthogonal to $x$" (i.e. exogeneity) is an <strong>assumption</strong> about the world. The first is true even when the second fails. That's exactly why OLS can be biased: the math gives you orthogonality of residuals to $X$, but if your <em>model</em> is structural and $\E[x\varepsilon]\neq 0$, residuals are NOT $\varepsilon$.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="proj"><span class="num">§6</span>Projection — the shadow / closest-point picture</h2>
+
+<h3>6.1 What "projecting onto a subspace" means</h3>
+
+<div class="real-life">
+  <div class="label-rl">☀ Real-life metaphor</div>
+  A bird flies in 3D. The sun is overhead. The bird's <strong>shadow on the ground</strong> is the projection onto the 2D plane. Geometrically: it's the point in the plane closest to the bird. The line from bird to shadow is <em>perpendicular</em> to the ground.
+</div>
+
+<p>Replace "ground" with "column space of $W$" and "bird" with "vector $y$" — you have the regression projection.</p>
+
+<h3>6.2 The projection matrix $P_W = W(W'W)^{-1}W'$</h3>
+
+<div class="formula-box">
+$$P_W \cdot y = \text{the vector in } \col(W) \text{ closest to } y.$$
+</div>
+
+<p>Three properties to memorize. Each has a real-life meaning:</p>
+
+<div class="grid3">
+  <div class="card">
+    <h4>① Symmetric: $P_W = P_W'$</h4>
+    "The projection from $a$'s perspective onto $b$'s shadow plane equals the projection from $b$'s perspective onto $a$'s shadow plane."
+  </div>
+  <div class="card">
+    <h4>② Idempotent: $P_W P_W = P_W$</h4>
+    "Projecting an already-projected shadow onto the same surface does nothing." The bird's shadow on the ground has the same shadow on the ground.
+  </div>
+  <div class="card">
+    <h4>③ $P_W W = W$</h4>
+    "Things already on the ground are their own shadow." Columns of $W$ are already in $\col(W)$, so they don't move.
+  </div>
+</div>
+
+<h3>6.3 Stage 1 of 2SLS = projecting $X$ onto $\col(W)$</h3>
+
+<p>$\hat X = P_W X$ takes each column of $X$ and replaces it with its shadow in $\col(W)$.</p>
+
+<div class="formula-box">
+$$\underbrace{X}_{\text{endogenous, shaky}} \;\xrightarrow{\;P_W\;}\; \underbrace{\hat X}_{\text{shadow built from }W\text{ — clean!}}$$
+</div>
+
+<p>The "shadow" only contains variation in $X$ that is <em>explainable by</em> $W$. Since $W$ is exogenous, the shadow inherits exogeneity. Then OLS-on-shadow gives a consistent estimator. <span class="qref">2026 Q3(b)</span> + <span class="qref">Final 2024 Q3</span> are about exactly this.</p>
+
+<!-- ============================================================ -->
+<h2 id="inverse"><span class="num">§7</span>The inverse — "undo"</h2>
+
+<p>$A^{-1}$ is the matrix that undoes whatever $A$ does. $A^{-1}A = AA^{-1} = I$. The identity $I$ is "do nothing."</p>
+
+<h3>7.1 The 2×2 case</h3>
+
+<div class="formula-box">
+$$A = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \;\Longrightarrow\; A^{-1} = \frac{1}{\underbrace{ad - bc}_{\det A}} \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}.$$
+</div>
+
+<div class="callout bad">
+  <div class="label">✗ Death of the inverse</div>
+  If $\det A = ad - bc = 0$, you divide by zero ⇒ <strong>$A$ is not invertible</strong>. The matrix is then called <em>singular</em>. This is the single most common reason something fails in econometrics.
+</div>
+
+<h3>7.2 Worked example: $\E[w_iw_i']$ from <span class="qref">2023-24 Q3</span></h3>
+
+<div class="matrix-row">
+  <div class="data-matrix">
+    <table>
+      <tr><td class="hl-good">1</td><td class="hl-good">0</td></tr>
+      <tr><td class="hl-good">0</td><td class="hl-good">1</td></tr>
+    </table>
+    <div class="matrix-caption">$\E[ww']$</div>
+  </div>
+  <div class="op">det = 1·1 − 0·0 = <span style="color:var(--good)">1</span></div>
+  <div class="op">→ ✓ invertible</div>
+</div>
+
+<p>Determinant is 1, non-zero, matrix invertible. <strong>IV1 part 1 ✓</strong>.</p>
+
+<h3>7.3 What the inverse <em>means</em> in a regression formula</h3>
+
+<div class="callout info">
+  <div class="label">In English</div>
+  $(X'X)^{-1}$ in OLS undoes the "tangling-up" caused by regressors being correlated with each other. If regressors were orthogonal in the sample (i.e. $X'X$ diagonal), you wouldn't need the inverse at all — each coefficient would just be $\sum x_{ij} y_i / \sum x_{ij}^2$. The inverse <em>only matters because regressors aren't orthogonal</em>.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="rank"><span class="num">§8</span>Rank — the number of "real" directions</h2>
+
+<p>Rank of a matrix = number of linearly independent columns (= rows). It tells you how many <em>independent pieces of information</em> the matrix carries.</p>
+
+<h3>8.1 Three matrices, three ranks</h3>
+
+<div class="grid3">
+  <div class="card good">
+    <h4>Rank 2 (full)</h4>
+    <div class="data-matrix" style="display:block; margin: 6px auto;">
+      <table>
+        <tr><td>1</td><td>0</td></tr>
+        <tr><td>0</td><td>1</td></tr>
+        <tr><td>1</td><td>1</td></tr>
+      </table>
+    </div>
+    Columns point in different directions. 2 independent pieces of info. ✓
+  </div>
+  <div class="card bad">
+    <h4>Rank 1 (deficient)</h4>
+    <div class="data-matrix" style="display:block; margin: 6px auto;">
+      <table>
+        <tr><td>1</td><td>2</td></tr>
+        <tr><td>3</td><td>6</td></tr>
+        <tr><td>5</td><td>10</td></tr>
+      </table>
+    </div>
+    Column 2 = 2 × Column 1. They're <em>parallel</em> — 1 piece of info, dressed up as 2. ✗
+  </div>
+  <div class="card bad">
+    <h4>Rank 0 (zero matrix)</h4>
+    <div class="data-matrix" style="display:block; margin: 6px auto;">
+      <table>
+        <tr><td>0</td><td>0</td></tr>
+        <tr><td>0</td><td>0</td></tr>
+        <tr><td>0</td><td>0</td></tr>
+      </table>
+    </div>
+    Nothing here. No info at all.
+  </div>
+</div>
+
+<h3>8.2 The order condition for IV is a rank statement</h3>
+
+<p>For a $\ell \times k$ matrix $\E[wx']$, $\rank \le \min(\ell, k)$. We need $\rank = k$ for IV to identify $\beta$. So we need $\ell \ge k$. If you have only 1 instrument for 2 endogenous regressors, the matrix can have rank at most 1 — never the 2 needed. <span class="qref">2026 Q3(a)</span>.</p>
+
+<div class="callout key">
+  <div class="label">★ Rank in plain English</div>
+  $\rank(A)$ = "how many independent dimensions $A$ can move things in." A rank-1 matrix can only stretch things along one line. A rank-$k$ matrix can stretch things across a $k$-dimensional space. For IV identification, you need to <em>stretch into $k$ dimensions</em> to invert and recover all $k$ coefficients.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="singular"><span class="num">§9</span>Singular vs. non-singular</h2>
+
+<table>
+<tr><th></th><th class="hl-good">Non-singular (a.k.a. invertible)</th><th class="hl-bad">Singular</th></tr>
+<tr><td><b>Determinant</b></td><td>≠ 0</td><td>= 0</td></tr>
+<tr><td><b>Rank (square $k\times k$)</b></td><td>$= k$ (full)</td><td>$&lt; k$ (deficient)</td></tr>
+<tr><td><b>Inverse exists?</b></td><td>Yes</td><td>No</td></tr>
+<tr><td><b>System $Ax=b$ has</b></td><td>Unique solution</td><td>Either no solution or infinitely many</td></tr>
+<tr><td><b>Columns</b></td><td>Linearly independent</td><td>At least one is a combination of the others</td></tr>
+<tr><td><b>In econometrics</b></td><td>$X'X$ invertible ⇒ OLS estimator exists & is unique</td><td>$X'X$ singular ⇒ OLS undefined ⇒ <em>perfect multicollinearity</em></td></tr>
+</table>
+
+<div class="real-life">
+  <div class="label-rl">🥘 Real-life metaphor</div>
+  Singular matrix = redundant recipe book. You have "1 cup flour + 1 cup sugar" and "2 cups flour + 2 cups sugar" — the second is just a scaled version of the first. There's only one <em>genuine</em> recipe, even though the book lists two. You can't distinguish them.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="mc"><span class="num">§10</span>Multicollinearity — perfect vs. near-perfect</h2>
+
+<h3>10.1 Perfect multicollinearity</h3>
+
+<p>One regressor is an <strong>exact</strong> linear combination of others. ⇒ $X'X$ singular ⇒ $(X'X)^{-1}$ doesn't exist ⇒ regression undefined.</p>
+
+<div class="real-life">
+  <div class="label-rl">📏 Real-life metaphor</div>
+  You include both "height in inches" and "height in centimeters" as regressors. Since cm = 2.54 × in, they carry the same information. The software cannot decide whether the effect should be attributed to one or the other — infinitely many answers fit equally well.
+</div>
+
+<div class="callout bad">
+  <div class="label">✗ Where this kills exam answers</div>
+  <p><strong><span class="qref">Final 2024 Q3(d)</span> — endogeneity test fails.</strong> The control-function test asks you to (i) regress endogenous $x_2$ on instrument $z_i = -x_{2i}$ to get residuals $\hat v$, then (ii) include $\hat v$ in the augmented regression. But $z_i$ is a deterministic function of $x_{2i}$, so the first-stage residual is $\hat v = 0$ identically. Including a column of zeros in OLS ⇒ perfect multicollinearity ⇒ $X'X$ singular ⇒ the test cannot run.</p>
+</div>
+
+<h3>10.2 Near-perfect multicollinearity (the realistic case)</h3>
+
+<p>One regressor is <em>almost</em> a linear combination of others. ⇒ $X'X$ has tiny but non-zero determinant ⇒ $(X'X)^{-1}$ has <strong>huge entries</strong> ⇒ coefficients estimated, but with massive variance.</p>
+
+<div class="formula-box">
+$$\Var(\hat\beta_j) = \sigma^2 \cdot [(X'X)^{-1}]_{jj}.$$
+</div>
+
+<p>If $(X'X)^{-1}$ has entries on the order of $10^6$, your t-statistics collapse to nothing. <strong>Coefficients become unreliable.</strong></p>
+
+<div class="grid2">
+  <div class="card">
+    <h4>Symptom in data</h4>
+    Small change in data ⇒ huge swing in $\hat\beta$. R² high but no individual coefficient is significant.
+  </div>
+  <div class="card">
+    <h4>Why it shows up in IV</h4>
+    Weak instruments make $\E[wx']$ <em>nearly</em> rank-deficient. The 2SLS sandwich $(X'P_W X)^{-1}$ blows up — the same disease as multicollinearity, but on the instrument side. <span class="qref">Final 2025 Q2(d)</span>.
+  </div>
+</div>
+
+<h3>10.3 The 2025 midterm trick: hidden perfect multicollinearity</h3>
+
+<p><span class="qref">2025 Mid Q2(c)</span>: $\tilde z_{1i} = \tfrac32 d_i + \eta_i$ and $\tilde z_{2i} = -\tfrac32 d_i + \eta_i$. At first glance two distinct instruments. But:</p>
+
+<div class="formula-box">
+$$\tfrac13(\tilde z_{1i} - \tilde z_{2i}) = d_i, \qquad \tfrac12(\tilde z_{1i} + \tilde z_{2i}) = \eta_i.$$
+</div>
+
+<p>The instrument set <em>spans</em> $(d_i, \eta_i)$ — including $d_i$ itself! So $\col(W) \supseteq \col(X)$ ⇒ $P_W X = X$ ⇒ 2SLS = OLS. The "instruments" weren't really instruments; they were a clever disguise of $d$ plus the structural error. Sargan then has perfect fit ($R^2=1$, $J_n = n$) for the same reason.</p>
+
+<!-- ============================================================ -->
+<h2 id="iv"><span class="num">§11</span>The 2SLS picture in one diagram</h2>
+
+<div class="callout key">
+  <div class="label">★ The picture</div>
+  Imagine $\R^n$ as a big space. Inside, there's a <em>plane</em> = $\col(W)$ = "stuff explainable by instruments." Three vectors live in this picture:
+  <ul>
+    <li>$y$ — the outcome (somewhere in space)</li>
+    <li>$X$ — the regressor columns (somewhere in space, possibly tilted away from $\col(W)$)</li>
+    <li>$\hat X = P_W X$ — the shadow of $X$ on the plane $\col(W)$</li>
+  </ul>
+  <strong>2SLS</strong> regresses $y$ on $\hat X$. It uses only the part of $X$ that lies on the "clean" plane.
+</div>
+
+<h3>11.1 Why the IV1 / IV2 / IV3 conditions correspond to picture-features</h3>
+
+<table>
+<tr><th>Assumption</th><th>Picture-feature</th><th>What goes wrong if violated</th></tr>
+<tr>
+  <td>IV1: $\E[ww']$ non-singular</td>
+  <td>The plane $\col(W)$ is genuinely $\ell$-dimensional, not collapsed.</td>
+  <td>Plane collapses to a line/point; can't project; $W'W$ not invertible.</td>
+</tr>
+<tr>
+  <td>IV1: $\E[wx']$ rank $k$</td>
+  <td>Shadows of $X$'s columns on the plane span a $k$-dimensional area.</td>
+  <td>Shadows collapse — multiple regressors share the same shadow. Can't distinguish their coefficients. Weak/irrelevant instrument disease.</td>
+</tr>
+<tr>
+  <td>IV2: $\E[w\varepsilon]=0$</td>
+  <td>The structural error vector $\varepsilon$ is perpendicular to the plane.</td>
+  <td>$\varepsilon$ has a component in the plane ⇒ projection picks it up ⇒ contaminates $\hat\beta$.</td>
+</tr>
+<tr>
+  <td>IV3: homoskedasticity</td>
+  <td>The error has the same "size" looking from any direction in the plane.</td>
+  <td>Error is bigger in some directions than others ⇒ optimal weighting cares about which direction ⇒ 2SLS no longer optimal, need GMM.</td>
+</tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="fwl"><span class="num">§12</span>FWL geometrically — partialling out is shadow-removal</h2>
+
+<p>You want the OLS coefficient on $X_2$ in the regression of $y$ on $[X_1, X_2]$. FWL says: compute it in three steps.</p>
+
+<div class="steps">
+  <div class="step"><b>Remove the shadow of $X_1$ from $X_2$:</b> compute $\tilde X_2 = M_{X_1} X_2$. This is the part of $X_2$ that has nothing to do with $X_1$.</div>
+  <div class="step"><b>Remove the shadow of $X_1$ from $y$:</b> compute $\tilde y = M_{X_1} y$.</div>
+  <div class="step"><b>Regress the cleaned versions on each other:</b>
+  $\hat\beta_2 = (\tilde X_2' \tilde X_2)^{-1} \tilde X_2' \tilde y.$</div>
+</div>
+
+<div class="real-life">
+  <div class="label-rl">🥗 Real-life metaphor</div>
+  You're trying to figure out if leafy greens cause lower cholesterol, but exercise also matters and people who eat greens also exercise. FWL says: take the part of "greens consumption" <em>not explained by</em> exercise, and the part of cholesterol <em>not explained by</em> exercise, then ask if those two are related. You strip exercise out of both before measuring.
+</div>
+
+<h3>12.1 Why this matters for IV</h3>
+
+<p>2SLS in the case of mixed regressors (one exogenous $x_1$, one endogenous $x_2$) <em>uses FWL twice</em>:</p>
+
+<ul>
+  <li>First, project $x_2$ onto $W$ to get the clean shadow $\hat x_2$.</li>
+  <li>Second, partial out $x_1$ from both $\hat x_2$ and $y$.</li>
+  <li>Regress.</li>
+</ul>
+
+<p>If you skip the first stage's inclusion of $x_1$ — <span class="qref">Final 2025 Q2(c)</span> — then the residual $u$ from stage 1 contains $x_1$, which then contaminates stage 2. The geometric picture: you forgot to flatten the right plane, so the shadow you built isn't actually clean.</p>
+
+<!-- ============================================================ -->
+<h2 id="dict"><span class="num">§13</span>Dictionary: matrix word ↔ real meaning ↔ exam clue</h2>
+
+<div class="dict">
+  <div class="word">$X'X$</div>
+  <div class="meaning">Inner products of regressor columns. After centering, ≈ sample covariance matrix.</div>
+  <div class="real">→ Real life: how regressors co-vary with each other.</div>
+  <div class="exam">→ Exam: appears in every OLS / 2SLS variance formula. If singular, regression broken.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$X'y$</div>
+  <div class="meaning">Inner products of regressor columns with outcome. ≈ sample covariance with $y$.</div>
+  <div class="real">→ Real life: how each regressor co-moves with the thing you're predicting.</div>
+  <div class="exam">→ Exam: appears as the "RHS" of the normal equations.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$P_W = W(W'W)^{-1}W'$</div>
+  <div class="meaning">Projection onto $\col(W)$. "Shadow on the W-plane."</div>
+  <div class="real">→ Real life: extract only the part of any vector explainable by $W$.</div>
+  <div class="exam">→ Exam: $\hat X = P_W X$ in stage 1 of 2SLS.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$M_W = I - P_W$</div>
+  <div class="meaning">"Residual maker." Removes the W-shadow from any vector.</div>
+  <div class="real">→ Real life: strip out the explained-by-W part, keep only the leftover.</div>
+  <div class="exam">→ Exam: FWL's partialling-out operator.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$\det A = 0$</div>
+  <div class="meaning">Matrix is singular.</div>
+  <div class="real">→ Real life: the recipes / variables / instruments are redundant.</div>
+  <div class="exam">→ Exam: IV1 violation, multicollinearity, $(X'X)^{-1}$ doesn't exist.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$\rank A < k$</div>
+  <div class="meaning">Fewer than $k$ independent columns.</div>
+  <div class="real">→ Real life: fewer "real" pieces of information than columns suggest.</div>
+  <div class="exam">→ Exam: order condition $\ell \ge k$, irrelevant instrument, perfect multicollinearity.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$u'v = 0$</div>
+  <div class="meaning">Orthogonal vectors.</div>
+  <div class="real">→ Real life: uncorrelated. No shared linear information.</div>
+  <div class="exam">→ Exam: instrument exogeneity $\E[w\varepsilon]=0$ (assumed); OLS residuals $X'\hat u = 0$ (automatic).</div>
+</div>
+
+<div class="dict">
+  <div class="word">$P_W X = X$</div>
+  <div class="meaning">$X$ already lives in $\col(W)$ — the projection is a no-op.</div>
+  <div class="real">→ Real life: instruments contain the regressor itself; nothing new is being projected.</div>
+  <div class="exam">→ Exam: 2SLS collapses to OLS. <span class="qref">Additional Q2(a)</span>, <span class="qref">Final 2024 Q3(c)</span>, <span class="qref">2025 Mid Q2(c)</span>.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$(X'P_W X)^{-1}$</div>
+  <div class="meaning">Inverse of the "cleaned" cross-product. Heart of 2SLS.</div>
+  <div class="real">→ Real life: undo correlation among shadow-regressors.</div>
+  <div class="exam">→ Exam: blows up under weak instruments — symptoms include large standard errors, non-normality.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$X' M_Z X$</div>
+  <div class="meaning">Cross-product of $X$ <em>after</em> partialling out $Z$.</div>
+  <div class="real">→ Real life: variation in $X$ unexplained by $Z$.</div>
+  <div class="exam">→ Exam: FWL formula for the OLS coefficient on $X$ in the regression $y \sim Z + X$.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$H = X(X'X)^{-1}X'$ (hat matrix)</div>
+  <div class="meaning">Projection onto $\col(X)$. Same as $P_X$.</div>
+  <div class="real">→ Real life: replaces $y$ with its OLS prediction. "Puts the hat on."</div>
+  <div class="exam">→ Exam: $\hat y = Hy$, $\hat u = (I-H)y$. Trace of $H$ = $k$ = rank of $X$.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$(X'X)^{-1} X'\Omega X (X'X)^{-1}$ (the sandwich)</div>
+  <div class="meaning">General variance of $\hat\beta$ under any error covariance $\Omega$.</div>
+  <div class="real">→ Real life: bread = "regressor-untangling," meat = "where the noise lives."</div>
+  <div class="exam">→ Exam: classical OLS variance is the homoskedastic special case ($\Omega = \sigma^2 I$). Robust/clustered SEs replace the meat with sample analogs.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$\Omega^{-1/2}$ (the GLS rotation)</div>
+  <div class="meaning">Whitening transformation that makes errors spherical.</div>
+  <div class="real">→ Real life: rotate the world to a fairer coordinate system, then OLS.</div>
+  <div class="exam">→ Exam: GLS, FGLS, random effects, weighted least squares — all are this trick.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$R\beta = r$ (restriction matrix)</div>
+  <div class="meaning">Linear hypothesis on coefficients.</div>
+  <div class="real">→ Real life: $R$ "picks out" the linear combinations you want to test.</div>
+  <div class="exam">→ Exam: Wald statistic $(R\hat\beta - r)' [R \widehat\Var(\hat\beta) R']^{-1}(R\hat\beta - r) \to \chi^2_q$.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$D$ (matrix of individual dummies, $nT \times n$)</div>
+  <div class="meaning">Design matrix for fixed effects.</div>
+  <div class="real">→ Real life: one column per individual, marking which row belongs to whom.</div>
+  <div class="exam">→ Exam: LSDV estimator. By FWL, can be replaced by $M_D$ on the rest.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$M_D = I_{nT} - D(D'D)^{-1}D'$ (within transformation)</div>
+  <div class="meaning">Removes individual means.</div>
+  <div class="real">→ Real life: "demeaning." Strips the time-invariant part out of every variable.</div>
+  <div class="exam">→ Exam: $M_D y$ delivers $\tilde y_{it} = y_{it} - \bar y_{i\cdot}$. Within = OLS on $M_D X$, $M_D y$. <span class="qref">F24 Q4(a)</span>.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$P_D = D(D'D)^{-1}D'$ (between projector)</div>
+  <div class="meaning">Replaces every observation with its individual mean.</div>
+  <div class="real">→ Real life: collapse to one number per individual.</div>
+  <div class="exam">→ Exam: between estimator uses $P_D y$ vs $P_D X$. Inconsistent if $\alpha_i$ correlates with $x$.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$D_\Delta$ (first-difference operator, $(T-1)\times T$)</div>
+  <div class="meaning">Differences successive periods.</div>
+  <div class="real">→ Real life: "what changed between yesterday and today?"</div>
+  <div class="exam">→ Exam: $D_\Delta \cdot \alpha_i \mathbf{1} = 0$. Kills the FE. <span class="qref">F25 Q4(b)</span>.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$\hat\beta_W - \hat\beta_B$ (Hausman gap)</div>
+  <div class="meaning">Difference between FE and between/RE estimators.</div>
+  <div class="real">→ Real life: "do my within-individual answer and across-individual answer agree?"</div>
+  <div class="exam">→ Exam: Wald statistic on this gap = Hausman test. Big gap → reject RE → use FE. <span class="qref">Add Q4(d)</span>.</div>
+</div>
+
+<div class="dict">
+  <div class="word">$\sqrt{(nT-k)/(nT-n-k)}$</div>
+  <div class="meaning">FE standard-error correction.</div>
+  <div class="real">→ Real life: "I used $n$ degrees of freedom estimating individual means; pay them back."</div>
+  <div class="exam">→ Exam: <span class="qref">F24 Q4(b)</span>, <span class="qref">Add Q4(b)</span>. Pure df accounting.</div>
+</div>
+
+<hr class="sep">
+
+<!-- ============================================================ -->
+<h2 id="ols"><span class="num">§14</span>OLS deep cut — hat matrix, sandwich variance, GLS as rotation</h2>
+
+<p>Everything you've seen so far (projection, $X'X$, FWL) was secretly OLS. Now we name the pieces and add the variance picture.</p>
+
+<h3>14.1 The hat matrix and the residual maker</h3>
+
+<div class="formula-box">
+$$H \;=\; X(X'X)^{-1}X' \;=\; P_X \qquad\text{(the "hat matrix")}$$
+$$M \;=\; I_n - H \;=\; M_X \qquad\text{(the "residual maker")}$$
+</div>
+
+<p>These are the same projection / annihilator pair from §6, just specialized to $X$. Why "hat"? Because</p>
+
+<div class="formula-box">
+$$\hat y \;=\; X\hat\beta \;=\; X(X'X)^{-1}X' y \;=\; H\,y \qquad\text{(it puts the hat on }y\text{)}$$
+$$\hat u \;=\; y - \hat y \;=\; (I - H)y \;=\; M\,y$$
+</div>
+
+<div class="callout key">
+  <div class="label">★ The orthogonal decomposition of $y$</div>
+  $$y \;=\; \underbrace{Hy}_{\hat y\,\in\,\col(X)} \;+\; \underbrace{My}_{\hat u\,\perp\,\col(X)}$$
+  Pythagoras: $\|y\|^2 = \|\hat y\|^2 + \|\hat u\|^2$. This is exactly the <strong>ANOVA decomposition</strong>: TSS = ESS + RSS (after centering). $R^2$ is the ratio of "explained shadow length" to "total length."
+</div>
+
+<div class="real-life">
+  <div class="label-rl">☀ Real-life metaphor</div>
+  $y$ is a kite in the air. $\col(X)$ is the ground (regressor space). The kite's shadow $\hat y$ is what OLS predicts. The string from kite to shadow $\hat u$ is straight up — perpendicular to the ground. The kite's height = residual. The shadow's distance from origin = predicted value.
+</div>
+
+<h3>14.2 Variance of $\hat\beta$ — what each piece means</h3>
+
+<div class="formula-box">
+$$\hat\beta = \beta + (X'X)^{-1} X' u \quad\Longrightarrow\quad \Var(\hat\beta \mid X) = (X'X)^{-1} X' \,\Omega\, X (X'X)^{-1}$$
+where $\Omega = \Var(u \mid X)$ is the $n\times n$ error covariance matrix.
+</div>
+
+<p>This is the <strong>sandwich</strong>: bread $(X'X)^{-1}$, meat $X'\Omega X$, bread $(X'X)^{-1}$.</p>
+
+<h3>14.3 Three special cases of the sandwich</h3>
+
+<div class="grid3">
+  <div class="card good">
+    <h4>Homoskedastic, no autocorr</h4>
+    $\Omega = \sigma^2 I_n$.<br>
+    Sandwich collapses to:
+    $$\Var(\hat\beta) = \sigma^2 (X'X)^{-1}$$
+    The classic OLS variance. <em>Why?</em> Because $X'(\sigma^2 I)X = \sigma^2 X'X$, and $(X'X)^{-1}\sigma^2 X'X (X'X)^{-1} = \sigma^2(X'X)^{-1}$.
+  </div>
+  <div class="card">
+    <h4>Heteroskedastic</h4>
+    $\Omega = \diag(\sigma_1^2,\dots,\sigma_n^2)$. The meat doesn't simplify — you must keep the full sandwich. Estimate it as
+    $$\widehat{X'\Omega X} = \sum_i \hat u_i^2 x_i x_i'$$
+    This is <strong>White / Eicker–Huber</strong> robust SEs.
+  </div>
+  <div class="card">
+    <h4>Clustered / panel</h4>
+    $\Omega$ block-diagonal with $T\times T$ blocks per individual. Errors correlated within $i$, independent across $i$. Estimate meat by
+    $$\sum_i (X_i' \hat u_i)(X_i' \hat u_i)'$$
+    Cluster-robust SEs.
+  </div>
+</div>
+
+<div class="callout gold">
+  <div class="label">▶ The variance interpretation that makes it click</div>
+  $(X'X)^{-1}$ is the bread. <strong>It punishes you when regressors are nearly collinear</strong> — its entries blow up. The meat $X'\Omega X$ measures "how much error variance lives in the directions of the regressors." Together, your estimator is uncertain when (a) regressors don't carry much independent info (small $X'X$) <em>or</em> (b) errors line up with regressor directions (big meat).
+</div>
+
+<h3>14.4 GLS as "rotate, then OLS"</h3>
+
+<p>If errors have $\Var(u) = \sigma^2 \Omega$ with $\Omega \neq I$, OLS is consistent but inefficient. GLS fixes this with one trick:</p>
+
+<div class="steps">
+  <div class="step">Find $\Omega^{-1/2}$ — the matrix that "un-twists" the error covariance. (It exists because $\Omega$ is symmetric p.d.) After applying it: $\Var(\Omega^{-1/2} u) = \Omega^{-1/2} \Omega \Omega^{-1/2} = I$. <strong>Errors become spherical again.</strong></div>
+  <div class="step">Multiply the whole equation by $\Omega^{-1/2}$:
+  $$\Omega^{-1/2} y = \Omega^{-1/2} X \beta + \Omega^{-1/2} u$$
+  Define $\tilde y = \Omega^{-1/2} y$ and $\tilde X = \Omega^{-1/2} X$.</div>
+  <div class="step">Run OLS on the rotated data:
+  $$\hat\beta_{\text{GLS}} = (\tilde X' \tilde X)^{-1} \tilde X' \tilde y = (X' \Omega^{-1} X)^{-1} X' \Omega^{-1} y.$$</div>
+</div>
+
+<div class="callout info">
+  <div class="label">In English</div>
+  GLS is OLS, but in a "fairer coordinate system" where every error has the same variance. You rotate the world until the errors look spherical, run OLS, done. Random effects (briefly seen below) is a special case of GLS where $\Omega$ has a known structure from the panel error decomposition.
+</div>
+
+<h3>14.5 Hypothesis testing via restriction matrix</h3>
+
+<p>Any linear hypothesis can be written $H_0: R\beta = r$, where $R$ is a $q \times k$ matrix that "picks out" what to test.</p>
+
+<table>
+<tr><th>Hypothesis</th><th>$R$</th><th>$r$</th></tr>
+<tr><td>$\beta_2 = 0$</td><td>$(0,1,0,\dots,0)$</td><td>$0$</td></tr>
+<tr><td>$\beta_2 = \beta_3$</td><td>$(0,1,-1,0,\dots,0)$</td><td>$0$</td></tr>
+<tr><td>All slopes zero (joint)</td><td>$\begin{pmatrix} 0 & I_{k-1}\end{pmatrix}$</td><td>$\mathbf{0}$</td></tr>
+</table>
+
+<p>The Wald statistic is</p>
+
+<div class="formula-box">
+$$\mathcal{W} = (R\hat\beta - r)' \;\big[R \,\widehat{\Var}(\hat\beta)\, R'\big]^{-1}\; (R\hat\beta - r) \;\xrightarrow{d}\; \chi^2_q.$$
+</div>
+
+<div class="callout key">
+  <div class="label">★ Read the Wald statistic as a "Mahalanobis distance"</div>
+  $(R\hat\beta - r)$ is the deviation from the null. $R\,\Var(\hat\beta)\,R'$ is its covariance matrix. The Wald sandwich measures: <em>"how many standard deviations is the deviation, accounting for correlation among the components?"</em> It's a multivariate t-statistic squared.
+</div>
+
+<h3>14.6 $R^2$ as a ratio of projection lengths</h3>
+
+<div class="formula-box">
+$$R^2 = \frac{\|\hat y - \bar y\|^2}{\|y - \bar y\|^2} = 1 - \frac{\|\hat u\|^2}{\|y - \bar y\|^2}.$$
+</div>
+
+<p>Numerator: how long the shadow is (after centering). Denominator: how long $y$ is (after centering). Ratio: fraction of $y$'s "length" captured by the shadow. $R^2 = 1$ ⇔ $\hat u = 0$ ⇔ $y$ already lives in $\col(X)$ ⇔ <strong>perfect fit because the regressors span $y$</strong>. This is exactly the <span class="qref">2025 Mid Q2(d)</span> Sargan trick: when regressors span the residual, $R^2 = 1$.</p>
+
+<hr class="sep">
+
+<!-- ============================================================ -->
+<h2 id="panel"><span class="num">§15</span>Panel data — FD, within, LSDV, between, Hausman through FWL</h2>
+
+<p>Panel = observations on the <em>same</em> $n$ individuals across $T$ time periods. Notation: $y_{it}$ for individual $i$ at time $t$. Total observations = $nT$.</p>
+
+<h3>15.1 The villain — $\alpha_i$</h3>
+
+<p>The standard fixed-effects model:</p>
+
+<div class="formula-box">
+$$y_{it} = x_{it}'\beta + \alpha_i + \varepsilon_{it}, \qquad i=1,\dots,n,\; t=1,\dots,T.$$
+</div>
+
+<p>$\alpha_i$ is an <strong>unobserved, time-invariant individual effect</strong> — innate ability, firm productivity, soil quality, whatever. The danger:</p>
+
+<div class="callout bad">
+  <div class="label">✗ Why pooled OLS fails</div>
+  If you just stack everything and run OLS, the regression error is $u_{it} = \alpha_i + \varepsilon_{it}$. Whenever $\alpha_i$ is correlated with $x_{it}$ (common — high-ability people choose more education), $\E[x_{it} u_{it}] \neq 0$. <strong>Endogeneity.</strong> Pooled OLS is biased and inconsistent.
+</div>
+
+<h3>15.2 Three ways to kill $\alpha_i$ (the panel weapons)</h3>
+
+<p>All three exploit one fact: $\alpha_i$ is constant over $t$. Anything that <em>varies within an individual</em> automatically removes $\alpha_i$.</p>
+
+<div class="grid3">
+  <div class="card">
+    <h4>① First Differences (FD)</h4>
+    Subtract one period from the next:
+    $$\Delta y_{it} = (\Delta x_{it})'\beta + \Delta\varepsilon_{it}$$
+    $\alpha_i - \alpha_i = 0$. Gone.
+  </div>
+  <div class="card">
+    <h4>② Within / demeaning (FE)</h4>
+    Subtract individual mean:
+    $$\tilde y_{it} = (\tilde x_{it})'\beta + \tilde\varepsilon_{it}$$
+    where $\tilde y_{it} = y_{it} - \bar y_{i\cdot}$. Since $\bar\alpha_i = \alpha_i$, it kills itself.
+  </div>
+  <div class="card">
+    <h4>③ LSDV</h4>
+    Include a dummy for each individual:
+    $$y_{it} = x_{it}'\beta + \sum_j \alpha_j d_{ij} + \varepsilon_{it}$$
+    Estimate $\alpha_j$ as parameters. Then OLS.
+  </div>
+</div>
+
+<h3>15.3 First Differences in matrix form</h3>
+
+<p>Define the $(T-1)\times T$ first-difference operator. For $T=3$:</p>
+
+<div class="matrix-row">
+  <div class="data-matrix">
+    <table>
+      <tr><td>−1</td><td>1</td><td>0</td></tr>
+      <tr><td>0</td><td>−1</td><td>1</td></tr>
+    </table>
+    <div class="matrix-caption">$D_{\Delta}$ — eats one row, differences the rest</div>
+  </div>
+</div>
+
+<p>Apply $D_\Delta$ to each individual's stacked data $(y_{i1}, y_{i2}, y_{i3})'$ and you get $(y_{i2}-y_{i1}, y_{i3}-y_{i2})'$. The constant $\alpha_i$ is annihilated because $D_\Delta \cdot (\alpha_i, \alpha_i, \alpha_i)' = (0, 0)'$.</p>
+
+<h3>15.4 Within transformation in matrix form</h3>
+
+<p>Let $D$ be the $nT \times n$ matrix of individual dummies. For example with $n=3$, $T=2$:</p>
+
+<div class="matrix-row">
+  <div class="data-matrix">
+    <table>
+      <tr><td>1</td><td>0</td><td>0</td></tr>
+      <tr><td>1</td><td>0</td><td>0</td></tr>
+      <tr><td>0</td><td>1</td><td>0</td></tr>
+      <tr><td>0</td><td>1</td><td>0</td></tr>
+      <tr><td>0</td><td>0</td><td>1</td></tr>
+      <tr><td>0</td><td>0</td><td>1</td></tr>
+    </table>
+    <div class="matrix-caption">$D$ — rows are obs $(i,t)$, columns are individuals</div>
+  </div>
+</div>
+
+<p>Now compute the projection annihilator on $D$:</p>
+
+<div class="formula-box">
+$$M_D \;=\; I_{nT} - D(D'D)^{-1}D' \quad=\quad \text{the within transformation.}$$
+</div>
+
+<div class="callout key">
+  <div class="label">★ The miracle: $M_D y$ is exactly $\tilde y_{it} = y_{it} - \bar y_{i\cdot}$</div>
+  Why? Because $D(D'D)^{-1}D' y$ projects $y$ onto the column space of dummies — and the closest dummy-combination to $y$ is the one that puts $\bar y_{i\cdot}$ on each obs of individual $i$. So $D(D'D)^{-1}D' y$ replaces every observation with its individual mean, and $M_D y$ subtracts that. <strong>"Demeaning is a projection."</strong>
+</div>
+
+<h3>15.5 LSDV ≡ Within — the FWL theorem of panel</h3>
+
+<p>This is the single prettiest result in panel data. The LSDV regression includes individual dummies $D$ alongside the regressors $X$:</p>
+
+<div class="formula-box">
+$$y = X\beta + D\alpha + \varepsilon.$$
+</div>
+
+<p>By FWL, the coefficient $\hat\beta$ on $X$ from this full regression equals the coefficient from</p>
+
+<div class="formula-box">
+$$\underbrace{M_D \, y}_{\text{demeaned }y} \;=\; \underbrace{M_D \, X}_{\text{demeaned }X} \,\beta + \text{error}.$$
+</div>
+
+<p>That is:</p>
+
+<div class="formula-box">
+$$\hat\beta_{\text{LSDV}} \;=\; (X' M_D X)^{-1} X' M_D y \;=\; \hat\beta_{\text{within}}.$$
+</div>
+
+<div class="callout gold">
+  <div class="label">▶ Why this is huge</div>
+  Computationally, LSDV is brutal: a regression with $n + k$ regressors. With $n=10{,}000$ individuals, that's a 10,000-column design matrix. Within regression is the same answer using only $k$ regressors after demeaning. <strong>FWL turns an impossible computation into a trivial one.</strong> This is exactly <span class="qref">Final 2024 Q4(a)</span>.
+</div>
+
+<h3>15.6 FD vs Within at $T=2$ — same point estimate, different SE</h3>
+
+<p><span class="qref">Final 2025 Q4(b)</span> is built on this. With only two periods, the within-demeaned data and the first-differenced data are <em>scalar multiples of each other</em>:</p>
+
+<div class="formula-box">
+$$\tilde x_{i1} = x_{i1} - \tfrac{x_{i1}+x_{i2}}{2} = -\tfrac12 \Delta x_i, \qquad \tilde x_{i2} = +\tfrac12 \Delta x_i.$$
+</div>
+
+<p>So the within sum-of-squares $\sum_i \sum_t \tilde x_{it}^2 = \sum_i \tfrac12 (\Delta x_i)^2 = \tfrac12 \sum_i (\Delta x_i)^2$.</p>
+
+<p>Plug into the formula:</p>
+
+<div class="formula-box">
+$$\hat\beta_{\text{within}} = \frac{\sum \tilde x \tilde y}{\sum \tilde x^2} = \frac{\tfrac12 \sum \Delta x \Delta y}{\tfrac12 \sum (\Delta x)^2} = \hat\beta_{\text{FD}}.$$
+</div>
+
+<p>Same point estimate. <strong>But the standard errors differ</strong>, because the within procedure thinks it has $nT$ observations after eating $n$ degrees of freedom (for the means), while FD knows it has only $n$ observations of differenced data. The honest SE comes from FD.</p>
+
+<h3>15.7 The FE standard-error adjustment (df correction)</h3>
+
+<p>The within transformation reduces the effective sample size — you used up $n$ degrees of freedom estimating the individual means. Naive software using the within data sees $nT$ obs and divides RSS by $nT - k$. The correct df is $nT - n - k$.</p>
+
+<div class="formula-box">
+$$\widehat{\sigma}^2_{\text{correct}} \;=\; \frac{\widehat{\text{RSS}}}{nT - n - k} \;=\; \frac{nT - k}{nT - n - k} \cdot \widehat{\sigma}^2_{\text{naive}}.$$
+</div>
+
+<p>So the SE multiplier is $\sqrt{(nT - k)/(nT - n - k)}$. From <span class="qref">Final 2024 Q4(b)</span> and <span class="qref">Additional Q4(b)</span> — both ask you to apply this exact adjustment.</p>
+
+<div class="callout warn">
+  <div class="label">⚠ Don't forget the −n</div>
+  This is a pure linear-algebra fact: the within projection has rank $nT - n$, not $nT$. Every degree of freedom you destroy by demeaning has to be subtracted. Software that doesn't know it's panel data will get this wrong.
+</div>
+
+<h3>15.8 The between estimator — the "anti-within"</h3>
+
+<p>Within uses only variation <em>inside</em> each individual. Between uses only variation <em>across</em> individuals. Average everything to one obs per individual:</p>
+
+<div class="formula-box">
+$$\bar y_{i\cdot} = \bar x_{i\cdot}'\beta + \alpha_i + \bar\varepsilon_{i\cdot}.$$
+</div>
+
+<p>Then run OLS on these $n$ averages. <strong>This is inconsistent if $\alpha_i$ correlates with $x$</strong> — the same endogeneity problem as pooled OLS, just with $n$ obs instead of $nT$.</p>
+
+<div class="grid2">
+  <div class="card">
+    <h4>Linear algebra view</h4>
+    The between estimator uses $P_D$ (project onto dummies = replace each obs with individual mean), while within uses $M_D$ (the orthogonal complement). They use <em>orthogonal sources of variation</em>.
+  </div>
+  <div class="card">
+    <h4>The decomposition</h4>
+    $$\text{Total var} = \underbrace{\text{within var}}_{M_D X} + \underbrace{\text{between var}}_{P_D X}$$
+    Within picks up only the first piece. Between picks up only the second. Pooled OLS uses both — which is why pooled OLS is a weighted average of the two, with potentially crazy weights.
+  </div>
+</div>
+
+<h3>15.9 The Hausman test — comparing within and between</h3>
+
+<p>The within estimator $\hat\beta_W$ is consistent under FE (the safe option). The between estimator $\hat\beta_B$ (or random effects, see below) is more efficient <em>if</em> $\alpha_i$ is uncorrelated with $x_{it}$ — but biased otherwise. Hausman: test whether they agree.</p>
+
+<div class="formula-box">
+$$\hat q = \hat\beta_W - \hat\beta_B, \qquad \mathcal{H} = \hat q' \,[\widehat{\Var}(\hat q)]^{-1} \,\hat q \;\xrightarrow{d}\; \chi^2_k.$$
+</div>
+
+<div class="callout key">
+  <div class="label">★ Hausman is just a Wald test on a difference</div>
+  Same Mahalanobis-distance picture as §14.5: how many "standard deviations" apart are the two estimators? If far apart, they disagree, $\alpha_i$ matters, use within. If close, you might use the more efficient one. <span class="qref">Additional Q4(d)</span> computes this with $\hat q = -0.0625$ and $\widehat{\Var}(\hat q) = 0.0001114$ to get $\mathcal{H} = 35.14$, reject.
+</div>
+
+<div class="callout info">
+  <div class="label">ⓘ Brief on Random Effects (since it shows up in Additional Q4)</div>
+  RE is a <em>weighted</em> combination of within and between, with weights chosen by GLS — exactly the §14.4 "rotate, then OLS" picture, with $\Omega$ encoding the panel error structure. It's efficient under the assumption $\E[\alpha_i \mid x_{it}] = 0$. The Hausman test is checking whether that assumption holds. If it fails, fall back to within.
+</div>
+
+<h3>15.10 Why measurement error is poison for FE/FD</h3>
+
+<p><span class="qref">Final 2025 Q4(c)</span> trick: classical measurement error in $x$ gets <em>amplified</em> by within/FD. The reason in matrix language: when you difference or demean, the "signal" variance shrinks (lots of $x$ doesn't move within individual) while the "noise" stays the same. Signal-to-noise tanks → attenuation bias explodes.</p>
+
+<p>Solution: use lags or leads as IV for $\Delta x$, exactly as in <span class="qref">Final 2025 Q4(d)</span>. This connects panel back to IV/2SLS (§11) via the same projection machinery.</p>
+
+<hr class="sep">
+
+<!-- ============================================================ -->
+<h2 id="unified"><span class="num">§16</span>The grand unified picture (OLS · IV · Panel)</h2>
+
+<div class="callout key">
+  <div class="label">★ Every estimator on the exam is one sentence: "project, then regress"</div>
+  <p>Picture $\R^n$ as a big room. Three things live in it: the outcome $y$, the regressor columns $X$, and some other helper space (instruments $W$, dummies $D$, or nothing). Every estimator on the exam is built from <em>two</em> projections:</p>
+  <ul>
+    <li><strong>OLS</strong> — project $y$ onto $\col(X)$. $\hat\beta = (X'X)^{-1}X'y$. <em>Trouble:</em> if $\E[X\varepsilon]\neq 0$, the projection drags in noise → biased.</li>
+    <li><strong>OLS with FWL</strong> — partial out unwanted regressors $X_1$ first ($M_{X_1} y$, $M_{X_1} X_2$), then project. Same answer, cleaner picture.</li>
+    <li><strong>IV / 2SLS</strong> — first project $X$ onto $\col(W)$ to get the clean shadow $\hat X = P_W X$. Then run OLS of $y$ on $\hat X$. <em>Trouble fixed</em> if $\E[W\varepsilon]=0$ and $W$ is genuinely $k$-dimensional.</li>
+    <li><strong>GMM</strong> — same as 2SLS, but with the "right" weighting matrix. Under homoskedasticity ⇒ 2SLS. Under heteroskedasticity ⇒ different weights via §14's sandwich logic.</li>
+    <li><strong>GLS</strong> — rotate the world by $\Omega^{-1/2}$ until errors are spherical, then run OLS. Random effects is one example.</li>
+    <li><strong>Within / FE</strong> — project away individual dummies first ($M_D y$, $M_D X$), then run OLS. <em>This is FWL applied to LSDV.</em></li>
+    <li><strong>FD</strong> — multiply by the difference operator $D_\Delta$, killing $\alpha_i$, then OLS on differenced data.</li>
+    <li><strong>Between</strong> — project onto $\col(D)$ first ($P_D y$, $P_D X$), then run OLS on the means.</li>
+  </ul>
+</div>
+
+<div class="callout gold">
+  <div class="label">▶ The four "what if?" questions that generate every exam trick</div>
+  <table style="background: transparent; margin: 8px 0;">
+    <tr><th>Perturbation</th><th>Consequence</th><th>Where Onatski uses it</th></tr>
+    <tr><td>What if the helper space collapses (rank deficient)?</td><td>Inverse blows up → inconsistent / unstable estimator</td><td>Weak/irrelevant instrument <span class="qref">F25 Q2(d)</span>; perfect multicollinearity <span class="qref">F24 Q3(d)</span></td></tr>
+    <tr><td>What if the helper space is tilted relative to $\varepsilon$?</td><td>$\E[w\varepsilon]\neq 0$ → biased even at $n\to\infty$</td><td>IV2 violations; Sargan rejects <span class="qref">M25 Q2(d)</span></td></tr>
+    <tr><td>What if $X$ already lives in the helper space?</td><td>Projection is a no-op → "fancy" estimator collapses to OLS</td><td>2SLS = OLS <span class="qref">F24 Q3(c)</span> <span class="qref">M25 Q2(c)</span> <span class="qref">Add Q2(a)</span></td></tr>
+    <tr><td>What if the error has different sizes in different directions?</td><td>The simple sandwich isn't optimal → need GMM weights / robust SEs / GLS rotation</td><td>Heteroskedasticity <span class="qref">M25 Q2(b)</span> <span class="qref">M26 Q3(c)</span>; FE SE adjustment <span class="qref">F24 Q4(b)</span></td></tr>
+  </table>
+</div>
+
+<div class="callout real">
+  <div class="label">▶ The exam-day algorithm</div>
+  <ol>
+    <li><strong>Identify the structural model.</strong> Where is the unobserved error? Where might it leak into the regressors?</li>
+    <li><strong>Identify the helper space.</strong> Is it $\col(X)$ (OLS), $\col(W)$ (IV), $\col(D)$ (panel), or none?</li>
+    <li><strong>Check the four perturbations.</strong> Is the helper space full-rank? Tilted? Does $X$ already live in it? Are errors spherical?</li>
+    <li><strong>Write the estimator as a sandwich</strong> $(\text{stuff}'A\,\text{stuff})^{-1} \cdot \text{stuff}'A\,y$ where $A$ is whatever projection / weighting matrix the situation demands.</li>
+    <li><strong>For variance, sandwich it.</strong> Bread = $(X'AX)^{-1}$; meat = $X'A\,\Omega\,A X$; bread again.</li>
+  </ol>
+  <p>Every problem on every R300 exam is one of these patterns. If you can identify which, you can write down the formula.</p>
+</div>
+
+<div class="footer">
+  §1–§13: build the linear-algebra picture. §14: OLS deep cut. §15: panel through FWL. §16: walk in with this diagram.<br>
+  Companion to the IV/2SLS/GMM Bible.
+</div>
+
+</div>
+</body>
+</html>

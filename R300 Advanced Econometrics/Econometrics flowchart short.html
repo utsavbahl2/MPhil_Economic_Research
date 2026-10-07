@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Econometrics Map</title>
+<script>
+MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,600;8..60,700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap');
+
+  :root {
+    --core-blue: #1B4F72;
+    --core-bg: #D6EAF8;
+    --mod-green: #1E8449;
+    --mod-bg: #D5F5E3;
+    --warn-red: #922B21;
+    --warn-bg: #FADBD8;
+    --note-gold: #7D6608;
+    --note-bg: #FEF9E7;
+    --panel-purple: #6C3483;
+    --panel-bg: #E8DAEF;
+    --link-gray: #566573;
+    --text: #2C3E50;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    color: var(--text);
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    line-height: 1.6;
+    background: #FDFEFE;
+  }
+
+  h1 { font-size: 2.2rem; color: var(--core-blue); margin-bottom: 0.2em; }
+  h1 + .subtitle { font-size: 1.15rem; color: var(--link-gray); margin-bottom: 2rem; font-style: italic; }
+  h2 { font-size: 1.5rem; color: var(--core-blue); margin: 2.5rem 0 1rem; border-bottom: 2px solid var(--core-bg); padding-bottom: 0.3em; }
+  h3 { font-size: 1.1rem; margin: 1.2rem 0 0.5rem; }
+
+  p { margin: 0.6em 0; }
+
+  /* ── Box styles ── */
+  .box {
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+    margin: 1.2rem 0;
+    border-left: 5px solid;
+  }
+  .box-title {
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 0.5em;
+  }
+
+  .core   { background: var(--core-bg);   border-color: var(--core-blue); }
+  .core .box-title { color: var(--core-blue); }
+
+  .mod    { background: var(--mod-bg);    border-color: var(--mod-green); }
+  .mod .box-title { color: var(--mod-green); }
+
+  .warn   { background: var(--warn-bg);   border-color: var(--warn-red); }
+  .warn .box-title { color: var(--warn-red); }
+
+  .note   { background: var(--note-bg);   border-color: var(--note-gold); }
+  .note .box-title { color: var(--note-gold); }
+
+  .panel  { background: var(--panel-bg);  border-color: var(--panel-purple); }
+  .panel .box-title { color: var(--panel-purple); }
+
+  .change { color: var(--mod-green); font-weight: 600; }
+  .change::before { content: "=> "; font-weight: 700; }
+  .why { color: var(--link-gray); font-style: italic; }
+  .why::before { content: "Why: "; font-weight: 600; font-style: normal; }
+  .what::before { content: "What changes: "; font-weight: 600; color: var(--mod-green); }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 1rem 0;
+    font-size: 0.95rem;
+  }
+  th, td {
+    border: 1px solid #D5D8DC;
+    padding: 0.5em 0.8em;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #EBF5FB; font-family: 'Source Sans 3', sans-serif; font-weight: 600; }
+  tr:nth-child(even) { background: #F8F9F9; }
+
+  .toc {
+    background: #F4F6F7;
+    border-radius: 8px;
+    padding: 1.2rem 1.5rem;
+    margin: 1.5rem 0 2rem;
+  }
+  .toc a { color: var(--core-blue); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .toc ul { list-style: none; padding-left: 0; }
+  .toc li { padding: 0.25em 0; }
+  .toc li::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--core-blue); border-radius: 50%; margin-right: 0.6em; vertical-align: middle; }
+
+  .arrow-label {
+    display: inline-block;
+    background: var(--mod-bg);
+    color: var(--mod-green);
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.15em 0.6em;
+    border-radius: 3px;
+    margin: 0.2em 0.1em;
+  }
+
+  .diagram {
+    background: #FBFCFC;
+    border: 1px solid #D5D8DC;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+  }
+
+  .diagram svg { display: block; margin: 0 auto; }
+
+  .equiv-note {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-red);
+    border-radius: 4px;
+    padding: 0.6em 1em;
+    margin: 0.8em 0;
+    font-size: 0.95rem;
+  }
+  .equiv-note strong { color: var(--warn-red); }
+
+  ul.compact { margin: 0.4em 0; padding-left: 1.5em; }
+  ul.compact li { margin: 0.2em 0; }
+
+  .section-intro { font-size: 1.05rem; color: var(--link-gray); margin-bottom: 1.2rem; }
+
+  @media print {
+    body { max-width: none; padding: 1cm; font-size: 10pt; }
+    .box { break-inside: avoid; }
+    h2 { break-before: page; }
+  }
+</style>
+</head>
+<body>
+
+<h1>The Econometrics Map</h1>
+<p class="subtitle">How every formula is a modification of the one before it</p>
+
+<div class="box note">
+  <div class="box-title">How to read this document</div>
+  <p><strong style="color:var(--core-blue);">Blue boxes</strong> are the foundational "root" formulas &mdash; the greatest common denominators.
+  <strong style="color:var(--mod-green);">Green boxes</strong> show what happens when you change one assumption.
+  <strong style="color:var(--warn-red);">Red boxes</strong> highlight equivalences and traps.
+  <strong style="color:var(--note-gold);">Yellow boxes</strong> are conceptual notes.
+  <strong style="color:var(--panel-purple);">Purple boxes</strong> are panel-data variants.
+  Arrows ($\Longrightarrow$) always tell you <em>exactly what changed</em>.</p>
+</div>
+
+<nav class="toc">
+  <ul>
+    <li><a href="#estimation">1. The Estimation Tree</a></li>
+    <li><a href="#panel">2. The Panel Data Tree</a></li>
+    <li><a href="#variance">3. The Variance Tree</a></li>
+    <li><a href="#testing">4. The Hypothesis Testing Tree</a></li>
+    <li><a href="#asymptotics">5. The Asymptotics Tree</a></li>
+    <li><a href="#grand">6. The Grand Unification Diagram</a></li>
+    <li><a href="#quickref">7. Quick Reference: "If I change this, what happens?"</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="estimation">1. The Estimation Tree</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<p class="section-intro">Everything starts from one idea: choose $\hat\beta$ to minimise (or solve) something.</p>
+
+<div class="box core">
+  <div class="box-title">Root: OLS &mdash; Minimise sum of squared residuals</div>
+  <p>Model: $y_i = x_i'\beta + \epsilon_i$. &nbsp; Assumptions: GM 1&ndash;3 (exogeneity, full rank, homoskedasticity).</p>
+  $$\boxed{\hat\beta_{\text{OLS}} = (X'X)^{-1}X'Y = \frac{\sum x_i y_i}{\sum x_i^2} \text{ (scalar)}}$$
+  <p>This is the <strong>projection</strong> of $Y$ onto the column space of $X$.<br>
+  Projection matrix: $P_X = X(X'X)^{-1}X'$. &nbsp; Residual maker: $M_X = I - P_X$.</p>
+</div>
+
+<!-- Branch 1: GLS -->
+<div class="box mod">
+  <div class="box-title">Branch 1: Known heteroskedasticity / autocorrelation $\Longrightarrow$ GLS</div>
+  <p class="what">Replace $I$ with the true error covariance $\Omega = \text{Var}[\epsilon|X]$. Multiply everything by $\Omega^{-1}$ ("pre-whiten").</p>
+  $$\hat\beta_{\text{GLS}} = (X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y$$
+  <p class="why">OLS is still unbiased but <em>inefficient</em> when errors are not spherical. GLS is the BLUE under the known $\Omega$. If you <em>estimate</em> $\Omega$, you get Feasible GLS (FGLS).</p>
+  <p><strong>Scalar equivalence:</strong> With heteroskedastic $\sigma_i^2$, GLS is just weighted least squares:
+  $\hat\beta_{\text{WLS}} = \frac{\sum x_i y_i / \sigma_i^2}{\sum x_i^2 / \sigma_i^2}$ &mdash; weigh precise observations more.</p>
+</div>
+
+<!-- Branch 2: IV -->
+<div class="box mod">
+  <div class="box-title">Branch 2: Endogeneity $\Longrightarrow$ IV / 2SLS</div>
+  <p class="what">Replace $X'$ with instruments $W'$ in the normal equations ($X'Y = X'X\beta$ becomes $W'Y = W'X\beta$).</p>
+  $$\hat\beta_{\text{IV}} = (W'X)^{-1}W'Y$$
+  <p class="why">When $\mathbb{E}[\epsilon|X]\neq 0$, projecting onto $X$ is biased. Project onto valid instruments instead.</p>
+
+  <p class="change">Project endogenous regressors onto instrument space (overidentified)</p>
+  $$\hat X_2 = P_W X_2, \qquad \hat\beta_{\text{2SLS}} = (\hat X'X)^{-1}\hat X'Y = (X'P_WX)^{-1}X'P_WY$$
+
+  <div class="equiv-note"><strong>Key equivalence:</strong> In the just-identified case ($\dim W = \dim X$), 2SLS $=$ IV exactly. Overidentification ($\dim W > \dim X$) is where 2SLS differs: it uses <em>all</em> instruments efficiently via the projection $P_W$.</div>
+
+  <p><strong>Trap:</strong> If $W$ is a linear transformation of $X$ (i.e. $W = XA$), then $P_W = P_X$ and $\hat\beta_{\text{IV}} = \hat\beta_{\text{OLS}}$. The instrument adds no new information.</p>
+</div>
+
+<!-- Branch 3: GMM -->
+<div class="box mod">
+  <div class="box-title">Branch 3: General moment conditions $\Longrightarrow$ GMM</div>
+  <p class="what">Replace the explicit formula with a generic optimisation over moment conditions $\mathbb{E}[g_i(\beta)]=0$.</p>
+  $$\hat\beta_{\text{GMM}} = \arg\min_\beta\;\left(\frac{1}{n}\sum g_i(\beta)\right)' W_n \left(\frac{1}{n}\sum g_i(\beta)\right)$$
+  <p class="why">OLS and IV are special cases: they both solve linear moment conditions. GMM nests them all.</p>
+
+  <table>
+    <tr><th>Estimator</th><th>Moment condition</th><th>Weight matrix $W_n$</th></tr>
+    <tr><td>OLS</td><td>$g_i = x_i(y_i - x_i'\beta)$</td><td>$I$</td></tr>
+    <tr><td>IV</td><td>$g_i = w_i(y_i - x_i'\beta)$</td><td>$(Z'Z/n)^{-1}$</td></tr>
+    <tr><td>Efficient GMM</td><td>same</td><td>$V_0^{-1}$ (optimal)</td></tr>
+  </table>
+
+  <p><strong>J-test for overidentification:</strong> Evaluate the minimised GMM objective at the efficient weight matrix $\Rightarrow J \sim \chi^2(\ell - k)$ where $\ell$ = moments, $k$ = parameters. This is the GMM analogue of the Sargan test.</p>
+</div>
+
+<!-- Branch 4: MLE -->
+<div class="box mod">
+  <div class="box-title">Branch 4: Parametric distribution $\Longrightarrow$ MLE</div>
+  <p class="what">Instead of minimising squared residuals, <em>maximise the likelihood</em> of the observed data given a distributional assumption.</p>
+  $$\hat\beta_{\text{MLE}} = \arg\max_\beta \prod_i f(y_i | x_i, \beta)$$
+  <p class="why">If you know (or assume) the full distribution, MLE is asymptotically efficient.</p>
+
+  <div class="equiv-note"><strong>Equivalence: OLS = MLE under normality.</strong> If $\epsilon \sim N(0,\sigma^2)$, maximising the normal likelihood is the same as minimising SSR. So OLS <em>is</em> MLE. Only difference: $\hat\sigma^2_{\text{MLE}} = e'e/n$ vs. $\hat\sigma^2_{\text{OLS}} = e'e/(n-k)$.</div>
+
+  <p><strong>Probit</strong> is MLE with $f = \Phi(x'\beta)^{y}(1-\Phi(x'\beta))^{1-y}$.</p>
+  <p><strong>Delta method for MLE:</strong> To get the SE of any function $g(\hat\theta)$: $se(g(\hat\theta)) \approx |g'(\hat\theta)|\,se(\hat\theta)$. Just the chain rule applied to the asymptotic normal distribution.</p>
+</div>
+
+<!-- Branch 5: FWL -->
+<div class="box mod">
+  <div class="box-title">Branch 5: Partial out controls $\Longrightarrow$ FWL (Frisch&ndash;Waugh&ndash;Lovell)</div>
+  <p class="what">Replace $Y$ and $X_1$ with their residuals after projecting out $X_2$. The coefficient on $X_1$ is unchanged.</p>
+  $$\hat\beta_1 = (X_1'M_2 X_1)^{-1}X_1'M_2 Y, \qquad M_2 = I - X_2(X_2'X_2)^{-1}X_2'$$
+  <p class="why">This is not a different estimator &mdash; it gives <em>identical</em> $\hat\beta_1$ to full OLS. It's a computational/conceptual tool: "the effect of $X_1$ after removing the influence of $X_2$."</p>
+</div>
+
+<!-- Branch 6: Regularisation -->
+<div class="box mod">
+  <div class="box-title">Branch 6: Add penalty $\Longrightarrow$ Ridge / LASSO</div>
+  <p class="what">Add $\lambda \|\beta\|^2$ (Ridge) or $\lambda \|\beta\|_1$ (LASSO) to the OLS objective.</p>
+  $$\hat\beta_{\text{Ridge}} = (X'X + \lambda I)^{-1}X'Y$$
+  <p class="why">Trades bias for lower variance (MSE = Bias$^2$ + Var). When $\lambda \to 0$, recovers OLS.</p>
+
+  <p><strong>LASSO</strong> (scalar, orthonormal $X$): $\hat\beta_{j,\text{LASSO}} = \text{sign}(\hat\beta_{j,\text{OLS}})\max(|\hat\beta_{j,\text{OLS}}| - \lambda/2, 0)$ &mdash; soft thresholding.</p>
+  <p><strong>James&ndash;Stein:</strong> $\hat\beta_{\text{JS}} = (1 - \frac{n-2}{\|Y\|^2})Y$. Shrinks toward zero; dominates OLS in MSE for $k\geq 3$.</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="panel">2. The Panel Data Tree</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<p class="section-intro">Panel data adds a unit dimension $i$ and time $t$: $y_{it} = x_{it}'\beta + \alpha_i + \epsilon_{it}$.</p>
+
+<div class="box core">
+  <div class="box-title">Root: The problem &mdash; unobserved heterogeneity $\alpha_i$</div>
+  <p>If $\alpha_i$ is correlated with $x_{it}$, pooled OLS is biased (OVB). Two strategies: <em>remove</em> $\alpha_i$ or <em>model</em> it.</p>
+</div>
+
+<div class="box panel">
+  <div class="box-title">Strategy 1: First Difference &mdash; subtract consecutive observations</div>
+  <p class="what">Apply difference operator $D$ (first diagonal $= -1$, second $= 1$) to remove $\alpha_i$.</p>
+  $$\Delta y_{it} = \Delta x_{it}'\beta + \Delta\epsilon_{it}, \qquad \hat\beta_{\text{FD}} = (X'D'DX)^{-1}X'D'DY$$
+  <p class="why">$\alpha_i - \alpha_i = 0$. Simple. But $\Delta\epsilon_{it}$ is MA(1) serially correlated $\Rightarrow$ use GLS or cluster SEs.</p>
+</div>
+
+<div class="box panel">
+  <div class="box-title">Strategy 2: Within (Fixed Effects) &mdash; subtract individual means</div>
+  <p class="what">Replace each variable with its deviation from the unit mean: $\tilde y_{it} = y_{it} - \bar y_i$.</p>
+  $$y_{it} - \bar y_i = (x_{it} - \bar x_i)'\beta + (\epsilon_{it} - \bar\epsilon_i), \qquad \hat\beta_{\text{FE}} = (X'M_C X)^{-1}X'M_C y$$
+  <p>where $M_C$ demeans by unit (equivalently, $C$ is the $nT \times n$ matrix of unit dummies).</p>
+
+  <div class="equiv-note"><strong>Equivalence: Within = DVLS = LSDV.</strong> Including $n$ individual dummies and running OLS gives <em>identical</em> $\hat\beta$. Only the SE differs: adjust with $SE(\hat\beta_W) = \sqrt{\frac{nT-k}{nT-n-k}}\cdot SE(\hat\beta_{\text{DVLS}})$.</div>
+</div>
+
+<div class="box panel">
+  <div class="box-title">FD vs. Within: when are they the same?</div>
+  <p>With $T=2$, first difference and within are <strong>numerically identical</strong> (the mean of two periods <em>is</em> half the difference). For $T>2$ they differ. Within is more efficient under serially uncorrelated $\epsilon_{it}$; FD is better under random-walk errors.</p>
+</div>
+
+<div class="box panel">
+  <div class="box-title">Diff-in-Diffs: a specific FE application</div>
+  $$Y_{it} = \delta_i + \gamma_t + \theta(d_i \times t_t) + e_{it}$$
+  <p>Unit FE ($\delta_i$) + time FE ($\gamma_t$) + treatment interaction. $\theta$ is the ATT. Requires parallel trends, no anticipation, SUTVA.</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="variance">3. The Variance Tree</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<div class="box core">
+  <div class="box-title">Root: The exact (conditional) variance of any linear estimator</div>
+  <p>For <em>any</em> estimator of the form $\hat\beta = (A'X)^{-1}A'Y$ (where $A = X$ for OLS, $A = W$ for IV, etc.):</p>
+  $$\boxed{\text{Var}[\hat\beta|X] = (A'X)^{-1}\;A'\,\text{Var}[\epsilon|X]\,A\;(X'A)^{-1}}$$
+  <p>This is the <strong>sandwich formula</strong>: bread $(A'X)^{-1}$ on both sides, meat $A'\text{Var}[\epsilon|X]\,A$ in the middle. <strong>Every variance formula below is this, with a different filling.</strong></p>
+</div>
+
+<!-- Homoskedastic -->
+<div class="box mod">
+  <div class="box-title">Filling 1: Homoskedasticity ($\text{Var}[\epsilon|X] = \sigma^2 I$)</div>
+  <p>The meat simplifies: $A'\sigma^2 I\, A = \sigma^2 A'A$.</p>
+  $$\text{Var}[\hat\beta_{\text{OLS}}|X] = \sigma^2(X'X)^{-1}$$
+  <p class="why">Under GM-3, the identity matrix kills the sandwich &mdash; bread $\times$ bread$^{-1}$ cancels one side.</p>
+
+  <p class="change">Estimate $\sigma^2$</p>
+  $$\hat\sigma^2 = \frac{e'e}{n-k} = \frac{\text{SSR}}{n-k}$$
+  <p>Divide by $n-k$ (not $n$) for unbiasedness. Under normality, $(n-k)\hat\sigma^2/\sigma^2 \sim \chi^2(n-k)$ and $\hat\beta \perp \hat\sigma$.</p>
+</div>
+
+<!-- White -->
+<div class="box mod">
+  <div class="box-title">Filling 2: Heteroskedasticity allowed $\Longrightarrow$ White / Robust / HC SEs</div>
+  <p class="what">Replace $\sigma^2 I$ with the diagonal matrix of squared residuals. The sandwich no longer collapses.</p>
+  $$\widehat{\text{Var}}[\hat\beta_{\text{OLS}}] = (X'X)^{-1}\underbrace{\left(\sum_i \hat\epsilon_i^2\, x_i x_i'\right)}_{\text{"meat" -- estimated}}(X'X)^{-1}$$
+  <p class="why">We don't assume anything about $\text{Var}[\epsilon_i|x_i]$ &mdash; each observation gets its own $\hat\epsilon_i^2$. Consistent but not unbiased.</p>
+</div>
+
+<!-- Asymptotic note -->
+<div class="box note">
+  <div class="box-title">Finite sample $\to$ Asymptotic: what changes</div>
+  <p>In finite samples, we condition on $X$ and use $(X'X)^{-1}$. Asymptotically, we replace sample matrices with their probability limits:</p>
+  $$\text{Var}[\hat\beta] \;\xrightarrow{\text{asymptotic}}\;
+  \frac{1}{n}\left[\frac{1}{n}\sum x_i x_i'\right]^{-1}
+  \hat V
+  \left[\frac{1}{n}\sum x_i x_i'\right]^{-1}$$
+  <p>The <em>structure</em> is identical &mdash; still a sandwich. The bread is now the population second moment; the meat $\hat V$ depends on your assumptions:</p>
+
+  <table>
+    <tr><th>Assumption</th><th>Meat ($\hat V$)</th></tr>
+    <tr><td>Homoskedastic</td><td>$\hat\sigma^2 \cdot \mathbb{E}[x_ix_i']$ &nbsp;(sandwich collapses to $\hat\sigma^2(\mathbb{E}[x_ix_i'])^{-1}$)</td></tr>
+    <tr><td>Heteroskedastic (White)</td><td>$\hat V = \frac{1}{n}\sum \hat\epsilon_i^2 x_i x_i'$</td></tr>
+    <tr><td>Serial correlation (Newey&ndash;West)</td><td>$\hat V = \hat\Gamma_0 + \sum_{l=1}^{G}\frac{G+1-l}{G+1}(\hat\Gamma_l + \hat\Gamma_l')$<br>where $\hat\Gamma_l = \frac{1}{T}\sum_{t=l+1}^T \hat\epsilon_t \hat\epsilon_{t-l}\,x_t x_{t-l}'$</td></tr>
+    <tr><td>Clustered</td><td>$\hat V = \frac{1}{n}\sum_c X_c'\hat\epsilon_c\hat\epsilon_c' X_c$</td></tr>
+  </table>
+
+  <p><strong>Pattern:</strong> the bread is always the same $(X'X)^{-1}$ or its plim. You only ever change <em>what goes in the middle</em> based on what correlation structure you allow.</p>
+</div>
+
+<!-- Clustered -->
+<div class="box mod">
+  <div class="box-title">Filling 3: Clustered errors $\Longrightarrow$ Cluster-robust SEs</div>
+  <p class="what">Allow arbitrary correlation <em>within</em> clusters, independence <em>across</em> clusters.</p>
+  $$\widehat{\text{Var}}[\hat\beta|X] = (X'X)^{-1}\left(\sum_c X_c'\hat\epsilon_c\hat\epsilon_c'X_c\right)(X'X)^{-1}$$
+  <p class="why">Panel data: errors for the same unit across time may be correlated.</p>
+  <p><strong>Nesting:</strong> White robust = clustering where each observation is its own cluster. Newey&ndash;West = allowing correlation up to $G$ lags within a single long time series.</p>
+</div>
+
+<!-- Delta method -->
+<div class="box mod">
+  <div class="box-title">Nonlinear functions of estimators $\Longrightarrow$ Delta Method</div>
+  <p class="what">You have $\sqrt{n}(\hat\theta - \theta) \xrightarrow{d} N(0,V)$. For any smooth $g$:</p>
+  $$g(\hat\theta) \;\dot\sim\; N\!\left(g(\theta),\;\frac{[g'(\theta)]^2 \cdot V}{n}\right)
+  \qquad\Longrightarrow\qquad
+  se(g(\hat\theta)) \approx |g'(\hat\theta)|\cdot se(\hat\theta)$$
+  <p class="why">First-order Taylor expansion + Slutsky. The universal "SE of a transformation" tool.</p>
+  <p><strong>Multivariate:</strong> $\text{Var}[g(\hat\theta)] \approx g'(\hat\theta)\,\text{Var}[\hat\theta]\,[g'(\hat\theta)]'$.</p>
+  <p><strong>Probit marginal effects</strong> use exactly this: $\widehat{\text{Var}}[\phi(x'\beta)\beta_j] = \frac{1}{n}[g'(\beta)]^2 \mathcal{I}_1^{-1}$.</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="testing">4. The Hypothesis Testing Tree</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<div class="box core">
+  <div class="box-title">Root: The Wald Test &mdash; "How far is $\hat\beta$ from the null?"</div>
+  <p>Test $H_0: R\beta = q$ &nbsp;($R$ is $p\times k$, $q$ is $p\times 1$, $p$ = number of restrictions).</p>
+  $$\boxed{W = (R\hat\beta - q)'\;\left[R\,\widehat{\text{Var}}(\hat\beta)\,R'\right]^{-1}\;(R\hat\beta - q) \;\xrightarrow{d}\; \chi^2(p)}$$
+  <p><strong>Intuition:</strong> Mahalanobis distance of $(R\hat\beta - q)$ from zero, scaled by its variance.</p>
+  <p>This is <em>the</em> core test statistic. Everything below is a special case or reparametrisation.</p>
+</div>
+
+<!-- t-test -->
+<div class="box mod">
+  <div class="box-title">Scalar case ($p = 1$, single restriction) $\Longrightarrow$ $t$-statistic</div>
+  <p class="what">$R\hat\beta - q$ is a scalar, so the quadratic form becomes a square.</p>
+  $$W = \frac{(R\hat\beta - q)^2}{\widehat{\text{Var}}(R\hat\beta)} = t^2, \qquad t = \frac{R\hat\beta - q}{se(R\hat\beta)}$$
+  <p>Asymptotically $t \to N(0,1)$ and $t^2 = W \to \chi^2(1)$. In finite samples under normality, $t \sim t(n-k)$.</p>
+  <div class="equiv-note"><strong>The $t$-test is literally the square root of the Wald test for a single restriction.</strong></div>
+</div>
+
+<!-- F-test -->
+<div class="box mod">
+  <div class="box-title">Finite sample + homoskedasticity $\Longrightarrow$ $F$-test</div>
+  <p class="what">Scale the Wald by $p$ and use the finite-sample $F$-distribution instead of $\chi^2$.</p>
+  $$F = \frac{W}{p} \sim F(p,\; n-k)$$
+  <p>Equivalently, using the "restricted vs. unrestricted SSR" form:</p>
+  $$\boxed{F = \frac{(\text{SSR}_r - \text{SSR}_u)/p}{\text{SSR}_u/(n-k)}}$$
+  <p class="why">Under normality + homoskedasticity, $W$ is exactly $\chi^2(p)$ (not just asymptotically), and dividing by an independent $\chi^2(n-k)/(n-k)$ gives the $F$.</p>
+
+  <div class="equiv-note"><strong>Key equivalence: $F$-test = Wald $/ p$ (finite sample version).</strong> The SSR form <em>looks</em> different but is algebraically identical to the Wald when you plug in $\widehat{\text{Var}}(\hat\beta) = \hat\sigma^2(X'X)^{-1}$. The "ratio of SSRs" is just a convenient way to compute the Wald without inverting matrices.</div>
+</div>
+
+<!-- Robust Wald -->
+<div class="box mod">
+  <div class="box-title">Heteroskedasticity-robust testing</div>
+  <p class="what">Plug robust (White) variance into the Wald. Same formula, different $\widehat{\text{Var}}(\hat\beta)$.</p>
+  $$W_{\text{robust}} = (R\hat\beta - q)'\;\left[R\,\widehat{\text{Var}}_{\text{HC}}(\hat\beta)\,R'\right]^{-1}\;(R\hat\beta - q) \;\xrightarrow{d}\; \chi^2(p)$$
+  <p class="why">The SSR-based $F$-test is <em>not valid</em> under heteroskedasticity because it assumes $\hat\sigma^2(X'X)^{-1}$. You must use the sandwich variance.</p>
+</div>
+
+<!-- Holy Trinity -->
+<div class="box core">
+  <div class="box-title">The Holy Trinity: Wald, LR, and LM</div>
+  <p>All three test the same $H_0$ but evaluate the distance differently:</p>
+
+  <table>
+    <tr>
+      <th style="width:20%"></th>
+      <th style="width:26%">Wald</th>
+      <th style="width:27%">Likelihood Ratio (LR)</th>
+      <th style="width:27%">Lagrange Multiplier (LM)</th>
+    </tr>
+    <tr>
+      <td><strong>What to estimate</strong></td>
+      <td>Unrestricted only</td>
+      <td>Both restricted &amp; unrestricted</td>
+      <td>Restricted only</td>
+    </tr>
+    <tr>
+      <td><strong>What to measure</strong></td>
+      <td>Distance of $\hat\theta_U$ from $H_0$</td>
+      <td>Gap between likelihoods</td>
+      <td>Is the score zero at $\hat\theta_R$?</td>
+    </tr>
+    <tr>
+      <td><strong>Formula</strong></td>
+      <td>$g(\hat\theta_U)'[\cdots]^{-1}g(\hat\theta_U)$</td>
+      <td>$-2[\ln L_R - \ln L_U]$</td>
+      <td>$\frac{\text{Score}(\theta_0)^2}{I_n(\theta_0)}$</td>
+    </tr>
+    <tr>
+      <td><strong>Distribution</strong></td>
+      <td colspan="3" style="text-align:center">All $\xrightarrow{d} \chi^2(p)$ under $H_0$. &nbsp; Asymptotically equivalent.</td>
+    </tr>
+  </table>
+
+  <p><strong>LR uses most info; Wald is not invariant to reparametrisation.</strong></p>
+
+  <div class="equiv-note"><strong>Under linear restrictions in a normal linear model: LR = $F$-test.</strong> $LR = n\ln(\text{SSR}_R/\text{SSR}_U)$ is a monotone transformation of the $F$-statistic. They reject on the same samples.</div>
+</div>
+
+<!-- LM = Delta -->
+<div class="box note">
+  <div class="box-title">Connection: Lagrange Multiplier is the Delta Method at the restricted estimate</div>
+  <p>The LM test checks whether the score (gradient of the log-likelihood) is zero at $\hat\theta_R$:</p>
+  $$LM = \left(\frac{\partial \mathcal{L}(\hat\theta_R)}{\partial\theta}\right)'\;\mathcal{I}^{-1}(\hat\theta_R)\;\left(\frac{\partial \mathcal{L}(\hat\theta_R)}{\partial\theta}\right)$$
+  <p>The score's variance is the Fisher information $\mathcal{I}$ (by the information equality). So the LM statistic is: "standardised score at the null," which is exactly the delta method applied to $\mathcal{L}'(\theta)$ evaluated at $\hat\theta_R$.</p>
+  <p><strong>Practical advantage:</strong> LM only requires estimating the <em>restricted</em> model.</p>
+</div>
+
+<!-- Special tests -->
+<div class="box mod">
+  <div class="box-title">Special-purpose tests built from the Wald</div>
+
+  <h3>Hausman Test ("consistent vs. efficient")</h3>
+  $$H = (\hat\beta_C - \hat\beta_E)'\;\left[\widehat{\text{Var}}(\hat\beta_C) - \widehat{\text{Var}}(\hat\beta_E)\right]^{-1}\;(\hat\beta_C - \hat\beta_E) \;\xrightarrow{d}\; \chi^2(r)$$
+  <p>This is just a Wald test where the "restriction" is $\beta_C = \beta_E$. In IV context: $\hat\beta_C = \hat\beta_{\text{2SLS}}$ (consistent under $H_0$ and $H_1$), $\hat\beta_E = \hat\beta_{\text{OLS}}$ (efficient under $H_0$ only).</p>
+
+  <h3>Endogeneity Test (control function)</h3>
+  $$Y = X_1\beta_1 + X_2\beta_2 + \hat u\,\alpha + \varepsilon, \qquad H_0: \alpha = 0$$
+  <p>Get $\hat u$ from first-stage residuals ($X_2 = \hat X_2 + \hat u$), include in second stage, test $\alpha = 0$ with a standard Wald. Numerically equivalent to Hausman.</p>
+
+  <h3>Sargan Test (overidentification)</h3>
+  $$S = nR^2_{\hat\varepsilon \text{ on } W} = n\frac{\hat\varepsilon'P_W\hat\varepsilon}{\hat\varepsilon'\hat\varepsilon} \;\xrightarrow{d}\; \chi^2(\ell - k)$$
+  <p>Regress 2SLS residuals on all instruments. If instruments are valid, they should be uncorrelated with residuals $\Rightarrow R^2 \approx 0$.</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="asymptotics">5. The Asymptotics Tree</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<div class="box core">
+  <div class="box-title">Root: CLT + Slutsky $\Longrightarrow$ Asymptotic normality of $\hat\beta$</div>
+  <p>Under OLS assumptions 0&ndash;4:</p>
+  $$\hat\beta \xrightarrow{p} \beta \qquad\text{(consistency, via LLN)}$$
+  $$\sqrt{n}(\hat\beta_{\text{OLS}} - \beta) \xrightarrow{d} N\!\left(0,\;\mathbb{E}[x_ix_i']^{-1}\,V\,\mathbb{E}[x_ix_i']^{-1}\right)$$
+  <p>where $V = \text{Var}[\epsilon_i x_i]$ is the "meat." Under homoskedasticity $V = \sigma^2\mathbb{E}[x_ix_i']$ and this simplifies to $\sigma^2\mathbb{E}[x_ix_i']^{-1}$.</p>
+</div>
+
+<div class="box mod">
+  <div class="box-title">MLE asymptotics $\Longrightarrow$ Fisher Information and Cram&eacute;r&ndash;Rao</div>
+  $$\sqrt{n}(\hat\theta_{\text{MLE}} - \theta) \xrightarrow{d} N(0,\;\mathcal{I}(\theta)^{-1})$$
+  <p>where the Fisher information is (all three are equal by the <strong>information equality</strong>):</p>
+  $$\mathcal{I}(\theta) = \text{Var}\!\left[\frac{\partial \ln f}{\partial\theta}\right] = -\mathbb{E}\!\left[\frac{\partial^2 \ln f}{\partial\theta\,\partial\theta'}\right] = \mathbb{E}\!\left[\frac{\partial \ln f}{\partial\theta}\frac{\partial \ln f}{\partial\theta}'\right]$$
+  <p><strong>Cram&eacute;r&ndash;Rao bound:</strong> For any unbiased estimator, $\text{Var}[\hat\theta] \geq \mathcal{I}(\theta)^{-1}$. MLE <em>achieves</em> this asymptotically $\Rightarrow$ asymptotically efficient.</p>
+
+  <p class="change">Connection to test statistics</p>
+  <ul class="compact">
+    <li>Wald uses $\hat\theta_U$ and $\mathcal{I}^{-1}$ to measure distance to $H_0$</li>
+    <li>LR uses the curvature of $\ln L$ (which <em>is</em> $\mathcal{I}$) between $\hat\theta_R$ and $\hat\theta_U$</li>
+    <li>LM uses $\mathcal{I}^{-1}$ to standardise the score at $\hat\theta_R$</li>
+  </ul>
+</div>
+
+<div class="box mod">
+  <div class="box-title">GMM asymptotics</div>
+  <p>With efficient weight $W_n = V_0^{-1}$:</p>
+  $$\sqrt{n}(\hat\beta_{\text{GMM}} - \beta) \xrightarrow{d} N\!\left(0,\;(\mathbb{E}[g_i'(\beta)]'\,V_0^{-1}\,\mathbb{E}[g_i'(\beta)])^{-1}\right)$$
+  <p>where $\hat V_0 = \frac{1}{n}\sum g_i(\hat\beta)g_i(\hat\beta)'$.</p>
+  <p><strong>Two-step:</strong> First run GMM with any $W_n$ to get $\hat\beta$, estimate $\hat V_0$, re-run with $W_n = \hat V_0^{-1}$. If not i.i.d., use Newey&ndash;West for $\hat V_0$.</p>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="grand">6. The Grand Unification Diagram</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<div class="diagram">
+<svg viewBox="0 0 1100 780" xmlns="http://www.w3.org/2000/svg" font-family="'Source Sans 3', Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 7" refX="10" refY="3.5" markerWidth="10" markerHeight="7" orient="auto-start-auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#566573"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 7" refX="10" refY="3.5" markerWidth="10" markerHeight="7" orient="auto-start-auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#922B21"/>
+    </marker>
+  </defs>
+
+  <!-- ═══ ESTIMATION COLUMN ═══ -->
+  <text x="250" y="25" font-size="16" font-weight="700" fill="#1B4F72" text-anchor="middle">ESTIMATION</text>
+
+  <!-- OLS -->
+  <rect x="140" y="38" width="220" height="48" rx="6" fill="#D6EAF8" stroke="#1B4F72" stroke-width="2"/>
+  <text x="250" y="58" font-weight="700" fill="#1B4F72" text-anchor="middle">OLS</text>
+  <text x="250" y="76" font-size="11" fill="#2C3E50" text-anchor="middle">(X'X)⁻¹X'Y</text>
+
+  <!-- GLS -->
+  <rect x="10" y="140" width="170" height="48" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="95" y="160" font-weight="600" fill="#1E8449" text-anchor="middle">GLS</text>
+  <text x="95" y="178" font-size="10" fill="#2C3E50" text-anchor="middle">(X'Ω⁻¹X)⁻¹X'Ω⁻¹y</text>
+  <line x1="185" y1="86" x2="120" y2="140" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="130" y="112" font-size="10" fill="#566573" font-style="italic">add Ω</text>
+
+  <!-- IV -->
+  <rect x="200" y="140" width="170" height="48" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="285" y="160" font-weight="600" fill="#1E8449" text-anchor="middle">IV</text>
+  <text x="285" y="178" font-size="10" fill="#2C3E50" text-anchor="middle">(W'X)⁻¹W'Y</text>
+  <line x1="260" y1="86" x2="280" y2="140" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="290" y="118" font-size="10" fill="#566573" font-style="italic">endogeneity</text>
+
+  <!-- Ridge -->
+  <rect x="390" y="140" width="170" height="48" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="475" y="160" font-weight="600" fill="#1E8449" text-anchor="middle">Ridge</text>
+  <text x="475" y="178" font-size="10" fill="#2C3E50" text-anchor="middle">(X'X+λI)⁻¹X'Y</text>
+  <line x1="330" y1="86" x2="440" y2="140" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="400" y="105" font-size="10" fill="#566573" font-style="italic">add penalty</text>
+
+  <!-- 2SLS -->
+  <rect x="200" y="240" width="180" height="48" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="290" y="260" font-weight="600" fill="#1E8449" text-anchor="middle">2SLS</text>
+  <text x="290" y="278" font-size="10" fill="#2C3E50" text-anchor="middle">(X'P_W X)⁻¹X'P_W Y</text>
+  <line x1="285" y1="188" x2="288" y2="240" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="305" y="218" font-size="10" fill="#566573" font-style="italic">overidentified</text>
+
+  <!-- GMM -->
+  <rect x="10" y="240" width="170" height="48" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="95" y="260" font-weight="600" fill="#1E8449" text-anchor="middle">GMM</text>
+  <text x="95" y="278" font-size="10" fill="#2C3E50" text-anchor="middle">argmin g'Wg</text>
+  <line x1="95" y1="188" x2="95" y2="240" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="110" y="218" font-size="10" fill="#566573" font-style="italic">generalise</text>
+
+  <!-- MLE -->
+  <rect x="390" y="240" width="170" height="48" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="475" y="260" font-weight="600" fill="#1E8449" text-anchor="middle">MLE</text>
+  <text x="475" y="278" font-size="10" fill="#2C3E50" text-anchor="middle">argmax ∏f(yᵢ|xᵢ,β)</text>
+  <line x1="320" y1="86" x2="475" y2="240" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="430" y="160" font-size="10" fill="#566573" font-style="italic">parametric</text>
+
+  <!-- FWL note -->
+  <rect x="390" y="45" width="130" height="36" rx="4" fill="#FEF9E7" stroke="#7D6608" stroke-width="0.8"/>
+  <text x="455" y="60" font-size="10" fill="#7D6608" text-anchor="middle" font-weight="600">FWL</text>
+  <text x="455" y="74" font-size="9" fill="#7D6608" text-anchor="middle">same β₁ as OLS!</text>
+  <line x1="360" y1="62" x2="390" y2="62" stroke="#7D6608" stroke-width="0.8" stroke-dasharray="3,3" marker-end="url(#arrow)"/>
+
+  <!-- Panel -->
+  <rect x="30" y="340" width="160" height="44" rx="5" fill="#E8DAEF" stroke="#6C3483" stroke-width="1.2"/>
+  <text x="110" y="358" font-weight="600" fill="#6C3483" text-anchor="middle">Within / FE</text>
+  <text x="110" y="374" font-size="10" fill="#2C3E50" text-anchor="middle">(X'M_C X)⁻¹X'M_C y</text>
+
+  <rect x="210" y="340" width="160" height="44" rx="5" fill="#E8DAEF" stroke="#6C3483" stroke-width="1.2"/>
+  <text x="290" y="358" font-weight="600" fill="#6C3483" text-anchor="middle">First Difference</text>
+  <text x="290" y="374" font-size="10" fill="#2C3E50" text-anchor="middle">(X'D'DX)⁻¹X'D'DY</text>
+
+  <line x1="210" y1="86" x2="110" y2="340" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="130" y="310" font-size="10" fill="#566573" font-style="italic">panel FE</text>
+  <line x1="240" y1="86" x2="270" y2="340" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="280" y="310" font-size="10" fill="#566573" font-style="italic">panel FD</text>
+
+  <!-- DiD -->
+  <rect x="120" y="420" width="160" height="40" rx="5" fill="#E8DAEF" stroke="#6C3483" stroke-width="1.2"/>
+  <text x="200" y="438" font-weight="600" fill="#6C3483" text-anchor="middle" font-size="12">Diff-in-Diffs</text>
+  <text x="200" y="452" font-size="9" fill="#2C3E50" text-anchor="middle">δᵢ + γₜ + θ(dᵢ×tₜ)</text>
+  <line x1="130" y1="384" x2="180" y2="420" stroke="#566573" stroke-width="1" marker-end="url(#arrow)"/>
+  <line x1="270" y1="384" x2="220" y2="420" stroke="#566573" stroke-width="1" marker-end="url(#arrow)"/>
+
+
+  <!-- ═══ VARIANCE COLUMN ═══ -->
+  <text x="770" y="25" font-size="16" font-weight="700" fill="#1B4F72" text-anchor="middle">VARIANCE</text>
+
+  <!-- Sandwich -->
+  <rect x="630" y="38" width="280" height="48" rx="6" fill="#D6EAF8" stroke="#1B4F72" stroke-width="2"/>
+  <text x="770" y="58" font-weight="700" fill="#1B4F72" text-anchor="middle">Sandwich Formula</text>
+  <text x="770" y="76" font-size="11" fill="#2C3E50" text-anchor="middle">(A'X)⁻¹ A'Var[ε]A (X'A)⁻¹</text>
+
+  <!-- Homo var -->
+  <rect x="610" y="140" width="150" height="48" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="685" y="160" font-weight="600" fill="#1E8449" text-anchor="middle">Homoskedastic</text>
+  <text x="685" y="178" font-size="10" fill="#2C3E50" text-anchor="middle">σ²(X'X)⁻¹</text>
+  <line x1="720" y1="86" x2="700" y2="140" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="690" y="118" font-size="10" fill="#566573" font-style="italic">Var[ε]=σ²I</text>
+
+  <!-- White var -->
+  <rect x="790" y="140" width="175" height="48" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="877" y="160" font-weight="600" fill="#1E8449" text-anchor="middle">White / Robust</text>
+  <text x="877" y="178" font-size="10" fill="#2C3E50" text-anchor="middle">Σε̂ᵢ²xᵢxᵢ'</text>
+  <line x1="820" y1="86" x2="860" y2="140" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="865" y="115" font-size="10" fill="#566573" font-style="italic">heterosk.</text>
+
+  <!-- NW -->
+  <rect x="850" y="240" width="175" height="48" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="937" y="260" font-weight="600" fill="#1E8449" text-anchor="middle">Newey-West</text>
+  <text x="937" y="278" font-size="10" fill="#2C3E50" text-anchor="middle">add autocovariances</text>
+  <line x1="900" y1="188" x2="920" y2="240" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="930" y="218" font-size="10" fill="#566573" font-style="italic">serial corr.</text>
+
+  <!-- Clustered -->
+  <rect x="640" y="240" width="185" height="48" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="732" y="260" font-weight="600" fill="#1E8449" text-anchor="middle">Clustered</text>
+  <text x="732" y="278" font-size="10" fill="#2C3E50" text-anchor="middle">Σ_c X_c'ε̂_cε̂_c'X_c</text>
+  <line x1="850" y1="188" x2="780" y2="240" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="790" y="218" font-size="10" fill="#566573" font-style="italic">panel</text>
+
+  <!-- Delta -->
+  <rect x="720" y="340" width="180" height="48" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="810" y="360" font-weight="600" fill="#1E8449" text-anchor="middle">Delta Method</text>
+  <text x="810" y="378" font-size="10" fill="#2C3E50" text-anchor="middle">se(g(θ̂)) ≈ |g'|·se(θ̂)</text>
+  <line x1="770" y1="86" x2="810" y2="340" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="820" y="310" font-size="10" fill="#566573" font-style="italic">nonlinear g(θ̂)</text>
+
+
+  <!-- ═══ TESTING SECTION ═══ -->
+  <text x="540" y="500" font-size="16" font-weight="700" fill="#1B4F72" text-anchor="middle">TESTING</text>
+
+  <!-- Wald -->
+  <rect x="400" y="515" width="280" height="48" rx="6" fill="#D6EAF8" stroke="#1B4F72" stroke-width="2"/>
+  <text x="540" y="535" font-weight="700" fill="#1B4F72" text-anchor="middle">Wald Test</text>
+  <text x="540" y="553" font-size="11" fill="#2C3E50" text-anchor="middle">(Rβ̂-q)'[RVar(β̂)R']⁻¹(Rβ̂-q) → χ²(p)</text>
+
+  <!-- Connection: variance -> testing -->
+  <line x1="770" y1="86" x2="680" y2="515" stroke="#922B21" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
+  <text x="750" y="470" font-size="10" fill="#922B21" font-weight="600">plug in Var(β̂)</text>
+
+  <!-- t-test -->
+  <rect x="280" y="620" width="150" height="44" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="355" y="638" font-weight="600" fill="#1E8449" text-anchor="middle">t-test</text>
+  <text x="355" y="654" font-size="10" fill="#2C3E50" text-anchor="middle">t = (Rβ̂-q)/se</text>
+  <line x1="480" y1="563" x2="380" y2="620" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="400" y="592" font-size="10" fill="#566573" font-style="italic">p=1</text>
+
+  <!-- F-test -->
+  <rect x="460" y="620" width="160" height="44" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="540" y="638" font-weight="600" fill="#1E8449" text-anchor="middle">F-test</text>
+  <text x="540" y="654" font-size="10" fill="#2C3E50" text-anchor="middle">W/p ~ F(p,n-k)</text>
+  <line x1="540" y1="563" x2="540" y2="620" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="555" y="595" font-size="10" fill="#566573" font-style="italic">finite sample</text>
+
+  <!-- LR -->
+  <rect x="650" y="620" width="170" height="44" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="735" y="638" font-weight="600" fill="#1E8449" text-anchor="middle">Likelihood Ratio</text>
+  <text x="735" y="654" font-size="10" fill="#2C3E50" text-anchor="middle">-2[ln L_R - ln L_U]</text>
+  <line x1="610" y1="563" x2="700" y2="620" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="680" y="588" font-size="10" fill="#566573" font-style="italic">use likelihood</text>
+
+  <!-- LM -->
+  <rect x="680" y="720" width="170" height="44" rx="5" fill="#D5F5E3" stroke="#1E8449" stroke-width="1.2"/>
+  <text x="765" y="738" font-weight="600" fill="#1E8449" text-anchor="middle">LM (Score test)</text>
+  <text x="765" y="754" font-size="10" fill="#2C3E50" text-anchor="middle">Score²/Info</text>
+  <line x1="740" y1="664" x2="760" y2="720" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="775" y="695" font-size="10" fill="#566573" font-style="italic">restricted only</text>
+
+  <!-- Connection: Delta -> LM -->
+  <line x1="810" y1="388" x2="780" y2="720" stroke="#922B21" stroke-width="1" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
+  <text x="820" y="550" font-size="10" fill="#922B21" font-weight="600" transform="rotate(-80,820,550)">score = delta method</text>
+
+  <!-- Hausman -->
+  <rect x="280" y="720" width="170" height="44" rx="5" fill="#E8DAEF" stroke="#6C3483" stroke-width="1.2"/>
+  <text x="365" y="738" font-weight="600" fill="#6C3483" text-anchor="middle">Hausman</text>
+  <text x="365" y="754" font-size="10" fill="#2C3E50" text-anchor="middle">(β̂_C - β̂_E)'V⁻¹(β̂_C - β̂_E)</text>
+  <line x1="470" y1="563" x2="380" y2="720" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="390" y="690" font-size="10" fill="#566573" font-style="italic">β_C = β_E?</text>
+
+  <!-- Sargan -->
+  <rect x="480" y="720" width="170" height="44" rx="5" fill="#E8DAEF" stroke="#6C3483" stroke-width="1.2"/>
+  <text x="565" y="738" font-weight="600" fill="#6C3483" text-anchor="middle">Sargan / J-test</text>
+  <text x="565" y="754" font-size="10" fill="#2C3E50" text-anchor="middle">nR² → χ²(ℓ-k)</text>
+  <line x1="540" y1="563" x2="560" y2="720" stroke="#566573" stroke-width="1.2" marker-end="url(#arrow)"/>
+  <text x="570" y="690" font-size="10" fill="#566573" font-style="italic">overid.</text>
+
+</svg>
+</div>
+
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="quickref">7. Quick Reference: "If I change <em>this</em>, what happens?"</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<table>
+  <tr><th>Starting from...</th><th>If you change...</th><th>You get...</th></tr>
+  <tr><td>OLS $(X'X)^{-1}X'Y$</td><td>Errors have known $\Omega$</td><td>GLS $(X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y$</td></tr>
+  <tr><td>OLS</td><td>$X$ is endogenous, have instruments $W$</td><td>IV $(W'X)^{-1}W'Y$</td></tr>
+  <tr><td>IV</td><td>More instruments than regressors</td><td>2SLS $(X'P_WX)^{-1}X'P_WY$</td></tr>
+  <tr><td>OLS</td><td>Want to isolate $\beta_1$ controlling for $X_2$</td><td>FWL $(X_1'M_2X_1)^{-1}X_1'M_2Y$ (same $\hat\beta_1$)</td></tr>
+  <tr><td>OLS</td><td>Add $L_2$ penalty</td><td>Ridge $(X'X+\lambda I)^{-1}X'Y$</td></tr>
+  <tr><td>OLS</td><td>Panel with unit FE</td><td>Within $(X'M_CX)^{-1}X'M_Cy$</td></tr>
+  <tr><td>OLS</td><td>Panel, difference out FE</td><td>FD $(X'D'DX)^{-1}X'D'DY$</td></tr>
+  <tr><td>OLS</td><td>Assume full distribution</td><td>MLE $\arg\max\prod f(y_i|x_i,\beta)$</td></tr>
+  <tr><td>OLS/IV/MLE</td><td>Generalise to moment conditions</td><td>GMM $\arg\min g'Wg$</td></tr>
+  <tr style="background:#EBF5FB"><td colspan="3"></td></tr>
+  <tr><td>$\text{Var} = \sigma^2(X'X)^{-1}$</td><td>Allow heteroskedasticity</td><td>White: sandwich with $\hat\epsilon_i^2 x_ix_i'$</td></tr>
+  <tr><td>White SEs</td><td>Allow serial correlation</td><td>Newey&ndash;West: add autocovariance lags</td></tr>
+  <tr><td>White SEs</td><td>Panel, within-group correlation</td><td>Clustered SEs: $\sum_c X_c'\hat\epsilon_c\hat\epsilon_c'X_c$</td></tr>
+  <tr><td>Any $\text{Var}[\hat\theta]$</td><td>Want SE of $g(\hat\theta)$</td><td>Delta method: $|g'(\hat\theta)|\cdot se(\hat\theta)$</td></tr>
+  <tr style="background:#EBF5FB"><td colspan="3"></td></tr>
+  <tr><td>Wald $W \to \chi^2(p)$</td><td>Single restriction ($p=1$)</td><td>$t$-test: $t = \sqrt{W}$, &ensp; $t^2 = W$</td></tr>
+  <tr><td>Wald</td><td>Finite sample + homoskedastic</td><td>$F$-test: $F = W/p \sim F(p,n-k)$</td></tr>
+  <tr><td>$F$-test</td><td>Rewrite using SSRs</td><td>$F = \frac{(\text{SSR}_r - \text{SSR}_u)/p}{\text{SSR}_u/(n-k)}$</td></tr>
+  <tr><td>Wald</td><td>Evaluate at likelihood, compare models</td><td>LR: $-2[\ln L_R - \ln L_U] \to \chi^2(p)$</td></tr>
+  <tr><td>Wald</td><td>Only estimate restricted, check score $=0$</td><td>LM: Score$'\,$Info$^{-1}$Score $\to \chi^2(p)$</td></tr>
+  <tr><td>Wald</td><td>Test $\hat\beta_{\text{2SLS}} = \hat\beta_{\text{OLS}}$</td><td>Hausman test</td></tr>
+  <tr><td>Wald</td><td>Test instrument validity (overid)</td><td>Sargan: $nR^2$ of residuals on instruments</td></tr>
+</table>
+
+<br>
+
+<div class="box note">
+  <div class="box-title">The three things you actually need to remember</div>
+  <ol>
+    <li><strong>Estimation</strong> is always "project $Y$ onto some space" &mdash; you only change <em>which space</em> (column space of $X$, instruments, demeaned data, etc.) and <em>what weighting</em> ($I$, $\Omega^{-1}$, penalty).</li>
+    <li style="margin-top:0.5em"><strong>Variance</strong> is always the sandwich $(A'X)^{-1}\,[\text{meat}]\,(X'A)^{-1}$ &mdash; you only change <em>what goes in the meat</em> (homoskedastic, heteroskedastic, serial correlation, clusters).</li>
+    <li style="margin-top:0.5em"><strong>Testing</strong> is always "how far is the estimate from the null, measured in standard-deviation units" &mdash; you only change <em>which estimate</em> (unrestricted for Wald, both for LR, restricted for LM) and <em>which distribution</em> ($\chi^2$ asymptotically, $F$ in finite samples).</li>
+  </ol>
+</div>
+
+<br>
+
+<!-- ═══════════════════════════════════════ -->
+<h2>8. Model Selection: $C_p$ and the $F$-test Connection</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<div class="box core">
+  <div class="box-title">Mallows' $C_p$</div>
+  $$C_p = \frac{\text{SSR}_r}{\hat\sigma^2} - n + 2p$$
+  <p>where $p$ = parameters in restricted model, $\hat\sigma^2$ from the full model. Prefer restricted if $C_p < k$.</p>
+</div>
+
+<div class="box mod">
+  <div class="box-title">Equivalence to $F$-statistic</div>
+  <p>$C_p > k$ (prefer unrestricted) $\iff F > 2$. So model selection via $C_p$ is really just: "is the $F$-stat above 2?" &mdash; a less conservative threshold than the usual 5% critical value.</p>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<h2>9. Anderson&ndash;Rubin: Robust IV Testing</h2>
+<!-- ═══════════════════════════════════════ -->
+
+<div class="box core">
+  <div class="box-title">Anderson&ndash;Rubin Test</div>
+  <p>Under weak instruments, Wald/$t$-tests on 2SLS are unreliable (wrong size). AR imposes $H_0: \beta_2 = \beta_{2,0}$ and runs:</p>
+  $$Y^{(0)} := Y - X_2\beta_{2,0}, \qquad Y^{(0)} = X_1\pi_1 + Z\pi_2 + v$$
+  <p>Then $F$-test $H_0^{AR}: \pi_2 = 0$:</p>
+  $$F_{AR} = \frac{(\text{SSR}_r - \text{SSR}_u)/q}{\text{SSR}_u/(n-k_u)}$$
+</div>
+
+<div class="box mod">
+  <div class="box-title">Why it works</div>
+  <p>This is a standard $F$-test on a <em>known</em> regression (no weak-instrument problem since we're testing reduced-form coefficients, not structural ones). Correct size but low power when instruments are weak.</p>
+</div>
+
+<br>
+<p style="text-align:center; color:#999; font-size:0.85rem;">R300 &mdash; Advanced Econometric Methods &mdash; Econometrics Map</p>
+
+</body>
+</html>
