@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R201 Search &amp; Matching — Interactive Cheat Sheet</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(','\\)']],
+                displayMath: [['\\[','\\]']],
+                macros: { E:'\\mathbb{E}' }
+            },
+            svg: { fontCache: 'global' },
+            startup: {
+                ready: () => {
+                    MathJax.startup.defaultReady();
+                    document.querySelectorAll('details').forEach(d => {
+                        d.addEventListener('toggle', () => { if(d.open) MathJax.typeset(); });
+                    });
+                }
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+    <style>
+        :root {
+            --bg:#f8f9fa; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+            --mccall:#2563eb; --mccall-bg:#eff6ff;
+            --dmp:#16a34a; --dmp-bg:#f0fdf4;
+            --welfare:#ea580c; --welfare-bg:#fff7ed;
+            --mp:#7c3aed; --mp-bg:#f5f3ff;
+            --meta:#0d9488; --meta-bg:#f0fdfa;
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Georgia','Times New Roman',serif;background:var(--bg);color:var(--text);line-height:1.7;padding:1.5rem 1rem;}
+        .container{max-width:900px;margin:0 auto;}
+
+        header{text-align:center;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:3px solid var(--text);}
+        header h1{font-size:1.8rem;margin-bottom:0.3rem;}
+        header p{color:var(--muted);font-style:italic;}
+
+        .instructions{background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;padding:1rem 1.3rem;margin-bottom:2rem;font-size:0.95rem;}
+
+        .model-group{margin-bottom:2.5rem;}
+        .model-group > h2{
+            font-size:1.3rem;padding:0.7rem 1.2rem;border-radius:10px 10px 0 0;
+            color:white;margin-bottom:0;
+        }
+        .model-group.mccall > h2{background:var(--mccall);}
+        .model-group.dmp > h2{background:var(--dmp);}
+        .model-group.welfare > h2{background:var(--welfare);}
+        .model-group.mp > h2{background:var(--mp);}
+        .model-group.meta > h2{background:var(--meta);}
+
+        .model-body{
+            border:2px solid var(--border);border-top:none;
+            border-radius:0 0 10px 10px;padding:0.5rem 0;
+            background:var(--card);
+        }
+
+        details{border-bottom:1px solid var(--border);padding:0;}
+        details:last-child{border-bottom:none;}
+
+        summary{
+            cursor:pointer;padding:0.8rem 1.3rem;
+            font-weight:600;font-size:1rem;
+            list-style:none;display:flex;align-items:center;gap:0.6rem;
+            user-select:none;transition:background 0.15s;
+        }
+        summary:hover{background:#f1f5f9;}
+        summary::before{
+            content:'';display:inline-block;
+            width:0;height:0;
+            border-left:6px solid var(--text);border-top:5px solid transparent;border-bottom:5px solid transparent;
+            transition:transform 0.2s;flex-shrink:0;
+        }
+        details[open] > summary::before{transform:rotate(90deg);}
+        summary::-webkit-details-marker{display:none;}
+
+        .answer{padding:0.5rem 1.3rem 1.2rem 1.3rem;border-top:1px dashed var(--border);}
+
+        .answer p{margin-bottom:0.8rem;font-size:0.95rem;}
+        .answer ul,.answer ol{margin:0.5rem 0 0.8rem 1.4rem;font-size:0.95rem;}
+        .answer li{margin-bottom:0.3rem;}
+
+        .eq{
+            background:#f8fafc;border:1px solid var(--border);border-radius:6px;
+            padding:0.8rem 1rem;margin:0.7rem 0;overflow-x:auto;
+        }
+        .note{font-size:0.88rem;color:var(--muted);margin-top:0.5rem;line-height:1.5;}
+
+        .tag{
+            display:inline-block;font-size:0.7rem;font-weight:700;
+            padding:0.15rem 0.5rem;border-radius:4px;
+            text-transform:uppercase;letter-spacing:0.5px;
+            vertical-align:middle;margin-left:auto;
+        }
+        .tag.core{background:#dbeafe;color:#1e40af;}
+        .tag.policy{background:#dcfce7;color:#166534;}
+        .tag.eq{background:#fef3c7;color:#92400e;}
+        .tag.algo{background:#f3e8ff;color:#6b21a8;}
+        .tag.intuition{background:#ffe4e6;color:#9f1239;}
+
+        .open-all{
+            display:inline-block;margin-bottom:1.5rem;
+            padding:0.5rem 1.2rem;border:1px solid var(--border);border-radius:6px;
+            background:white;cursor:pointer;font-family:inherit;font-size:0.9rem;
+            margin-right:0.5rem;
+        }
+        .open-all:hover{background:#f1f5f9;}
+
+        footer{text-align:center;color:var(--muted);font-size:0.8rem;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);}
+
+        .lifeline{background:#ecfdf5;border-left:4px solid #10b981;border-radius:0 8px 8px 0;padding:0.7rem 1rem;margin:0.5rem 0;font-size:0.88rem;color:#065f46;line-height:1.5;}
+        .blank{background:#fdf4ff;border:2px dashed #a855f7;border-radius:8px;padding:0.8rem 1rem;margin:0.7rem 0;font-size:0.9rem;color:#6b21a8;line-height:1.6;}
+    </style>
+</head>
+<body>
+<div class="container">
+
+<header>
+    <h1>R201 Search &amp; Matching &mdash; Interactive Cheat Sheet</h1>
+    <p>Lectures 7&ndash;9: McCall (1970), DMP Model, Welfare &amp; Endogenous Job Destruction</p>
+</header>
+
+<div class="instructions">
+    <strong>How to use:</strong> For each item, try to recall the equation or concept from memory. Then click to reveal the answer and check yourself. Items are tagged: <span class="tag core">Core</span> = key equation, <span class="tag policy">Policy</span> = policy function, <span class="tag eq">Equil</span> = equilibrium condition, <span class="tag algo">Algo</span> = computational, <span class="tag intuition">Intuition</span> = conceptual.
+<p style="margin-top:0.6rem;"><span style="color:#10b981;">■</span> <strong>Green boxes</strong> = partial-credit lifelines — verbal descriptions you can write even if you forget the math. <span style="color:#a855f7;">■</span> <strong>Purple dashed boxes</strong> = fill-in-the-blank templates — universal equation skeletons you can adapt to any search model.</p>
+</div>
+
+<button class="open-all" onclick="document.querySelectorAll('details').forEach(d=>d.open=true);MathJax.typeset();">Open All</button>
+<button class="open-all" onclick="document.querySelectorAll('details').forEach(d=>d.open=false);">Close All</button>
+
+<!-- ██████████████████████████████████████████ -->
+<!--       McCAll (1970) DISCRETE TIME         -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group mccall">
+<h2>McCall (1970) &mdash; Discrete-Time Search</h2>
+<div class="model-body">
+
+<details>
+<summary>Setup &amp; environment <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Risk-neutral agent maximises:</p>
+<div class="eq">\[ U = \E \sum_{t=0}^{\infty} \beta^t x_t, \qquad x_t = \begin{cases} w & \text{if employed} \\ b & \text{if unemployed} \end{cases} \]</div>
+<div class="lifeline">The agent maximises the expected present value of lifetime income, discounting future periods by &beta;. Each period, income is either wage w (if employed) or benefit b (if unemployed). Offers are random draws from a known distribution, and once you reject an offer it is gone forever.</div>
+<p>Wage offers are i.i.d. draws from CDF \(F(w)\) with support \([0,B]\). No recall: rejected offers cannot be revisited.</p>
+</div>
+</details>
+
+<details>
+<summary>Bellman equation: value of employment \(W(w)\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ W(w) = w + \beta w + \beta^2 w + \cdots = \frac{w}{1-\beta} \]</div>
+<div class="lifeline">The value of being employed at wage w is simply the perpetuity value of receiving w every period forever, discounted at rate &beta;. Since there is no job destruction in the baseline, accepting a job is an absorbing state.</div>
+<p class="note">Once employed, the worker stays forever at wage \(w\) (no job destruction in baseline).</p>
+</div>
+</details>
+
+<details>
+<summary>Bellman equation: value of unemployment \(U\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ U = b + \beta \int_0^B \max\!\Big\{W(w'),\; U\Big\}\, dF(w') \]</div>
+<div class="lifeline">The value of unemployment equals today's benefit b plus the discounted expected value next period: with probability drawn from F a job offer w' arrives and you pick the better of accepting (getting w' forever) or staying unemployed; you integrate over all possible offers.</div>
+<p>Or equivalently, using \(V(w) = \max\{U, W(w)\}\):</p>
+<div class="eq">\[ V(w) = \max_{accept,\,reject}\!\left\{\frac{w}{1-\beta},\; b + \beta\int_0^B V(w')\,dF(w')\right\} \]</div>
+<div class="lifeline">This is the same Bellman written as a choice problem: given current offer w, you compare the perpetuity value of accepting (w/(1&minus;&beta;)) against the continuation value of rejecting (collect b today, draw again tomorrow). The optimal policy is a threshold rule.</div>
+<p class="note">The unemployed collects \(b\) today, then draws a new offer tomorrow and decides.</p>
+</div>
+</details>
+
+<details>
+<summary>Reservation wage \(w_R\): definition and fixed-point equation <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>The reservation wage \(w_R\) satisfies \(W(w_R) = U\), i.e. \(\frac{w_R}{1-\beta} = U\). Substituting:</p>
+<div class="eq">\[ w_R = (1-\beta)\,b + \beta \int_0^B \max\{w_R,\, w'\}\, dF(w') \]</div>
+<div class="lifeline">The reservation wage is a weighted average of today's benefit b and the expected best outcome next period (keep the better of w_R or the new draw). This is the raw fixed-point form before simplification.</div>
+<p>Subtract \(\beta w_R\) from both sides:</p>
+<div class="eq">\[ w_R = b + \frac{\beta}{1-\beta}\int_{w_R}^B (w' - w_R)\,dF(w') \]</div>
+<div class="lifeline">The reservation wage w_R is the offer that makes you exactly indifferent between accepting and continuing to search. It satisfies: the flow cost of waiting (giving up w_R &minus; b) exactly equals the expected option value of getting a better offer in the future.</div>
+<p>Integrating by parts:</p>
+<div class="eq">\[ w_R = b + \frac{\beta}{1-\beta}\int_{w_R}^B \big[1 - F(w')\big]\,dw' \]</div>
+<div class="lifeline">Equivalent form using survival probabilities: the option value equals the discounted integral of the probability that a future offer exceeds each threshold w', integrated over all w' above w_R. This form is often easier for comparative statics since 1&minus;F is always positive.</div>
+<p class="note">Intuition: \(w_R = b +\) discounted expected surplus from future offers exceeding \(w_R\). The option value of search makes \(w_R > b\).</p>
+</div>
+</details>
+
+<details>
+<summary>Existence &amp; uniqueness of \(w_R\) <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<p>Define \(h(w_R) = b + \frac{\beta}{1-\beta}\int_{w_R}^B (w'-w_R)\,dF(w')\). Then:</p>
+<ul>
+    <li>\(h'(w_R) < 0\) (RHS is decreasing in \(w_R\))</li>
+    <li>\(h(0) > 0\) and \(\lim_{w_R \to B} h(w_R) = b\)</li>
+    <li>Since \(h(w_R) > b \;\forall w_R < B\), the 45-degree line crosses \(h\) exactly once</li>
+</ul>
+<p class="note">So a unique \(w_R\) exists. Policy: accept iff \(w \ge w_R\).</p>
+</div>
+</details>
+
+<details>
+<summary>Unemployment duration (discrete time) <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Let \(\lambda = F(w_R) = \Pr(\text{offer rejected})\). Duration \(D_u\) is geometric:</p>
+<div class="eq">\[ \Pr\{D_u = j\} = \lambda^{j-1}(1-\lambda), \qquad \bar{D}_u = \E[D_u] = \frac{1}{1-\lambda} \]</div>
+<div class="lifeline">Unemployment duration is geometric: each period the worker rejects with probability &lambda;=F(w_R), so the expected number of periods until acceptance is 1/(1&minus;&lambda;). Higher b raises w_R, which raises the rejection probability and thus prolongs unemployment.</div>
+<p class="note">When \(b \uparrow\): \(w_R \uparrow \Rightarrow \lambda \uparrow \Rightarrow \bar{D}_u \uparrow\). Higher benefits prolong unemployment.</p>
+</div>
+</details>
+
+<details>
+<summary>Comparative statics of \(b\) on the discrete-time model <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<ul>
+    <li>Higher \(b \Rightarrow w_R \uparrow\): agent is pickier</li>
+    <li>Job creation rate \(1 - F(w_R)\) falls</li>
+    <li>Unemployment duration rises</li>
+    <li>Minimum wages censor the bottom of \(F\), also raising unemployment</li>
+    <li>More patience (\(\beta \uparrow\)) also raises \(w_R\): future high draws are discounted less</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary>EXAM: Show the optimal policy is a reservation wage <span class="tag algo">Algo</span></summary>
+<div class="answer">
+<p><strong>Step 1:</strong> The agent with offer \(w\) solves \(V(w) = \max\{W(w),\, U\}\).</p>
+<p><strong>Step 2:</strong> \(W(w) = w/(1-\beta)\) is <em>strictly increasing</em> in \(w\).</p>
+<p><strong>Step 3:</strong> \(U = b + \beta\int V(w')\,dF(w')\) does <em>not depend on the current offer</em> \(w\).</p>
+<p><strong>Step 4:</strong> Therefore \(\exists!\; w_R\) with \(W(w_R) = U\). For \(w \ge w_R\): accept. For \(w < w_R\): reject. \(\square\)</p>
+</div>
+</details>
+
+<details>
+<summary>EXAM: Derive the fixed-point equation for \(w_R\) step-by-step <span class="tag algo">Algo</span></summary>
+<div class="answer">
+<p><strong>Step 1:</strong> From \(W(w_R)=U\): \(\;\frac{w_R}{1-\beta}=U\). Substitute into \(U\) Bellman:</p>
+<div class="eq">\[ \frac{w_R}{1-\beta} = b + \beta\int_0^B \max\!\left\{\frac{w'}{1-\beta},\,\frac{w_R}{1-\beta}\right\}dF(w') \]</div>
+<div class="lifeline">Start from the indifference condition W(w_R)=U, replace both sides with their explicit expressions, giving one equation in the single unknown w_R.</div>
+<p><strong>Step 2:</strong> Multiply by \((1-\beta)\):</p>
+<div class="eq">\[ w_R = (1-\beta)b + \beta\int_0^B \max\{w',\,w_R\}\,dF(w') \]</div>
+<div class="lifeline">Multiplying through by (1&minus;&beta;) converts present values back into per-period flow units, making the expression cleaner to manipulate.</div>
+<p><strong>Step 3:</strong> Split integral at \(w_R\), subtract \(\beta w_R\) from both sides:</p>
+<div class="eq">\[ \boxed{w_R = b + \frac{\beta}{1-\beta}\int_{w_R}^B (w'-w_R)\,dF(w')} \]</div>
+<div class="lifeline">The canonical form: w_R equals the flow benefit b plus the discounted expected gain from offers that exceed w_R. The &beta;/(1&minus;&beta;) multiplier converts per-period surplus into a present value that accounts for infinite horizon.</div>
+<p><strong>Step 4 (integrate by parts):</strong></p>
+<div class="eq">\[ w_R = b + \frac{\beta}{1-\beta}\int_{w_R}^B [1-F(w')]\,dw' \]</div>
+<div class="lifeline">Integration by parts replaces (w'&minus;w_R)dF(w') with [1&minus;F(w')]dw'. This survival-function form is preferred for showing comparative statics since the integrand is unambiguously positive and monotone.</div>
+</div>
+</details>
+
+<details>
+<summary>EXAM: Why quitting is never optimal <span class="tag algo">Algo</span></summary>
+<div class="answer">
+<p><em>(2022&ndash;23 Q3b)</em></p>
+<ol>
+    <li>The worker accepted at wage \(w \ge w_R\).</li>
+    <li>\(W(w) = w/(1-\beta) \ge w_R/(1-\beta) = U\).</li>
+    <li>So employed value \(\ge\) unemployed value. Quitting is never strictly better.</li>
+    <li>Since the worker never quits, the quit option doesn't alter the \(U\) Bellman, so \(w_R\) is unchanged. \(\square\)</li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>EXAM: Why firing probability lowers \(w_R\) <span class="tag algo">Algo</span></summary>
+<div class="answer">
+<p><em>(2022&ndash;23 Q3c)</em> With firing probability \(\alpha\):</p>
+<div class="eq">\[ W(w) = w + \beta[\alpha U + (1-\alpha)W(w)] \;\Rightarrow\; W(w) = \frac{w+\beta\alpha U}{1-\beta(1-\alpha)} \]</div>
+<div class="lifeline">With firing probability &alpha;, the employed worker's value includes a chance of returning to unemployment each period. This makes jobs less valuable, effectively increasing the discount rate on employment. The worker becomes less picky (w_R falls) because accepting a job no longer guarantees permanent income.</div>
+<p>The multiplier in the \(w_R\) equation becomes \(\frac{\beta}{1-\beta(1-\alpha)} < \frac{\beta}{1-\beta}\). The option value of search falls because jobs are less durable, so \(w_R \downarrow\). \(\square\)</p>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--     McCAll (1970) CONTINUOUS TIME         -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group mccall">
+<h2>McCall (1970) &mdash; Continuous Time</h2>
+<div class="model-body">
+
+<details>
+<summary>Continuous-time setup <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Period length \(\Delta\), discount factor \(\beta = \frac{1}{1+r\Delta}\), offer arrival rate \(\alpha\Delta\). Take \(\Delta \to 0\).</p>
+<p class="note">In continuous time, the discount rate is \(r\) and offers arrive as a Poisson process with rate \(\alpha\).</p>
+</div>
+</details>
+
+<details>
+<summary>Flow Bellman: value of employment \(rW(w)\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ rW(w) = w \]</div>
+<div class="lifeline">In continuous time, the flow value of employment equals the wage. Intuitively: if you could "rent out" the right to be employed at wage w, the rental price (annuity value) would be exactly w. This is the continuous-time analogue of W(w)=w/(1&minus;&beta;).</div>
+<p class="note">Derived from \(W(w) = w\Delta + \frac{1}{1+r\Delta}W(w)\). Rearrange and take \(\Delta \to 0\): \(rW(w) = w\).</p>
+</div>
+</details>
+
+<details>
+<summary>Flow Bellman: value of unemployment \(rU\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ rU = b + \alpha \int_0^{\infty} \max\!\big\{0,\; W(w') - U\big\}\, dF(w') \]</div>
+<div class="lifeline">The flow value of being unemployed equals the benefit b plus the option value of search: offers arrive at Poisson rate &alpha;, and you only accept those that give surplus W(w')&minus;U > 0. The integral captures the expected capital gain per unit time from the possibility of receiving an acceptable offer.</div>
+<p class="note">Flow value = unemployment benefit \(b\) + option value of arriving offers (arrive at rate \(\alpha\), accepted only if \(W(w') > U\)).</p>
+</div>
+</details>
+
+<details>
+<summary>Reservation wage in continuous time <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Since \(W(w_R) = U\) and \(rW(w) = w\), we get \(U = w_R/r\) and \(W(w') - U = (w'-w_R)/r\). Substituting:</p>
+<div class="eq">\[ w_R = b + \frac{\alpha}{r}\int_{w_R}^{\infty} (w' - w_R)\,dF(w') \]</div>
+<div class="lifeline">Continuous-time reservation wage: w_R equals the flow benefit b plus the option value of search. The ratio &alpha;/r plays the role of &beta;/(1&minus;&beta;) from discrete time &mdash; it measures how many offers you expect to receive per "unit of discounting."</div>
+<p>Integrating by parts:</p>
+<div class="eq">\[ w_R = b + \frac{\alpha}{r}\int_{w_R}^{\infty} \big[1 - F(w')\big]\,dw' \]</div>
+<div class="lifeline">Survival-function form: integrating by parts replaces the density dF with the tail probability [1&minus;F]. This makes it transparent that higher offer arrival rate &alpha; or lower impatience r raises w_R, and that a first-order stochastic dominance shift in F also raises w_R.</div>
+<p class="note">Exact continuous-time analogue of the discrete version, with \(\alpha/r\) replacing \(\beta/(1-\beta)\).</p>
+</div>
+</details>
+
+<details>
+<summary>Hazard rate and expected unemployment duration <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>The hazard rate (instantaneous exit rate from unemployment):</p>
+<div class="eq">\[ H_u = \alpha\big[1 - F(w_R)\big] \]</div>
+<div class="lifeline">The hazard rate (exit rate from unemployment) equals the offer arrival rate &alpha; times the probability that an arriving offer is acceptable [1&minus;F(w_R)]. It is the product of "how often you get a chance" and "how likely you take it."</div>
+<p>Unemployment spells are exponentially distributed: \(\Pr(T > t) = e^{-H_u t}\). Expected duration:</p>
+<div class="eq">\[ D_u = \frac{1}{H_u} = \frac{1}{\alpha\big[1 - F(w_R)\big]} \]</div>
+<div class="lifeline">Expected unemployment duration is the reciprocal of the hazard rate. With a Poisson process and constant acceptance probability, spells are memoryless (exponential). Anything that raises w_R (e.g. higher b) mechanically increases duration.</div>
+<p>Distribution of accepted wages:</p>
+<div class="eq">\[ G(w) = \Pr(W \le w \mid W \ge w_R) = \frac{F(w) - F(w_R)}{1 - F(w_R)}, \qquad w \ge w_R \]</div>
+<div class="lifeline">The distribution of accepted wages is simply the offer distribution F truncated from below at w_R. This is directly observable in data: if we know F, we can back out w_R from the empirical wage distribution of new hires.</div>
+</div>
+</details>
+
+<details>
+<summary>Comparative statics: \(b \uparrow\) in continuous time <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<ul>
+    <li>\(w_R \uparrow\): agent becomes more selective</li>
+    <li>\(H_u \downarrow\): exit rate from unemployment falls</li>
+    <li>\(D_u \uparrow\): expected duration rises</li>
+    <li>Distribution of accepted wages shifts up (first-order stochastic dominance)</li>
+</ul>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--    McCall EXTENSIONS: JOB DESTRUCTION     -->
+<!--        AND ON-THE-JOB SEARCH              -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group mccall">
+<h2>McCall Extensions &mdash; Job Destruction &amp; On-the-Job Search</h2>
+<div class="model-body">
+
+<details>
+<summary>Job destruction at rate \(\lambda\): Bellman equations <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Unemployment value is unchanged:</p>
+<div class="eq">\[ rU = b + \alpha \int_0^{\infty} \max\!\big\{0,\; W(w') - U\big\}\, dF(w') \]</div>
+<div class="lifeline">The unemployment Bellman is unchanged because job destruction only matters once you are employed. While unemployed, you still collect b and wait for offers at rate &alpha;.</div>
+<p>Employment value now includes job loss:</p>
+<div class="eq">\[ rW(w) = w + \lambda\big[U - W(w)\big] \]</div>
+<div class="lifeline">The employed worker's flow value is now wage w plus the expected capital loss from job destruction: at Poisson rate &lambda; you lose the job and drop from W(w) to U. This makes employment less valuable than in the baseline and effectively adds &lambda; to the discount rate.</div>
+<p>So \(W(w) = \frac{w + \lambda U}{r + \lambda}\).</p>
+</div>
+</details>
+
+<details>
+<summary>Reservation wage with job destruction <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>From \(W(w_R) = U\) and \(W(w) - U = \frac{w - w_R}{r+\lambda}\):</p>
+<div class="eq">\[ w_R = b + \frac{\alpha}{r+\lambda}\int_{w_R}^{\infty} (w' - w_R)\,dF(w') \]</div>
+<div class="lifeline">With job destruction at rate &lambda;, the option value multiplier becomes &alpha;/(r+&lambda;) instead of &alpha;/r. The denominator is larger because jobs are transient: even if you accept a great offer, you only keep it for expected duration 1/(r+&lambda;) in discounted terms. This lowers w_R.</div>
+<p>Integrating by parts:</p>
+<div class="eq">\[ w_R = b + \frac{\alpha}{r+\lambda}\int_{w_R}^{\infty} \big[1 - F(w')\big]\,dw' \]</div>
+<div class="lifeline">Same survival-function form as before but with the effective discount rate r+&lambda; replacing r. The worker is less selective because jobs are less durable &mdash; the gain from holding out for a high wage is diminished by the fact that any job will eventually be destroyed.</div>
+<p class="note">The option value term has \(r + \lambda\) in the denominator instead of \(r\): job destruction effectively increases discounting (jobs don't last forever), so the worker is <em>less</em> picky &mdash; \(w_R\) is lower than without destruction.</p>
+</div>
+</details>
+
+<details>
+<summary>EXAM: Comparative statics of \(\lambda \uparrow\) (Mock Q3c) <span class="tag algo">Algo</span></summary>
+<div class="answer">
+<p><strong>On \(w_R\):</strong> The multiplier \(\frac{\alpha}{r+\lambda}\) falls when \(\lambda\uparrow\). Option value of being selective decreases (jobs are less durable). Therefore \(w_R \downarrow\).</p>
+<p><strong>On hazard rate:</strong> \(H = \alpha[1-F(w_R)]\). Since \(w_R\downarrow\), \(F(w_R)\downarrow\), so \(H\uparrow\). Workers accept jobs faster.</p>
+<p><strong>On \(u^*\):</strong></p>
+<div class="eq">\[ u^* = \frac{\lambda}{\lambda + \alpha[1-F(w_R)]} \]</div>
+<div class="lifeline">Steady-state unemployment balances flows in (job destruction &lambda; times employed) against flows out (job finding &alpha;[1&minus;F(w_R)] times unemployed). When &lambda; rises, the direct effect (more inflows to unemployment) dominates the indirect effect (lower w_R raises outflows), so u* rises.</div>
+<p>Two opposing forces:</p>
+<ul>
+    <li><em>Direct:</em> \(\lambda\uparrow\) in numerator &rarr; more destruction &rarr; \(u^*\uparrow\)</li>
+    <li><em>Indirect:</em> \(w_R\downarrow\) &rarr; \(H\uparrow\) &rarr; faster finding &rarr; \(u^*\downarrow\)</li>
+</ul>
+<p>The direct effect dominates, so \(u^* \uparrow\). \(\square\)</p>
+<p class="note">Intuition: even though workers become less picky, the higher rate of job loss overwhelms the faster re-employment.</p>
+</div>
+</details>
+
+<details>
+<summary>On-the-job search: Bellman equations <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Let \(\alpha_0\) = offer arrival rate when unemployed, \(\alpha_1\) = arrival rate when employed.</p>
+<div class="eq">\[ rU = b + \alpha_0 \int_0^{\infty} \max\!\big\{W(w') - U,\; 0\big\}\, dF(w') \]</div>
+<div class="lifeline">Unemployment Bellman with on-the-job search: identical structure to the baseline. The unemployed worker receives offers at rate &alpha;_0 and accepts any offer above the reservation wage.</div>
+<div class="eq">\[ rW(w) = w + \alpha_1 \int_0^{\infty} \max\!\big\{W(w') - W(w),\; 0\big\}\, dF(w') + \lambda\big[U - W(w)\big] \]</div>
+<div class="lifeline">The employed worker earns w, receives outside offers at rate &alpha;_1, and switches only if the new offer beats the current job (W(w')>W(w)). Job destruction still occurs at rate &lambda;. The worker is effectively "searching from a position of strength" &mdash; their reservation wage for switching is the current wage w, not w_R.</div>
+<p class="note">Employed workers keep searching but at a (typically lower) rate \(\alpha_1 \le \alpha_0\).</p>
+</div>
+</details>
+
+<details>
+<summary>Reservation wage with on-the-job search <span class="tag policy">Policy</span></summary>
+<div class="answer">
+<p>The reservation policy still applies at \(w_R\) where \(W(w_R) = U\). Then:</p>
+<div class="eq">\[ w_R = b + (\alpha_0 - \alpha_1)\int_{w_R}^{\infty} \big[W(w') - W(w_R)\big]\,dF(w') \]</div>
+<div class="lifeline">The reservation wage premium over b depends on the search advantage of unemployment (&alpha;_0 &minus; &alpha;_1). If being unemployed lets you search faster than being employed, then you demand a premium to accept a job. If search rates are equal, any offer above b is acceptable.</div>
+<p>After integration by parts and using the IFT, \(W'(w') = \frac{1}{r + \lambda + \alpha_1[1-F(w')]}\), giving:</p>
+<div class="eq">\[ w_R = b + (\alpha_0 - \alpha_1)\int_{w_R}^{\infty} \frac{1 - F(w')}{r + \lambda + \alpha_1[1-F(w')]}\,dw' \]</div>
+<div class="lifeline">The closed-form integrand weights each wage level w' by its survival probability [1&minus;F(w')] divided by the effective discount rate (r+&lambda;+&alpha;_1[1&minus;F(w')]). The denominator is larger for low w' because employed workers at low wages have high quit rates, making those matches short-lived.</div>
+<p class="note">Key result: \(w_R > b \iff \alpha_0 > \alpha_1\). If search is equally easy on the job, there's no cost to accepting any offer above \(b\).</p>
+</div>
+</details>
+
+<details>
+<summary>On-the-job search: predictions <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<ul>
+    <li>Wages grow on the job (workers move to better matches via on-the-job search)</li>
+    <li>Negative correlation between wages and separation: high-wage workers are less likely to leave</li>
+    <li>Negative correlation between tenure and separation: long-tenure workers have already found good matches</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary>Wage distribution in steady state (on-the-job search) <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>Let \(G(w)\) be the CDF of wages among employed workers. In steady state, inflow = outflow for each wage level:</p>
+<div class="eq">\[ u\,\alpha_0\big[F(w) - F(w_R)\big] = (1-u)\,G(w)\Big\{\lambda + \alpha_1\big[1-F(w)\big]\Big\} \]</div>
+<div class="lifeline">Steady-state flow balance for each wage w: the inflow of workers into jobs paying at most w (unemployed who accept offers in [w_R, w]) must equal the outflow (employed at or below w who either get destroyed at rate &lambda; or quit to a better job at rate &alpha;_1[1&minus;F(w)]).</div>
+<p>Solving:</p>
+<div class="eq">\[ G(w) = \frac{\lambda\big[F(w) - F(w_R)\big]}{\big[1-F(w_R)\big]\big\{\lambda + \alpha_1\big[1-F(w)\big]\big\}}, \qquad w \ge w_R \]</div>
+<div class="lifeline">The employed wage distribution G differs from the offer distribution F because on-the-job search creates "wage ladders" &mdash; workers accumulate at higher wages over time. Even with uniform offers, G is right-skewed because high-wage workers have lower separation rates.</div>
+<p class="note">Even if offers \(F\) are uniform, the accepted-wage distribution \(G\) is non-degenerate and right-skewed.</p>
+</div>
+</details>
+
+<details>
+<summary>Steady-state unemployment (on-the-job search) <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<div class="eq">\[ \dot{u} = \lambda(1-u) - \alpha_0\big[1-F(w_R)\big]\,u \]</div>
+<div class="lifeline">The law of motion for unemployment: inflows are &lambda;(1&minus;u) from job destruction; outflows are &alpha;_0[1&minus;F(w_R)]u from successful job finding. Unemployment rises when destruction exceeds creation.</div>
+<p>Setting \(\dot{u}=0\):</p>
+<div class="eq">\[ u^* = \frac{\lambda}{\lambda + \alpha_0\big[1 - F(w_R)\big]} \]</div>
+<div class="lifeline">Steady-state unemployment has the universal form: destruction rate divided by (destruction rate + finding rate). On-the-job search does not directly appear here because job-to-job transitions do not change the unemployment stock &mdash; only the entry rate from unemployment matters.</div>
+<p class="note">\(b \uparrow \Rightarrow w_R \uparrow \Rightarrow u^* \uparrow\).</p>
+</div>
+</details>
+
+<details>
+<summary>Critique of partial equilibrium (Diamond&ndash;Rothschild) <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<ul>
+    <li>If workers accept at \(w_R\), why would any firm offer \(w > w_R\)?</li>
+    <li>So wages should concentrate around \(w_R\), but then there is no option value of search</li>
+    <li>If \(w_R = b\), why bother searching?</li>
+    <li>This shows the fragility of partial equilibrium: we need the firm side (wage posting or bargaining) for a complete model &rarr; motivates the DMP model</li>
+</ul>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--           DMP MODEL (L8)                  -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group dmp">
+<h2>DMP Model &mdash; Matching &amp; Equilibrium Unemployment (L8)</h2>
+<div class="model-body">
+
+<details>
+<summary>Environment <span class="tag core">Core</span></summary>
+<div class="answer">
+<ul>
+    <li>Continuum of workers (measure 1) and firms</li>
+    <li>Unemployed workers receive flow payoff \(b\)</li>
+    <li>Filled job produces flow output \(y\)</li>
+    <li>Posting a vacancy costs \(c\) per unit of time</li>
+    <li>Matches separate exogenously at Poisson rate \(\lambda\)</li>
+    <li>Interest rate \(r\); all agents are risk-neutral</li>
+    <li>Workers and firms meet via matching function \(M(u,v)\)</li>
+    <li>Once matched, they bargain over wage \(w\)</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary>Matching function \(M(u,v)\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ M(u,v) = \mu\, u^{\alpha}\, v^{1-\alpha}, \qquad 0 < \alpha < 1 \]</div>
+<div class="lifeline">Total matches per period m(u,v) depend on the stocks of unemployed workers u and vacancies v. With constant returns to scale (Cobb-Douglas), doubling both sides doubles matches. The parameter &alpha; is the elasticity of matching with respect to unemployment &mdash; it also governs the Hosios condition.</div>
+<p>Properties:</p>
+<ul>
+    <li>\(M_u > 0,\; M_v > 0\) (more of either side raises matches)</li>
+    <li>Concave: \(M_{uu} < 0,\; M_{vv} < 0\)</li>
+    <li>Constant returns to scale: \(M(\lambda u, \lambda v) = \lambda M(u,v)\)</li>
+</ul>
+<p class="note">CRS allows us to express rates as functions of a single variable: market tightness.</p>
+</div>
+</details>
+
+<details>
+<summary>Market tightness \(\theta\), job-finding rate \(f(\theta)\), vacancy-filling rate \(q(\theta)\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ \theta \equiv \frac{v}{u} \]</div>
+<div class="lifeline">Market tightness &theta; is the ratio of vacancies to unemployed workers. It is the single sufficient statistic for matching rates under CRS: a "tight" market (high &theta;) favours workers and hurts firms.</div>
+<p>Job-finding rate for workers:</p>
+<div class="eq">\[ f(\theta) \equiv \frac{M(u,v)}{u} = M(1,\theta) = \mu\theta^{1-\alpha} \]</div>
+<div class="lifeline">The job-finding rate f(&theta;) is increasing in &theta; &mdash; more vacancies per searcher means workers match faster. CRS allows dividing M(u,v) by u to get a function of &theta; alone. This is what pins down unemployment duration: D_u = 1/f(&theta;).</div>
+<p>Vacancy-filling rate for firms:</p>
+<div class="eq">\[ q(\theta) \equiv \frac{M(u,v)}{v} = M\!\left(\frac{1}{\theta},1\right) = \frac{f(\theta)}{\theta} = \mu\theta^{-\alpha} \]</div>
+<div class="lifeline">The vacancy-filling rate q(&theta;) is decreasing in &theta; &mdash; when the market is tight, each vacancy has fewer searchers competing for it, so firms wait longer to fill positions. Note f(&theta;) = &theta;q(&theta;), linking the two rates.</div>
+<p class="note">If \(\theta \uparrow\): workers find jobs more easily (\(f'(\theta) > 0\)), firms fill vacancies more slowly (\(q'(\theta) < 0\)).</p>
+</div>
+</details>
+
+<details>
+<summary>Unemployment dynamics and steady-state \(u^*\) <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<div class="eq">\[ \dot{u} = \lambda(1-u) - f(\theta)\,u \]</div>
+<div class="lifeline">Unemployment dynamics: inflows equal the destruction rate &lambda; times the employed mass (1&minus;u); outflows equal the job-finding rate f(&theta;) times the unemployed mass u. This is the Beveridge curve's law of motion.</div>
+<p>In steady state \(\dot{u}=0\):</p>
+<div class="eq">\[ u^* = \frac{\lambda}{\lambda + f(\theta)} \]</div>
+<div class="lifeline">Setting flows equal gives the steady-state unemployment rate: destruction/(destruction+finding). This is a downward-sloping function of &theta; &mdash; higher tightness means faster matching and lower unemployment. The entire DMP equilibrium reduces to finding the &theta; that satisfies free entry.</div>
+<p class="note">Unemployment depends on job destruction rate \(\lambda\) and job-finding rate \(f(\theta)\). The key equilibrium question: what determines \(\theta\)?</p>
+</div>
+</details>
+
+<details>
+<summary>Worker Bellman equations: \(rU\) and \(rW(w)\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<p><strong>Unemployed:</strong></p>
+<div class="eq">\[ rU = b + f(\theta)\big[W(w) - U\big] \]</div>
+<div class="lifeline">The flow value of unemployment in GE: benefit b plus the expected capital gain from finding a job (happens at rate f(&theta;), yielding a jump in value of W&minus;U). In DMP, f(&theta;) is endogenous &mdash; it depends on how many vacancies firms choose to post.</div>
+<p><strong>Employed:</strong></p>
+<div class="eq">\[ rW(w) = w + \lambda\big[U - W(w)\big] \]</div>
+<div class="lifeline">The flow value of employment: earn wage w plus expected capital loss from exogenous job destruction (happens at rate &lambda;, dropping value from W to U). Same structure as McCall continuous time with destruction, but here w is endogenously determined by Nash bargaining.</div>
+<p class="note">Flow payoff + expected capital gain/loss. Unemployed: collect \(b\), find job at rate \(f(\theta)\). Employed: earn \(w\), lose job at rate \(\lambda\).</p>
+</div>
+</details>
+
+<details>
+<summary>Firm Bellman equations: \(rV\) and \(rJ\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<p><strong>Open vacancy:</strong></p>
+<div class="eq">\[ rV = -c + q(\theta)\big[J - V\big] \]</div>
+<div class="lifeline">The flow value of an open vacancy: pay cost c per period while waiting, and at rate q(&theta;) the vacancy gets filled, jumping in value from V to J. Free entry will drive V to zero in equilibrium.</div>
+<p><strong>Filled job:</strong></p>
+<div class="eq">\[ rJ = y - w + \lambda\big[V - J\big] \]</div>
+<div class="lifeline">The flow value of a filled job: the firm earns profit y&minus;w per period, but at rate &lambda; the match is destroyed and value drops from J back to V (=0 under free entry). This gives J = (y&minus;w)/(r+&lambda;).</div>
+<p class="note">Vacancy: pay cost \(c\), fill at rate \(q(\theta)\). Filled job: earn surplus \(y-w\), destroyed at rate \(\lambda\).</p>
+</div>
+</details>
+
+<details>
+<summary>Match surplus \(S(w)\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ S(w) \equiv \big(W(w) - U\big) + \big(J - V\big) \]</div>
+<div class="lifeline">The match surplus is the total gain from forming a match: what the worker gains over unemployment plus what the firm gains over a vacancy. Both parties want to form the match if and only if S > 0; the wage merely divides this pie.</div>
+<p>From the Bellman equations:</p>
+<div class="eq">\[ (r+\lambda)\big(W(w) - U\big) = w - rU, \qquad (r+\lambda)\big(J - V\big) = y - w - rV \]</div>
+<div class="lifeline">Rearranging each Bellman gives the capital gain of each party as a function of their flow surplus: worker gets w minus the flow value of unemployment rU, firm gets y&minus;w minus the flow value of a vacancy rV, both discounted at the effective rate r+&lambda;.</div>
+<p>Adding:</p>
+<div class="eq">\[ (r+\lambda)\,S = y - rU - rV \]</div>
+<div class="lifeline">Crucially, the wage w cancels when you add the two sides &mdash; it transfers surplus but doesn't create or destroy it. Total surplus depends only on match productivity y and outside options rU, rV. This is why Nash bargaining over w is a pure division problem.</div>
+<p class="note">The surplus depends on productivity \(y\) and the outside options \(rU, rV\) &mdash; not on \(w\) directly. The wage only splits the surplus.</p>
+</div>
+</details>
+
+<details>
+<summary>Nash bargaining <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Worker bargaining power \(\beta \in (0,1)\):</p>
+<div class="eq">\[ w = \arg\max_w \big(W(w) - U\big)^{\beta}\big(J - V\big)^{1-\beta} \]</div>
+<div class="lifeline">Nash bargaining: the wage is chosen to maximise the weighted product of worker's and firm's gains from the match. The exponent &beta; is the worker's bargaining power &mdash; it determines what fraction of the surplus the worker captures.</div>
+<p>FOC:</p>
+<div class="eq">\[ \beta\big(J - V\big) = (1-\beta)\big(W(w) - U\big) \]</div>
+<div class="lifeline">The first-order condition equates the weighted marginal gains: the worker's share of the firm's surplus equals the firm's share of the worker's surplus. This is the "split the pie" condition in ratio form.</div>
+<p>So the worker gets fraction \(\beta\) of the surplus:</p>
+<div class="eq">\[ W(w) - U = \beta\, S, \qquad J - V = (1-\beta)\,S \]</div>
+<div class="lifeline">The wage is set so the worker captures fraction &beta; of the total match surplus S, and the firm captures (1&minus;&beta;). Because V=0 from free entry, the firm's share (1&minus;&beta;)S = J directly pins down the value of a filled job.</div>
+</div>
+</details>
+
+<details>
+<summary>Free entry condition <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>Firms post vacancies until \(V = 0\). From the vacancy Bellman:</p>
+<div class="eq">\[ 0 = -c + q(\theta)\,J \quad\Longrightarrow\quad J = \frac{c}{q(\theta)} \]</div>
+<div class="lifeline">Firms post vacancies until the expected profit from a vacancy is zero: the flow cost of maintaining a vacancy c equals the rate at which it gets filled q(&theta;) times the firm's value of a filled job J. This pins down equilibrium tightness &theta;.</div>
+<p class="note">The value of a filled job equals the expected hiring cost. This pins down \(\theta\).</p>
+</div>
+</details>
+
+<details>
+<summary>Wage equation (wage-setting schedule) <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Combining Nash bargaining with the Bellman equations:</p>
+<div class="eq">\[ \boxed{w^S = (1-\beta)\,b + \beta(y + c\theta)} \]</div>
+<div class="lifeline">The wage is a weighted average of the worker's outside option b and the match's "full value" (productivity y plus the firm's saved search cost c&theta;). Workers get their outside option plus a share &beta; of the surplus. Tighter markets (higher &theta;) raise wages because firms are more desperate to fill vacancies.</div>
+<p>Interpretation:</p>
+<ul>
+    <li>\((1-\beta)b\): weighted outside option of the worker</li>
+    <li>\(\beta y\): worker's share of productivity</li>
+    <li>\(\beta c\theta\): tighter labour market (\(\theta \uparrow\)) raises wages because vacancies are harder to fill</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary>Job creation condition (job creation schedule) <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>From \(rJ = y - w - \lambda J\) and free entry \(J = c/q(\theta)\):</p>
+<div class="eq">\[ w^{JC} = y - \frac{(r+\lambda)\,c}{q(\theta)} \]</div>
+<div class="lifeline">The job creation schedule gives the maximum wage a firm can pay while still breaking even on vacancy posting. It equals productivity y minus the amortised hiring cost: the flow cost c/q(&theta;) (expected cost to fill) times the effective discount rate (r+&lambda;). Higher &theta; raises hiring costs and lowers the affordable wage.</div>
+<p class="note">Wage = productivity minus expected cost of filling a vacancy (amortised over job duration). Note \(w \ne MP_L\) in general.</p>
+</div>
+</details>
+
+<details>
+<summary>Steady-state equilibrium: definition <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>A steady-state equilibrium is \((w^*, \theta^*, u^*)\) such that:</p>
+<div class="eq">\[ u^* = \frac{\lambda}{\lambda + f(\theta^*)}, \qquad w^S = (1-\beta)b + \beta(y + c\theta^*), \qquad w^{JC} = y - \frac{(r+\lambda)c}{q(\theta^*)} \]</div>
+<div class="lifeline">The equilibrium is a triple (u*, w*, &theta;*) satisfying three conditions simultaneously: unemployment balances flows, the wage satisfies Nash bargaining, and free entry holds. In practice, &theta; is determined first (from equating wage schedules), then w and u follow.</div>
+<p>Setting \(w^S = w^{JC}\):</p>
+<div class="eq">\[ \frac{c}{q(\theta)} = \frac{(1-\beta)(y-b) - \beta c\theta}{r+\lambda} \]</div>
+<div class="lifeline">This is the single equation that pins down equilibrium &theta;: the expected hiring cost c/q(&theta;) must equal the discounted net surplus from a filled job after the worker takes share &beta;. The LHS is increasing in &theta; and the RHS is decreasing, guaranteeing a unique intersection.</div>
+<p class="note">This single equation in \(\theta\) determines equilibrium tightness. Then \(w^*\) follows from the wage equation, \(u^*\) from the unemployment flow equation, and \(v^* = \theta^* u^*\).</p>
+</div>
+</details>
+
+<details>
+<summary>Beveridge curve <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>The steady-state relationship between \(u\) and \(v\):</p>
+<div class="eq">\[ \mathcal{F}(u,v) \equiv u - \frac{\lambda}{\lambda + f(v/u)} = 0 \]</div>
+<div class="lifeline">The Beveridge curve is the locus of (u,v) pairs consistent with steady-state unemployment. It is derived purely from the flow equation &dot;u=0 and the matching function &mdash; it holds regardless of how wages are determined.</div>
+<p>Implicitly defines a downward-sloping curve in \((u,v)\) space:</p>
+<div class="eq">\[ \frac{dv}{du} < 0 \]</div>
+<div class="lifeline">The curve slopes downward because higher v (for given u) raises &theta;, which raises f(&theta;), which lowers steady-state u. Shifts in matching efficiency (e.g. mismatch) shift the curve outward; changes in b or y move the economy along the curve.</div>
+<p class="note">Higher vacancies relative to unemployment (\(\theta \uparrow\)) increase the job-finding rate, lowering steady-state unemployment. This matches the empirical Beveridge curve.</p>
+</div>
+</details>
+
+<details>
+<summary>Comparative statics: \(b \uparrow\) in the DMP model <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<p>When unemployment benefits rise:</p>
+<ol>
+    <li>Wage-setting schedule shifts up: \(w^S \uparrow\) (better outside option)</li>
+    <li>Equilibrium tightness falls: \(\theta^* \downarrow\) (fewer vacancies posted)</li>
+    <li>Unemployment rises: \(u^* \uparrow\)</li>
+    <li>Vacancies fall: \(v^* \downarrow\)</li>
+    <li>Wages rise: \(w^* \uparrow\) (but by less than \(b\))</li>
+    <li>Expected unemployment duration rises: \(D_u = 1/f(\theta^*) \uparrow\)</li>
+</ol>
+<p class="note">The Beveridge curve itself doesn't shift &mdash; the economy moves along it (NW).</p>
+</div>
+</details>
+
+<details>
+<summary>Transition dynamics after \(b \uparrow\) <span class="tag algo">Algo</span></summary>
+<div class="answer">
+<p>Tightness \(\theta\) jumps immediately to \(\theta^*_2\) (free entry). Unemployment adjusts gradually:</p>
+<div class="eq">\[ \dot{u}(t) = -\big(\lambda + f(\theta^*_2)\big)\big(u(t) - u^*_2\big) \]</div>
+<div class="lifeline">After a policy change, the gap between current u and the new steady state u*_2 shrinks exponentially. The speed of convergence is (&lambda;+f(&theta;*_2)) &mdash; faster when both destruction and creation are high.</div>
+<div class="eq">\[ u(t) - u^*_2 = \big(u(0) - u^*_2\big)\,e^{-(\lambda + f(\theta^*_2))\,t} \]</div>
+<div class="lifeline">Unemployment converges exponentially to its new steady state. The half-life is ln(2)/(&lambda;+f(&theta;*)). Tightness &theta; is a jump variable (firms adjust vacancies instantly via free entry), while u is a state variable that adjusts gradually through flows.</div>
+<p class="note">\(\theta\) is a jump variable (firms post/withdraw vacancies instantly). \(u\) is a state variable (flows take time).</p>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--        WELFARE & HOSIOS (L9)              -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group welfare">
+<h2>Welfare &amp; Hosios Condition (L9)</h2>
+<div class="model-body">
+
+<details>
+<summary>Matching externalities <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<p>Job creation generates <strong>congestion externalities</strong>:</p>
+<ul>
+    <li><strong>When a firm posts a vacancy:</strong> it increases the job-finding rate for workers (\(f(\theta)\uparrow\)) but reduces the vacancy-filling rate for <em>other</em> firms (\(q(\theta)\downarrow\))</li>
+    <li><strong>When more workers search:</strong> it increases the vacancy-filling rate for firms but reduces the job-finding rate for <em>other</em> workers</li>
+</ul>
+<p class="note">Individual agents don't internalise these effects. The decentralised equilibrium is generally <em>not</em> efficient.</p>
+</div>
+</details>
+
+<details>
+<summary>Planner's problem <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>The planner chooses tightness \(\theta(t)\) to maximise:</p>
+<div class="eq">\[ \max_{\{\theta(t)\}} \int_0^{\infty} e^{-rt}\Big[y(1-u) + bu - c\theta u\Big]\,dt \]</div>
+<div class="lifeline">The planner maximises total social welfare: output from employed workers y(1&minus;u), home production by unemployed bu, minus the resource cost of maintaining vacancies c&theta;u. The planner internalises all matching externalities that decentralised agents ignore.</div>
+<p>subject to:</p>
+<div class="eq">\[ \dot{u} = \lambda(1-u) - f(\theta)\,u, \qquad \theta = \frac{v}{u} \]</div>
+<div class="lifeline">The constraint is the same unemployment dynamics as in the decentralised model &mdash; the planner cannot circumvent matching frictions. The choice variable is tightness &theta;(t), which controls how fast unemployment falls via the job-finding rate f(&theta;).</div>
+<p class="note">Output from employed (\(y(1-u)\)), benefits to unemployed (\(bu\)), vacancy costs (\(c \cdot v = c\theta u\)).</p>
+</div>
+</details>
+
+<details>
+<summary>Hamiltonian and planner's FOC <span class="tag algo">Algo</span></summary>
+<div class="answer">
+<p>Current-value Hamiltonian (substituting \(v = \theta u\)):</p>
+<div class="eq">\[ \mathcal{H} = e^{-rt}\big[y(1-u) + bu - c\theta u\big] + \gamma\big[\lambda(1-u) - f(\theta)u\big] \]</div>
+<div class="lifeline">The Hamiltonian combines the flow social welfare with the shadow value &gamma; of the constraint (unemployment dynamics). The costate &gamma; measures the social cost of one additional unemployed worker &mdash; it plays the role that bargaining power plays in the decentralised model.</div>
+<p>FOC w.r.t. \(\theta\):</p>
+<div class="eq">\[ \frac{\partial \mathcal{H}}{\partial \theta} = 0 \;\Longrightarrow\; -e^{-rt}cu - \gamma f'(\theta)u = 0 \;\Longrightarrow\; \gamma = -\frac{e^{-rt}c}{f'(\theta)} \]</div>
+<div class="lifeline">The planner's FOC equates the marginal cost of tightness (vacancy cost c) with the marginal benefit (faster matching f'(&theta;) valued at shadow price &gamma;). This gives &gamma; as the ratio of vacancy cost to the marginal matching rate.</div>
+<p>Costate equation: \(\dot{\gamma} = -\partial\mathcal{H}/\partial u\). In the steady state \(\dot{\theta}=0\):</p>
+<div class="eq">\[ y - b = \left(\frac{r + \lambda + f(\theta)}{f'(\theta)} - \theta\right)c \]</div>
+<div class="lifeline">The planner's steady-state condition: the net output gain from employment (y&minus;b) must equal the effective vacancy cost, where the cost is inflated by the ratio of the effective discount rate to the marginal matching rate. Comparing this to the decentralised condition reveals whether &beta; = &alpha; is needed for efficiency.</div>
+</div>
+</details>
+
+<details>
+<summary>Hosios condition: \(\beta = \alpha\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>With Cobb&ndash;Douglas matching \(M = \mu u^{\alpha}v^{1-\alpha}\):</p>
+<div class="eq">\[ q(\theta) = \mu\theta^{-\alpha}, \qquad f(\theta) = \mu\theta^{1-\alpha}, \qquad f'(\theta) = (1-\alpha)q(\theta) \]</div>
+<div class="lifeline">With Cobb-Douglas matching, all rates are power functions of &theta;. The key relationship is f'(&theta;) = (1&minus;&alpha;)q(&theta;), which links the marginal matching rate to the vacancy-filling rate via the elasticity parameter &alpha;.</div>
+<p>Planner's steady-state condition:</p>
+<div class="eq">\[ y - b = \frac{r + \lambda + \alpha\theta q(\theta)}{(1-\alpha)q(\theta)}\,c \]</div>
+<div class="lifeline">The planner's efficiency condition has &alpha; (matching elasticity) in exactly the positions where the decentralised model has &beta; (bargaining power). The planner weighs congestion externalities according to the true matching technology parameters.</div>
+<p>Decentralised equilibrium condition:</p>
+<div class="eq">\[ y - b = \frac{r + \lambda + \beta\theta q(\theta)}{(1-\beta)q(\theta)}\,c \]</div>
+<div class="lifeline">The decentralised condition has the same structure but uses &beta; instead of &alpha;. If &beta; &ne; &alpha;, the private surplus split does not reflect the true social marginal products of search on each side of the market.</div>
+<p>These coincide if and only if:</p>
+<div class="eq">\[ \boxed{\beta = \alpha} \]</div>
+<div class="lifeline">The Hosios condition: efficiency requires that workers' bargaining power &beta; equals the elasticity of matching w.r.t. unemployment &alpha;. When this holds, the congestion externality that workers impose on each other is exactly offset by the surplus share they receive, and likewise for firms.</div>
+<p class="note">The worker's bargaining power must equal the elasticity of the matching function with respect to unemployment (equivalently, minus the elasticity of \(q(\theta)\) w.r.t. \(\theta\)).</p>
+</div>
+</details>
+
+<details>
+<summary>Hosios condition: intuition for \(\beta > \alpha\) vs \(\beta < \alpha\) <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<ul>
+    <li><strong>\(\beta > \alpha\):</strong> Workers capture too much surplus \(\Rightarrow\) vacancy creation is too low \(\Rightarrow\) unemployment is inefficiently <em>high</em></li>
+    <li><strong>\(\beta < \alpha\):</strong> Firms capture too much surplus \(\Rightarrow\) vacancy creation is too high \(\Rightarrow\) unemployment is inefficiently <em>low</em></li>
+</ul>
+<p class="note">The Hosios condition ensures the Nash bargaining split exactly corrects for the congestion externalities.</p>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--    MORTENSEN-PISSARIDES ENDOGENOUS JD     -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group mp">
+<h2>Mortensen&ndash;Pissarides &mdash; Endogenous Job Destruction (L9)</h2>
+<div class="model-body">
+
+<details>
+<summary>Environment <span class="tag core">Core</span></summary>
+<div class="answer">
+<ul>
+    <li>Continuum of risk-neutral workers and firms; discount rate \(r\)</li>
+    <li>Output of a match: \(y = px\), where \(p\) = aggregate productivity, \(x \in [0,1]\) = idiosyncratic productivity</li>
+    <li>At rate \(\delta > 0\), a new \(\tilde{x} \sim F(x)\) arrives (productivity shock)</li>
+    <li>New jobs are created at \(x = 1\) (maximum productivity)</li>
+    <li>Matching frictions as in the baseline DMP model: \(M(u,v)\), \(\theta = v/u\)</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary>Firm's value function: vacancy and filled job <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Value of a vacancy:</p>
+<div class="eq">\[ rV = -c + q(\theta)\big[J(1) - V\big] \]</div>
+<div class="lifeline">Same free-entry structure as baseline DMP, but now new matches start at maximum productivity x=1. The firm posts a vacancy at cost c and fills it at rate q(&theta;), receiving J(1) &mdash; the value of a job at the best possible productivity.</div>
+<p>Free entry: \(V = 0 \;\Longrightarrow\; J(1) = \frac{c}{q(\theta)}\).</p>
+<p>Value of a filled job at productivity \(x\):</p>
+<div class="eq">\[ rJ(x) = px - w(x) + \delta\left[\int_0^1 \max\!\big(J(\tilde{x}),\, V\big)\,dF(\tilde{x}) - J(x)\right] \]</div>
+<div class="lifeline">The flow value of a filled job at productivity x: earn profit px&minus;w(x) per instant, and at rate &delta; a new productivity draw arrives. If the new draw gives J(&tilde;x) &ge; 0 the match continues; otherwise the job is destroyed. The integral captures the option value of surviving future shocks.</div>
+<p>Using \(V = 0\) and reservation productivity \(J(R_f) = 0\):</p>
+<div class="eq">\[ rJ(x) = px - w(x) + \delta\int_{R_f}^1 J(\tilde{x})\,dF(\tilde{x}) - \delta J(x) \]</div>
+<div class="lifeline">After imposing free entry (V=0), only draws above R_f contribute positively. The term &minus;&delta;J(x) reflects that at rate &delta; you lose your current value and get replaced by the lottery over future productivities. Jobs with x < R_f are immediately destroyed.</div>
+<p class="note">Jobs with \(x < R_f\) are destroyed; jobs with \(x \ge R_f\) continue.</p>
+</div>
+</details>
+
+<details>
+<summary>Worker's value function <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Value of a job at productivity \(x\):</p>
+<div class="eq">\[ rW(x) = w(x) + \delta\left[\int_0^1 \max\!\big(W(\tilde{x}),\, U\big)\,dF(\tilde{x}) - W(x)\right] \]</div>
+<div class="lifeline">The worker's value mirrors the firm's: earn wage w(x) and face productivity shocks at rate &delta;. If a bad shock makes W(&tilde;x) < U, the worker prefers unemployment &mdash; but Nash bargaining ensures the worker and firm always agree on when to separate (R_w = R_f).</div>
+<p>Worker stays if \(W(\tilde{x}) \ge U\), defining \(R_w\) by \(W(R_w) = U\).</p>
+<p>Value of unemployment:</p>
+<div class="eq">\[ rU = b + f(\theta)\big[W(1) - U\big] \]</div>
+<div class="lifeline">Unemployment value in MP: collect b and find a new job at rate f(&theta;). New jobs always start at x=1 (maximum productivity), so the capital gain upon matching is W(1)&minus;U. This makes the outside option sensitive to aggregate tightness &theta;.</div>
+</div>
+</details>
+
+<details>
+<summary>Reservation productivity: \(R_f = R_w = R\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Nash bargaining: \((1-\beta)[W(x) - U] = \beta J(x)\). At \(x = R_f\):</p>
+<div class="eq">\[ (1-\beta)\big[W(R_f) - U\big] = \beta \underbrace{J(R_f)}_{=0} = 0 \]</div>
+<div class="lifeline">Nash bargaining ensures that whenever the firm's value hits zero (J(R_f)=0), the worker's surplus also hits zero (W(R_f)=U). Both sides want to separate at the same productivity threshold R, so there are no involuntary layoffs or quits &mdash; separation is always mutually agreed.</div>
+<p>So \(W(R_f) = U\), meaning \(R_f = R_w \equiv R\).</p>
+<p class="note">Firms and workers agree on when to destroy a job &mdash; <strong>no involuntary separations</strong>.</p>
+</div>
+</details>
+
+<details>
+<summary>Wage equation <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>From Nash bargaining \((1-\beta)[W(x)-U] = \beta J(x)\), and using \(rU = b + \frac{\beta}{1-\beta}\theta c\):</p>
+<div class="eq">\[ \boxed{w(x) = b + \beta\big[px - b + \theta c\big]} \]</div>
+<div class="lifeline">The MP wage equation: the worker receives outside option b plus share &beta; of the total surplus (productivity px minus b, plus the firm's saved search cost c&theta;). Same structure as baseline DMP but with output px varying by idiosyncratic productivity x. Wages are procyclical in both x and &theta;.</div>
+<p class="note">Wage is increasing in idiosyncratic productivity \(x\) and market tightness \(\theta\). Compare with DMP: same structure but \(y\) is replaced by \(px\).</p>
+</div>
+</details>
+
+<details>
+<summary>Solving the firm's value function <span class="tag algo">Algo</span></summary>
+<div class="answer">
+<p>Substitute the wage equation into the firm's Bellman and simplify:</p>
+<div class="eq">\[ (r+\delta)\,J(x) = (1-\beta)(px - b) - \beta\theta c + \delta\int_R^1 J(\tilde{x})\,dF(\tilde{x}) \]</div>
+<div class="lifeline">After substituting the Nash wage, the firm's value depends on its share (1&minus;&beta;) of surplus (px&minus;b), minus the wage premium from market tightness (&beta;&theta;c), plus the option value of future productivity draws. The integral term is constant across all x.</div>
+<p>Since \(J(R) = 0\), the integral term equals \(-\{(1-\beta)(pR-b) - \beta\theta c\}\). Substituting back:</p>
+<div class="eq">\[ \boxed{(r+\delta)\,J(x) = (1-\beta)\,p\,(x - R)} \]</div>
+<div class="lifeline">Elegant simplification: J(x) is linear in x, proportional to the distance above the reservation productivity R. The firm captures fraction (1&minus;&beta;) of the productivity surplus p(x&minus;R), discounted at effective rate (r+&delta;). This linearity makes the JC and JD conditions tractable.</div>
+</div>
+</details>
+
+<details>
+<summary>Job creation condition (JC) <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>Evaluate at \(x = 1\) and use free entry \(J(1) = c/q(\theta)\):</p>
+<div class="eq">\[ \frac{c}{q(\theta)} = \frac{(1-\beta)\,p\,(1 - R)}{r + \delta} \]</div>
+<div class="lifeline">Job creation condition: the expected hiring cost c/q(&theta;) must equal the firm's discounted value of a new match at x=1, which is proportional to (1&minus;R) &mdash; the distance from maximum to reservation productivity. More surplus from new jobs justifies higher hiring costs.</div>
+<p>Rearranging:</p>
+<div class="eq">\[ \boxed{R = 1 - \frac{(r+\delta)\,c}{(1-\beta)\,p\,q(\theta)}} \]</div>
+<div class="lifeline">The JC curve is downward-sloping in (&theta;, R) space: higher &theta; means lower q(&theta;) (harder to fill vacancies), which raises hiring costs and forces firms to tolerate lower R (destroy fewer jobs) to make entry worthwhile. Graphically, JC slopes down from upper-left to lower-right.</div>
+<p class="note">\(\partial R / \partial \theta < 0\): higher tightness increases hiring costs, reducing job creation and raising the productivity cutoff... wait, actually it <em>lowers</em> \(R\) because higher tightness means \(q(\theta)\) is lower, so fewer vacancies are filled and firms accept lower-productivity matches. Downward-sloping JC curve in \((\theta, R)\) space.</p>
+</div>
+</details>
+
+<details>
+<summary>Job destruction condition (JD) <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>Evaluate \(J(R) = 0\) using the full value function:</p>
+<div class="eq">\[ 0 = (1-\beta)(pR - b) - \beta\theta c + \frac{\delta(1-\beta)p}{r+\delta}\int_R^1 (\tilde{x} - R)\,dF(\tilde{x}) \]</div>
+<div class="lifeline">The JD condition evaluates J(R)=0: at the marginal job, the firm's flow profit (1&minus;&beta;)(pR&minus;b) minus the wage premium from tightness (&beta;&theta;c) plus the option value of future upward shocks exactly equals zero. The job is just barely worth keeping.</div>
+<p>Rearranging:</p>
+<div class="eq">\[ pR = b + \frac{\beta}{1-\beta}\theta c - \frac{\delta p}{r+\delta}\int_R^1 (\tilde{x} - R)\,dF(\tilde{x}) \]</div>
+<div class="lifeline">Reservation productivity pR equals the outside option b plus the wage premium from tightness, minus the option value of waiting for a better shock. The JD curve slopes upward in (&theta;, R): higher &theta; raises wages (through the bargaining channel), making more marginal jobs unprofitable and raising R.</div>
+<p class="note">\(\partial R / \partial \theta > 0\): higher tightness improves workers' outside option, raising wages and making more jobs unprofitable. Upward-sloping JD curve.</p>
+</div>
+</details>
+
+<details>
+<summary>Equilibrium: JC &cap; JD <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>Equilibrium \((\theta^*, R^*)\) is determined by the intersection of:</p>
+<ul>
+    <li><strong>JC (downward-sloping):</strong> \(\displaystyle R = 1 - \frac{(r+\delta)c}{(1-\beta)pq(\theta)}\)</li>
+    <li><strong>JD (upward-sloping):</strong> \(\displaystyle pR + \frac{\delta p}{r+\delta}\int_R^1(\tilde{x}-R)dF(\tilde{x}) = b + \frac{\beta}{1-\beta}\theta c\)</li>
+</ul>
+<p>Then:</p>
+<div class="eq">\[ u^* = \frac{\delta F(R^*)}{\delta F(R^*) + f(\theta^*)}, \qquad v^* = \theta^* u^* \]</div>
+<div class="lifeline">Steady-state unemployment in MP: the destruction rate is now &delta;F(R) &mdash; shocks arrive at rate &delta; and a fraction F(R) of draws fall below the reservation productivity. Creation rate is f(&theta;) as before. Both R and &theta; are endogenous, making unemployment respond to policy through two channels simultaneously.</div>
+<p class="note">Job destruction rate is \((1-u)\delta F(R)\); job creation rate is \(u f(\theta)\).</p>
+</div>
+</details>
+
+<details>
+<summary>Comparative statics: \(b \uparrow\) in MP model <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<ol>
+    <li>JD curve shifts right/up: \(R^* \uparrow\) (more jobs destroyed)</li>
+    <li>JC curve is unchanged (doesn't depend directly on \(b\)... but \(R\) appears, so moving along JC: \(\theta^* \downarrow\))</li>
+    <li>Net: \(R^* \uparrow, \;\theta^* \downarrow\)</li>
+    <li>\(u^* \uparrow\): both more destruction and less creation</li>
+    <li>\(v^* \downarrow\)</li>
+</ol>
+<p class="note">Key difference from baseline DMP: unemployment rises through <em>both</em> higher job destruction (endogenous) and lower job creation.</p>
+</div>
+</details>
+
+<details>
+<summary>Unemployment duration in MP model <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ D_u = \frac{1}{f(\theta^*)} \]</div>
+<div class="lifeline">Unemployment duration is simply the reciprocal of the job-finding rate, same formula as baseline DMP. The difference is that &theta;* is now jointly determined with R* from the JC-JD system, so policies that raise R (more destruction) also lower &theta; (less creation), amplifying the duration response.</div>
+<p class="note">Since \(b \uparrow \Rightarrow \theta^* \downarrow \Rightarrow f(\theta^*) \downarrow \Rightarrow D_u \uparrow\).</p>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--          CROSS-MODEL COMPARISON           -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group meta">
+<h2>Cross-Model Comparison</h2>
+<div class="model-body">
+
+<details>
+<summary>McCall vs DMP: what does each model determine? <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<ul>
+    <li><strong>McCall:</strong> Partial equilibrium. Worker's optimal search strategy. Wage distribution \(F(w)\) is <em>exogenous</em>. Determines reservation wage \(w_R\) and unemployment duration.</li>
+    <li><strong>DMP:</strong> General equilibrium. Both workers and firms optimise. Wage is <em>endogenous</em> (Nash bargaining). Determines \(\theta, w, u\) simultaneously.</li>
+    <li>McCall's Diamond critique motivates DMP: in PE, if all workers accept at \(w_R\), why offer more?</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary>Baseline DMP vs Mortensen-Pissarides: job destruction <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<ul>
+    <li><strong>Baseline DMP:</strong> Job destruction is <em>exogenous</em> at rate \(\lambda\). Only one equilibrium object: \(\theta\).</li>
+    <li><strong>MP:</strong> Job destruction is <em>endogenous</em>. Two equilibrium objects: \((\theta, R)\) from JC &cap; JD. </li>
+    <li>In MP, \(b \uparrow\) causes unemployment to rise through <em>both</em> channels: more destruction (\(R \uparrow\)) and less creation (\(\theta \downarrow\)).</li>
+    <li>In baseline DMP, \(b \uparrow\) only affects creation (\(\theta \downarrow\)).</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary>Wage equations across models <span class="tag core">Core</span></summary>
+<div class="answer">
+<p><strong>McCall (continuous time):</strong> \(w_R = b + \frac{\alpha}{r}\int_{w_R}^{\infty}[1-F(w')]dw'\) (reservation wage, partial equilibrium)</p>
+<p><strong>DMP:</strong></p>
+<div class="eq">\[ w = (1-\beta)b + \beta(y + c\theta) \]</div>
+<div class="lifeline">DMP wage: weighted average of outside option b and total match value (y+c&theta;). The c&theta; term reflects that tighter markets improve workers' bargaining position because firms' alternative (posting another vacancy) is more costly.</div>
+<p><strong>Mortensen-Pissarides:</strong></p>
+<div class="eq">\[ w(x) = b + \beta(px - b + \theta c) \]</div>
+<div class="lifeline">MP wage: same structure but with heterogeneous productivity px replacing y. Workers at higher-productivity matches earn more, and all wages rise with market tightness. Note this is algebraically equivalent to (1&minus;&beta;)b + &beta;(px+c&theta;).</div>
+<p class="note">All wages are increasing in the outside option \(b\) and (in GE models) in market tightness \(\theta\). MP adds dependence on idiosyncratic productivity \(x\).</p>
+</div>
+</details>
+
+<details>
+<summary>Steady-state unemployment across models <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p><strong>McCall (with job destruction):</strong></p>
+<div class="eq">\[ u^* = \frac{\lambda}{\lambda + \alpha_0[1-F(w_R)]} \]</div>
+<div class="lifeline">McCall steady state: exogenous destruction rate &lambda; over total transition rate. The finding rate &alpha;_0[1&minus;F(w_R)] depends on the endogenous reservation wage &mdash; this is the only equilibrium object in partial equilibrium.</div>
+<p><strong>DMP:</strong></p>
+<div class="eq">\[ u^* = \frac{\lambda}{\lambda + f(\theta)} \]</div>
+<div class="lifeline">DMP steady state: same form but the finding rate f(&theta;) depends on endogenous market tightness. Destruction is still exogenous at rate &lambda;. Policy affects u* only through the creation channel (&theta;).</div>
+<p><strong>Mortensen-Pissarides:</strong></p>
+<div class="eq">\[ u^* = \frac{\delta F(R)}{\delta F(R) + f(\theta)} \]</div>
+<div class="lifeline">MP steady state: both destruction (&delta;F(R)) and creation (f(&theta;)) are endogenous. Policy changes like b&uarr; raise R (more destruction) AND lower &theta; (less creation), amplifying the unemployment response relative to baseline DMP.</div>
+<p class="note">All have the form \(\frac{\text{destruction rate}}{\text{destruction rate} + \text{creation rate}}\). The key difference is what is endogenous.</p>
+</div>
+</details>
+
+<details>
+<summary>Effect of \(b \uparrow\) across all three models <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<table style="width:100%;border-collapse:collapse;font-size:0.9rem;margin:0.5rem 0;">
+    <thead>
+        <tr style="border-bottom:2px solid var(--border);text-align:left;">
+            <th style="padding:0.4rem;">Variable</th>
+            <th style="padding:0.4rem;">McCall</th>
+            <th style="padding:0.4rem;">DMP</th>
+            <th style="padding:0.4rem;">MP</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:0.4rem;">Reservation wage / \(R\)</td>
+            <td style="padding:0.4rem;">\(w_R \uparrow\)</td>
+            <td style="padding:0.4rem;">n/a</td>
+            <td style="padding:0.4rem;">\(R \uparrow\)</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:0.4rem;">Tightness \(\theta\)</td>
+            <td style="padding:0.4rem;">n/a (PE)</td>
+            <td style="padding:0.4rem;">\(\downarrow\)</td>
+            <td style="padding:0.4rem;">\(\downarrow\)</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:0.4rem;">Wages</td>
+            <td style="padding:0.4rem;">\(w_R \uparrow\)</td>
+            <td style="padding:0.4rem;">\(w \uparrow\)</td>
+            <td style="padding:0.4rem;">\(w(x) \uparrow\)</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:0.4rem;">Unemployment \(u^*\)</td>
+            <td style="padding:0.4rem;">\(\uparrow\)</td>
+            <td style="padding:0.4rem;">\(\uparrow\)</td>
+            <td style="padding:0.4rem;">\(\uparrow\) (both channels)</td>
+        </tr>
+        <tr>
+            <td style="padding:0.4rem;">Duration \(D_u\)</td>
+            <td style="padding:0.4rem;">\(\uparrow\)</td>
+            <td style="padding:0.4rem;">\(\uparrow\)</td>
+            <td style="padding:0.4rem;">\(\uparrow\)</td>
+        </tr>
+    </tbody>
+</table>
+</div>
+</details>
+
+<details>
+<summary>Efficiency: when is the decentralised equilibrium optimal? <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<p><strong>McCall:</strong> Not applicable (partial equilibrium, no welfare analysis).</p>
+<p><strong>DMP &amp; MP:</strong> The decentralised equilibrium is efficient if and only if the <strong>Hosios condition</strong> holds:</p>
+<div class="eq">\[ \beta = \alpha \]</div>
+<div class="lifeline">The Hosios condition is the single most important efficiency result in search theory: bargaining power &beta; must equal the matching elasticity &alpha; for the decentralised equilibrium to replicate the planner's optimum. If &beta; > &alpha;, there are too few vacancies (unemployment too high); if &beta; < &alpha;, too many vacancies (unemployment too low).</div>
+<p>where \(\beta\) is worker bargaining power and \(\alpha\) is the elasticity of the matching function w.r.t. unemployment. If \(\beta \ne \alpha\), the congestion externalities are not internalised and a planner can improve welfare.</p>
+</div>
+</details>
+
+<details>
+<summary>Key objects to know how to derive in an exam <span class="tag algo">Algo</span></summary>
+<div class="answer">
+<ol>
+    <li><strong>Bellman equations</strong> (all models): write the flow value = current payoff + expected capital gain/loss</li>
+    <li><strong>Reservation wage / productivity</strong>: set \(W(w_R) = U\) or \(J(R) = 0\) and solve</li>
+    <li><strong>Nash bargaining</strong>: FOC of \(\max_w (W-U)^{\beta}(J-V)^{1-\beta}\), derive wage equation</li>
+    <li><strong>Free entry</strong>: set \(V = 0\), derive job creation condition</li>
+    <li><strong>Steady-state unemployment</strong>: set \(\dot{u} = 0\), solve for \(u^*\)</li>
+    <li><strong>Hosios</strong>: solve planner's problem, compare FOC with decentralised equilibrium</li>
+    <li><strong>Comparative statics</strong>: shift relevant curves (wage-setting, JC, JD) and trace implications</li>
+</ol>
+</div>
+</details>
+
+<div style="padding:1rem 1.3rem;">
+<h3 style="margin-bottom:0.8rem;color:#6b21a8;">Fill-in-the-Blank Exam Templates</h3>
+
+<div class="blank">
+<strong>Flow Bellman Template (Search):</strong><br>
+rV(state) = flow payoff + arrival_rate &middot; [value if event occurs &minus; V(state)] + [other transitions]<br>
+<em>Fill in:</em> V = U, W, J, or V; flow = b, w, p&minus;w, or &minus;c; arrival = &lambda;, &delta;, s, or q(&theta;); event = job found, job lost, match formed.
+</div>
+
+<div class="blank">
+<strong>Reservation Wage/Productivity Template:</strong><br>
+flow value of threshold = flow benefit + option value of waiting<br>
+rU = b + [&alpha;/(r+&delta;)] &middot; E[max(w&minus;w_R, 0)] &nbsp;&rArr;&nbsp; at w_R: accept iff w &ge; w_R<br>
+<em>Adapt:</em> McCall = w_R&minus;b = (&alpha;/r)&middot;&int;(w&minus;w_R)dF above w_R; with destruction replace r by r+&lambda;; MP = reservation productivity where J(R)=0.
+</div>
+
+<div class="blank">
+<strong>Nash Wage Template:</strong><br>
+w = (1&minus;&beta;)&middot;[worker outside option] + &beta;&middot;[match output + firm's search cost savings]<br>
+<em>Standard DMP:</em> w = (1&minus;&beta;)b + &beta;(y + c&theta;)<br>
+<em>MP variant:</em> w(x) = (1&minus;&beta;)b + &beta;(px + c&theta;) where x is idiosyncratic productivity.
+</div>
+
+<div class="blank">
+<strong>Steady-State Unemployment Template:</strong><br>
+flows in = flows out &nbsp;&rArr;&nbsp; [separation rate]&middot;(1&minus;u) = [finding rate]&middot;u<br>
+<em>Standard:</em> u = &lambda;/(&lambda;+f(&theta;)); <em>McCall:</em> u = &lambda;/(&lambda;+&alpha;[1&minus;F(w_R)]); <em>MP:</em> u = &delta;F(R)/(&delta;F(R)+f(&theta;))
+</div>
+</div>
+
+</div>
+</div>
+
+<footer>
+    R201 Advanced Macroeconomics II &mdash; Lectures 7&ndash;9 &mdash; Search &amp; Matching Cheat Sheet
+</footer>
+
+</div>
+</body>
+</html>

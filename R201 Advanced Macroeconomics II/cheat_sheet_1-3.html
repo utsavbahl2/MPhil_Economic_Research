@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R201 Household Models — Interactive Cheat Sheet</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(','\\)']],
+                displayMath: [['\\[','\\]']],
+                macros: { E:'\\mathbb{E}', R:'\\mathbb{R}' }
+            },
+            svg: { fontCache: 'global' },
+            startup: {
+                ready: () => {
+                    MathJax.startup.defaultReady();
+                    document.querySelectorAll('details').forEach(d => {
+                        d.addEventListener('toggle', () => { if(d.open) MathJax.typeset(); });
+                    });
+                }
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+    <style>
+        :root {
+            --bg:#f8f9fa; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+            --cm:#0369a1; --cm-bg:#f0f9ff;
+            --hug:#16a34a; --hug-bg:#f0fdf4;
+            --aiy:#ea580c; --aiy-bg:#fff7ed;
+            --ks:#7c3aed; --ks-bg:#f5f3ff;
+            --meta:#0d9488; --meta-bg:#f0fdfa;
+            --ps:#be185d; --ps-bg:#fdf2f8;
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Georgia','Times New Roman',serif;background:var(--bg);color:var(--text);line-height:1.7;padding:1.5rem 1rem;}
+        .container{max-width:900px;margin:0 auto;}
+
+        header{text-align:center;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:3px solid var(--text);}
+        header h1{font-size:1.8rem;margin-bottom:0.3rem;}
+        header p{color:var(--muted);font-style:italic;}
+
+        .instructions{background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;padding:1rem 1.3rem;margin-bottom:2rem;font-size:0.95rem;}
+
+        .model-group{margin-bottom:2.5rem;}
+        .model-group > h2{
+            font-size:1.3rem;padding:0.7rem 1.2rem;border-radius:10px 10px 0 0;
+            color:white;margin-bottom:0;
+        }
+        .model-group.cm > h2{background:var(--cm);}
+        .model-group.hug > h2{background:var(--hug);}
+        .model-group.aiy > h2{background:var(--aiy);}
+        .model-group.ks > h2{background:var(--ks);}
+        .model-group.meta > h2{background:var(--meta);}
+        .model-group.ps > h2{background:var(--ps);}
+
+        .model-body{
+            border:2px solid var(--border);border-top:none;
+            border-radius:0 0 10px 10px;padding:0.5rem 0;
+            background:var(--card);
+        }
+
+        details{border-bottom:1px solid var(--border);padding:0;}
+        details:last-child{border-bottom:none;}
+
+        summary{
+            cursor:pointer;padding:0.8rem 1.3rem;
+            font-weight:600;font-size:1rem;
+            list-style:none;display:flex;align-items:center;gap:0.6rem;
+            user-select:none;transition:background 0.15s;
+        }
+        summary:hover{background:#f1f5f9;}
+        summary::before{
+            content:'';display:inline-block;
+            width:0;height:0;
+            border-left:6px solid var(--text);border-top:5px solid transparent;border-bottom:5px solid transparent;
+            transition:transform 0.2s;flex-shrink:0;
+        }
+        details[open] > summary::before{transform:rotate(90deg);}
+        summary::-webkit-details-marker{display:none;}
+
+        .answer{padding:0.5rem 1.3rem 1.2rem 1.3rem;border-top:1px dashed var(--border);}
+        .answer p{margin-bottom:0.8rem;font-size:0.95rem;}
+        .answer ul,.answer ol{margin:0.5rem 0 0.8rem 1.4rem;font-size:0.95rem;}
+        .answer li{margin-bottom:0.3rem;}
+
+        .eq{
+            background:#f8fafc;border:1px solid var(--border);border-radius:6px;
+            padding:0.8rem 1rem;margin:0.7rem 0;overflow-x:auto;
+        }
+        .note{font-size:0.88rem;color:var(--muted);margin-top:0.5rem;line-height:1.5;}
+
+        .lifeline{background:#ecfdf5;border-left:4px solid #10b981;border-radius:0 6px 6px 0;padding:0.5rem 0.9rem;margin:0.6rem 0;font-size:0.88rem;font-style:italic;color:#064e3b;}
+        .lifeline strong{font-style:normal;color:#047857;}
+        .blank{background:#fdf4ff;border:2px dashed #a855f7;border-radius:8px;padding:0.7rem 1rem;margin:0.7rem 0;font-size:0.92rem;}
+        .blank strong{color:#7e22ce;}
+
+        .tag{
+            display:inline-block;font-size:0.7rem;font-weight:700;
+            padding:0.15rem 0.5rem;border-radius:4px;
+            text-transform:uppercase;letter-spacing:0.5px;
+            vertical-align:middle;margin-left:auto;
+        }
+        .tag.core{background:#dbeafe;color:#1e40af;}
+        .tag.policy{background:#dcfce7;color:#166534;}
+        .tag.eq{background:#fef3c7;color:#92400e;}
+        .tag.algo{background:#f3e8ff;color:#6b21a8;}
+        .tag.intuition{background:#ffe4e6;color:#9f1239;}
+        .tag.exam{background:#fecaca;color:#991b1b;}
+        .tag.ps{background:#d1fae5;color:#065f46;}
+
+        .exam-warning{
+            background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;
+            padding:0.7rem 1rem;margin:0.7rem 0;font-size:0.9rem;
+        }
+        .exam-warning strong{color:#991b1b;}
+
+        table.comp{width:100%;border-collapse:collapse;font-size:0.9rem;margin:0.5rem 0;}
+        table.comp th, table.comp td{padding:0.45rem 0.6rem;border-bottom:1px solid var(--border);text-align:left;}
+        table.comp thead tr{border-bottom:2px solid var(--text);}
+
+        .open-all{
+            display:inline-block;margin-bottom:1.5rem;
+            padding:0.5rem 1.2rem;border:1px solid var(--border);border-radius:6px;
+            background:white;cursor:pointer;font-family:inherit;font-size:0.9rem;
+            margin-right:0.5rem;
+        }
+        .open-all:hover{background:#f1f5f9;}
+
+        footer{text-align:center;color:var(--muted);font-size:0.8rem;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);}
+    </style>
+</head>
+<body>
+<div class="container">
+
+<header>
+    <h1>R201 Household Models &mdash; Interactive Cheat Sheet</h1>
+    <p>Lectures 1&ndash;3: Complete Markets, Huggett (1993), Aiyagari (1994), Krusell&ndash;Smith (1998)</p>
+</header>
+
+<div class="instructions">
+    <strong>How to use:</strong> Click to reveal equations. <span style="color:#10b981;font-weight:700;">Green boxes</span> = partial-credit lifelines (write these if you blank on the equation). <span style="color:#a855f7;font-weight:700;">Purple dashed boxes</span> = fill-in-the-blank templates that work across models. Tags: <span class="tag core">Core</span> <span class="tag eq">Equil</span> <span class="tag algo">Algo</span> <span class="tag exam">Exam</span> <span class="tag ps">PSet</span>
+</div>
+
+<button class="open-all" onclick="document.querySelectorAll('details').forEach(d=>d.open=true);MathJax.typeset();">Open All</button>
+<button class="open-all" onclick="document.querySelectorAll('details').forEach(d=>d.open=false);">Close All</button>
+
+<!-- ██████████████████████████████████████████ -->
+<!--         COMPLETE MARKETS (L1)             -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group cm">
+<h2>Complete Markets &mdash; Arrow&ndash;Debreu &amp; Risk Sharing (Lecture 1)</h2>
+<div class="model-body">
+
+<details>
+<summary>What is the complete markets setup? <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Agents can trade <strong>contingent claims</strong> for every future date \(t\) and every possible history of shocks \(s^t\). Prices \(q_0(s^t)\) clear all markets at time 0.</p>
+<p><strong>Key implication:</strong> Agents can fully insure against all idiosyncratic risk. Only aggregate risk matters for consumption.</p>
+<p><strong>Representative agent equivalence:</strong> With identical ex-ante agents and complete markets, the competitive equilibrium is equivalent to a representative agent model. &ldquo;A representative agent <strong>is not</strong> one agent&rdquo; &mdash; there are loads of agents and lots of trade, but allocations aggregate as if there were one.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Complete markets means every state of the world can be insured against by trading a state-contingent security. This implies full risk-sharing: individual consumption depends only on aggregate resources, not on individual income realisations.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Arrow&ndash;Debreu (Time-0) problem <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">
+\[ \max_{\{c_t^i(s^t)\}} \sum_{t=0}^{\infty}\sum_{s^t}\beta^t u(c_t^i(s^t))\,\Pr(s^t) \]
+\[ \text{s.t.}\quad \sum_{t=0}^{\infty}\sum_{s^t} q_0(s^t)\,c_t^i(s^t) = \sum_{t=0}^{\infty}\sum_{s^t} q_0(s^t)\,\omega_t^i(s^t) \]
+</div>
+<p>Single budget constraint at \(t=0\). Normalisation: \(q_0(s^0)=1\), \(\Pr(s^0)=1\).</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;All trades happen at date 0 in one big market. The agent faces a single lifetime budget: present value of all consumption (valued at Arrow&ndash;Debreu prices) equals the present value of all endowments. No sequential decision-making required.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>FOCs and risk-sharing result <span class="tag core">Core</span></summary>
+<div class="answer">
+<p><strong>FOC</strong> for each \(t, s^t\):</p>
+\[ \beta^t u'(c_t^i(s^t))\,\Pr(s^t) = q_0(s^t)\,\mu^i \]
+<p>where \(\mu^i\) is the Lagrange multiplier on agent \(i\)&rsquo;s budget.</p>
+<p><strong>Risk-sharing condition:</strong> For any two agents \(i, j\):</p>
+<div class="eq">
+\[ \frac{u'(c^i(s^t))}{u'(c^j(s^t))} = \frac{\mu^i}{\mu^j} = \text{constant across all } t, s^t \]
+</div>
+<p>Marginal utility ratios are equalised across all dates and states.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;The ratio of marginal utilities between any two agents is the same in every state and at every date. This means they always share risk perfectly: if one agent&rsquo;s consumption is high, so is everyone&rsquo;s. The ratio is pinned down by initial wealth (via the budget multipliers).&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>CRRA specialisation: \(c_i = \alpha_i\,\bar{y}\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>With \(u(c) = \frac{c^{1-\gamma}}{1-\gamma}\), the risk-sharing condition gives:</p>
+\[ \left(\frac{c_i}{c_j}\right)^{-\gamma} = \frac{\mu^i}{\mu^j} \quad\Longrightarrow\quad \frac{c_i}{c_j} = \text{constant} \]
+<p>So each agent&rsquo;s consumption is a <strong>fixed fraction</strong> of aggregate endowment:</p>
+<div class="eq">
+\[ c_i(s^t) = \alpha_i\,\bar{y}(s^t), \qquad\text{where } \alpha_i = \frac{(\mu^i)^{-1/\gamma}}{\sum_k (\mu^k)^{-1/\gamma}} \]
+</div>
+<p><strong>No aggregate uncertainty:</strong> \(\bar{y}(s^t) = \bar{y}\) &rArr; \(c_i = \alpha_i\bar{y}\) = constant over time.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;With CRRA utility, constant MU ratios imply constant consumption ratios. Every agent eats a fixed share of the aggregate pie. Their share is determined by their initial wealth (encoded in the multiplier \(\mu^i\)). If there are no aggregate shocks, consumption is perfectly smooth.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Sequence approach: Arrow securities <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Instead of time-0 trading, agents trade <strong>one-period</strong> Arrow securities each period.</p>
+<p><strong>Two-period version:</strong></p>
+\[ \max \left\{u(c_0) + \beta\sum_{\theta\in\Omega}u(c_1(\theta))\Pr(\theta)\right\} \]
+\[ c_0 + \sum_{\theta}q(\theta)\,a_1(\theta) = \omega_0 \]
+\[ c_1(\theta) = \omega_1(\theta) + a_1(\theta),\quad \forall\theta\in\Omega \]
+<p><strong>FOC:</strong> \(u'(c_0)\,q(\theta) = \beta\,u'(c_1(\theta))\,\Pr(\theta)\)</p>
+<p><strong>Equilibrium prices:</strong> \(q(\theta) = \frac{\beta\,u'(\omega_1(\theta))\,\Pr(\theta)}{u'(\omega_0)}\)</p>
+<p><strong>Key result:</strong> With identical agents, \(c_0 = \omega_0\) and \(c_1(\theta) = \omega_1(\theta)\). Arrow securities and Arrow&ndash;Debreu claims implement the same allocation.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Each Arrow security costs \(q(\theta)\) today and pays 1 in state \(\theta\) only. The FOC says the price-to-probability ratio equals the discount factor times the MU ratio. With identical agents, no one wants to trade in equilibrium, so consumption equals the endowment in every state. The sequential formulation implements the same Pareto-optimal allocation as the time-0 formulation.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Testing complete markets empirically <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<p><strong>Regression:</strong></p>
+<div class="eq">
+\[ \Delta\ln c_{it} = \eta\,\Delta\ln\bar{c}_t + \delta\,\Delta\ln y_{it} + \varepsilon_{it} \]
+</div>
+<p><strong>Null hypothesis (complete markets):</strong> \(\eta = 1\), \(\delta = 0\).</p>
+<p>Under complete markets, individual consumption growth tracks only aggregate consumption growth, not individual income. Finding \(\delta > 0\) rejects complete markets: idiosyncratic income shocks pass through to consumption.</p>
+<p><strong>Empirical result:</strong> \(\delta > 0\) consistently. Markets are incomplete.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;If markets are complete, my consumption growth should only respond to aggregate consumption growth (which reflects aggregate shocks), not to my own income growth (which is an insurable idiosyncratic shock). The test is: regress individual consumption growth on aggregate consumption growth and own income growth. The coefficient on own income should be zero under complete markets. Empirically it is positive, rejecting complete markets.&rdquo;</div>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--          HUGGETT (1993) (L1)              -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group hug">
+<h2>Huggett (1993) &mdash; Incomplete Markets, Exchange Economy (Lecture 1)</h2>
+<div class="model-body">
+
+<details>
+<summary>Setup and environment <span class="tag core">Core</span></summary>
+<div class="answer">
+<ul>
+    <li><strong>Exchange economy</strong> with a continuum of agents (measure 1).</li>
+    <li>Agents are <strong>ex-ante identical</strong> but receive different endowment shocks.</li>
+    <li>Stochastic endowment \(e \in E = \{e_l, e_h\}\), \(e_h > e_l\), Markov: \(\pi(e'/e) > 0\).</li>
+    <li><strong>Only asset:</strong> one-period bonds at price \(q\). Zero net supply.</li>
+    <li>No production. No capital. <strong>Incomplete markets</strong>: more states than assets.</li>
+    <li>Borrowing limit: \(a' \ge \underline{a}\) with \(\underline{a} < 0\).</li>
+    <li>No aggregate uncertainty.</li>
+</ul>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Pure exchange economy with a single non-contingent bond. Markets are incomplete because there are multiple income states but only one asset to trade. Agents can partially self-insure by saving in bonds, but cannot buy state-contingent insurance. Bonds are in zero net supply: aggregate bond holdings must be zero, so one agent&rsquo;s lending is another&rsquo;s borrowing.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Household problem and Bellman equation <span class="tag core">Core</span></summary>
+<div class="answer">
+<p><strong>Sequential:</strong></p>
+\[ \max_{\{c_t,a_{t+1}\}} \E_0\sum_{t=0}^{\infty}\beta^t u(c_t),\qquad u(c) = \frac{c^{1-\sigma}}{1-\sigma},\;\sigma > 0 \]
+\[ \text{s.t.}\quad c_t + q\,a_{t+1} = a_t + e_t,\quad c_t \ge 0,\quad a_{t+1} \ge \underline{a} \]
+<p><strong>Recursive (Bellman):</strong></p>
+<div class="eq">
+\[ V(a,e_i) = \max_{\underline{a}\le a'\le \bar{a}}\left\{u(a + e_i - qa') + \beta\sum_{j}\pi_{ij}\,V(a',e_j)\right\} \]
+</div>
+<p>where \(q = \frac{1}{1+r}\) is the bond price. State space: \(X = [\underline{a},\bar{a}] \times E\).</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;The agent splits their resources (current bond holdings + endowment) between consumption and purchasing new bonds at price \(q = 1/(1+r)\). Consumption is the residual: current resources minus the cost of bonds bought. The continuation value averages over tomorrow&rsquo;s possible endowment states, weighted by transition probabilities from today&rsquo;s state.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Why is there an upper bound \(\bar{a}\)? <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>If \(q > \beta\) (equivalently \(\beta(1+r) < 1\)), agents are <strong>impatient</strong> relative to the return on bonds. Optimal asset holdings are bounded above.</p>
+<p>If \(\beta(1+r) \ge 1\): agents want to save without bound &rArr; no finite \(\bar{a}\) &rArr; no contraction mapping.</p>
+<p>So we need \(\beta(1+r) < 1\) for a well-defined, compact state space \([\underline{a}, \bar{a}]\).</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;If the bond return exceeds the agent&rsquo;s impatience, agents would save without limit. A compact state space (needed for contraction mapping) requires that agents be impatient enough that saving has diminishing returns: specifically \(\beta(1+r) < 1\). This guarantees that even the richest agent eventually stops accumulating.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Euler equation and implications for \(\beta(1+r)\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">
+\[ u'(c_t) \ge \beta(1+r)\,\E[u'(c_{t+1})] \]
+</div>
+<p>Equality when \(a' > \underline{a}\) (unconstrained). Strict inequality when \(a' = \underline{a}\) (constrained).</p>
+<p><strong>For asset-rich (unconstrained) agents:</strong></p>
+<ul>
+    <li>\(\beta(1+r) = 1\): \(u'(c_t) = \E[u'(c_{t+1})]\) &rArr; consumption is a martingale (PIH)</li>
+    <li>\(\beta(1+r) < 1\): \(u'(c_t) < \E[u'(c_{t+1})]\) &rArr; \(c_t > \E[c_{t+1}]\) (impatient, consumption falling)</li>
+    <li>\(\beta(1+r) > 1\): \(c_t < \E[c_{t+1}]\) (patient, consumption rising &mdash; no stationary dist!)</li>
+</ul>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Marginal cost of saving one unit today (foregone consumption utility) must be at least as large as the marginal benefit (discounted expected utility of the gross return tomorrow). If the agent is at the borrowing limit, they <em>would</em> like to borrow more but cannot, so the cost strictly exceeds the benefit. The three regimes: \(\beta(1+r)=1\) gives permanent income (martingale), less than 1 gives impatience (consuming today), greater than 1 gives ever-rising consumption (incompatible with stationarity).&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Contraction mapping <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>The Bellman operator \(TV(a,e) = \max_{a'}\{u(a+e-qa') + \beta\E[V(a',e')]\}\) is a contraction on \(C([\underline{a},\bar{a}] \times E)\) with sup norm, provided \(\beta(1+r) < 1\).</p>
+<p><strong>Proof (Blackwell):</strong></p>
+<ol>
+    <li><em>Monotonicity:</em> \(V \le W \Rightarrow TV \le TW\) (larger continuation value &rArr; larger total value). &#10003;</li>
+    <li><em>Discounting:</em> \(T(V+c) = TV + \beta c\). &#10003;</li>
+</ol>
+<p>&rArr; Unique \(V^*\), and VFI \(V^{n+1} = TV^n\) converges for any initial \(V^0\).</p>
+<p><strong>Properties:</strong> \(V^*\) is continuous, strictly increasing, strictly concave. Policy \(g(a,e)\) is continuous and increasing.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;The Bellman operator satisfies Blackwell&rsquo;s two sufficient conditions for a contraction: (1) Monotonicity &mdash; if one value function lies everywhere above another, so does its image under the operator, because the max of something bigger is bigger. (2) Discounting &mdash; adding a constant c to V only adds \(\beta c\) (less than c) to TV, because the continuation is discounted. These guarantee a unique fixed point and convergence from any starting guess.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Stationary distribution \(\lambda(a,e)\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Given the policy \(a' = g(a,e)\) and transition \(\pi(e'|e)\), the joint distribution \(\lambda_t(a,e)\) evolves as:</p>
+<div class="eq">
+\[ \lambda_{t+1}(a',e') = \sum_{e}\sum_{\{a:\,g(a,e)=a'\}} \lambda_t(a,e)\,\pi(e'|e) \]
+</div>
+<p>A <strong>time-invariant</strong> (stationary) distribution satisfies \(\lambda_{t+1} = \lambda_t = \lambda\).</p>
+<p>Under mild conditions (Hopenhayn&ndash;Prescott monotone mixing), \(\lambda_t \to \lambda\) for any \(\lambda_0\).</p>
+<div class="blank">
+<strong>Fill-in-the-blank (stationary distribution):</strong> Tomorrow&rsquo;s mass at \((a',e')\) = sum over all today-states whose policy sends you to \(a'\), weighted by the transition probability into \(e'\). Three ingredients: (1) filter for states where \(g = a'\), (2) multiply by \(\pi(e'|e)\), (3) sum over all origins.
+</div>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;The mass of agents at any point tomorrow equals the total mass of agents today whose optimal savings choice maps them to that asset level, weighted by the probability their endowment transitions to that state. Stationarity means this cross-sectional distribution reproduces itself. Individuals move around, but the aggregate cross-section is stable.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Stationary Recursive Competitive Equilibrium <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>A <strong>SRCE</strong> is a bond price \(q\), a policy function \(g(a,e)\), and a stationary distribution \(\lambda(a,e)\) such that:</p>
+<ol>
+    <li>\(g(a,e)\) solves \(V(a,e)\) given \(q\).</li>
+    <li><strong>Bond market clears</strong> (zero net supply):
+\[ \sum_{e}\int \lambda(a,e)\,g(a,e)\,da = 0 \]</li>
+    <li>\(\lambda\) is the stationary distribution induced by \(g\) and \(\pi\).</li>
+</ol>
+<div class="blank">
+<strong>4-part recipe:</strong> (1) Policy solves Bellman given price. (2) Price clears the market. (3) Market clearing integrates individual decisions over the distribution. (4) Distribution is stationary under the policy and shocks.
+</div>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;An SRCE is a self-consistent steady state: agents optimize given the bond price, the bond market clears (total lending = total borrowing, since bonds are in zero net supply), and the cross-sectional distribution of agents over assets and income is stationary &mdash; meaning the same distribution reproduces itself each period under agents&rsquo; optimal decisions and the income process.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Solution algorithm <span class="tag algo">Algo</span></summary>
+<div class="answer">
+<ol>
+    <li><strong>Guess</strong> \(q = q_n\) (i.e. guess an interest rate \(r_n\)).</li>
+    <li><strong>Solve</strong> the household Bellman by VFI &rArr; \(g_n(a,e)\).</li>
+    <li><strong>Compute</strong> stationary distribution \(\lambda_n\) by iterating the law of motion forward.</li>
+    <li><strong>Evaluate excess demand:</strong> \(\text{Excess} = \sum_{e}\int\lambda_n(a,e)\,g_n(a,e)\,da\).</li>
+    <li><strong>Update:</strong>
+        <ul>
+            <li>\(\text{Excess} > \epsilon\): too much saving &rArr; raise \(q\) (lower \(r\)).</li>
+            <li>\(\text{Excess} < -\epsilon\): too much borrowing &rArr; lower \(q\) (raise \(r\)).</li>
+        </ul>
+    </li>
+    <li>Repeat until \(|\text{Excess}| < \epsilon\).</li>
+</ol>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Guess a bond price. Solve the household problem for that price. Compute the stationary distribution implied by optimal behaviour. Check if total bonds demanded equal zero. If there is excess saving, lower the interest rate (make saving less attractive). If excess borrowing, raise the rate. Bisect until the bond market clears.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Huggett vs. complete markets <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<table class="comp">
+<thead><tr><th>Feature</th><th>Complete Markets</th><th>Huggett</th></tr></thead>
+<tbody>
+<tr><td>Assets</td><td>Full contingent claims</td><td>One bond</td></tr>
+<tr><td>Insurance</td><td>Perfect</td><td>Self-insurance only</td></tr>
+<tr><td>Consumption</td><td>\(c_i = \alpha_i\bar{y}\) (fixed share)</td><td>\(c_i = a_i + e_i - qa'_i\) (history-dependent)</td></tr>
+<tr><td>Distribution</td><td>Degenerate</td><td>Non-degenerate, right-skewed</td></tr>
+<tr><td>Risk sharing</td><td>\(u'(c_i)/u'(c_j)\) constant</td><td>MU ratios vary with history</td></tr>
+</tbody>
+</table>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Complete markets: trade all risk away, everyone consumes a fixed share of aggregate. Huggett: can only self-insure by accumulating a buffer stock of bonds. Consumption depends on your personal wealth/income history. The wealth distribution is non-degenerate because agents at different points in their income sequence hold different amounts of bonds.&rdquo;</div>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--          AIYAGARI (1994) (L2)             -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group aiy">
+<h2>Aiyagari (1994) &mdash; Incomplete Markets, Production Economy (Lecture 2)</h2>
+<div class="model-body">
+
+<details>
+<summary>Setup: what changes from Huggett <span class="tag core">Core</span></summary>
+<div class="answer">
+<table class="comp">
+<thead><tr><th></th><th>Huggett</th><th>Aiyagari</th></tr></thead>
+<tbody>
+<tr><td>Economy</td><td>Pure exchange</td><td><strong>Production</strong></td></tr>
+<tr><td>Asset</td><td>Bonds (zero net supply)</td><td><strong>Capital</strong> (positive net supply = \(K\))</td></tr>
+<tr><td>Income</td><td>Stochastic endowment \(e\)</td><td><strong>Wage</strong> \(w\) &times; productivity \(z\)</td></tr>
+<tr><td>Returns</td><td>Bond price \(q\)</td><td>Interest rate \(r\) (from MPK)</td></tr>
+<tr><td>Price determination</td><td>Bond market clearing</td><td><strong>Capital market clearing</strong></td></tr>
+<tr><td>Equilibrium object</td><td>Bond price \(q\)</td><td>Interest rate \(r\) (and wage \(w\))</td></tr>
+</tbody>
+</table>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Aiyagari adds a production sector to Huggett. Agents save in physical capital (positive net supply) rather than bonds (zero net supply). Factor prices are determined by the firm&rsquo;s marginal products. Market clearing equates aggregate household savings with the firm&rsquo;s demand for capital.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Production side <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Representative firm, CRS technology:</p>
+<div class="eq">
+\[ Y = K^\alpha N^{1-\alpha} \]
+</div>
+<p><strong>Firm FOCs</strong> (competitive factor markets):</p>
+\[ \tilde{r} = \alpha\left(\frac{K}{N}\right)^{\alpha-1} = \alpha k^{\alpha-1},\qquad w = (1-\alpha)\left(\frac{K}{N}\right)^{\alpha} = (1-\alpha)k^\alpha \]
+<p>where \(\tilde{r}\) is the rental rate and \(k = K/N\) is capital per effective worker.</p>
+<p><strong>Arbitrage:</strong> \(\tilde{r} = r + \delta\), so the net interest rate is:</p>
+\[ r = \alpha k^{\alpha-1} - \delta \]
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;CRS Cobb-Douglas production. The firm hires capital and labour until their marginal products equal their costs. The rental rate of capital equals MPK. The net interest rate is the rental rate minus depreciation. Wages equal the marginal product of labour. Both are functions of the capital-labour ratio only (because of CRS).&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Household Bellman equation <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">
+\[ V(a,z_i) = \max_{a'\ge\underline{a}}\left\{u\bigl((1+r)a + wz_i - a'\bigr) + \beta\sum_{j}P_{ij}\,V(a',z_j)\right\} \]
+</div>
+<p><strong>Cash-on-hand:</strong> \((1+r)a + wz_i\) (return on savings + labour income).</p>
+<p><strong>State:</strong> \((a, z)\) where \(a\) is assets and \(z \in \{z_1,\ldots,z_M\}\) is idiosyncratic productivity following Markov chain \(P\).</p>
+<p><strong>Normalisation:</strong> \(\E[z] = 1\) so that \(N = 1\).</p>
+<div class="blank">
+<strong>Fill-in-the-blank Bellman:</strong> \(V(\text{states}) = \max_{a'\ge\underline{a}}\{u(\text{cash-on-hand} - \text{saving cost}) + \beta\,\text{expected continuation}\}\). Here: states = \((a,z)\), cash-on-hand = \((1+r)a + wz\), saving cost = \(a'\), continuation = \(\sum_j P_{ij}V(a',z_j)\).
+</div>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;The agent receives last period&rsquo;s savings back with interest plus wage income proportional to their current productivity draw. They choose how much to save for next period (subject to a borrowing limit), consuming the rest. The continuation value averages over next period&rsquo;s productivity draw using the Markov transition matrix.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Borrowing limits: natural, ad hoc, endogenous <span class="tag core">Core</span><span class="tag exam">Exam</span></summary>
+<div class="answer">
+<p><strong>Natural borrowing limit:</strong> Set \(c_t = 0\) and worst-case \(z_t = \underline{z}\) forever. Iterate forward:</p>
+\[ a_{t+1} \le (1+r)a_t + w\underline{z} \]
+<p>Taking \(T \to \infty\):</p>
+<div class="eq">
+\[ \underline{a}^{\text{nat}} = -\frac{w\underline{z}}{r} \]
+</div>
+<p><strong>Ad hoc:</strong> \(a' \ge 0\) (no borrowing) or \(a' \ge -\bar{b}\) (arbitrary).</p>
+<p><strong>Endogenous (Kehoe&ndash;Levine):</strong> Limited commitment. Agent can default and live in autarky:
+\[ V(\underline{a}^{\text{end}}, z) = V^{\text{aut}}(z)\quad\forall z \]
+This is between natural and ad hoc, and depends on the value of autarky.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;The natural borrowing limit is the maximum debt that could be repaid even with worst-case income forever and zero consumption. It equals the present value of minimum income. No lender would lend more than this because repayment would be impossible. Ad hoc limits are tighter (often zero borrowing). Endogenous limits come from participation constraints: the agent must prefer repayment to autarky.&rdquo;</div>
+<div class="exam-warning">
+<strong>2023&ndash;24 Q1(a):</strong> With iid \(w_t \in \{\tilde{w},0\}\), worst case is \(w=0\) forever, so natural limit \(= 0\). Agent cannot borrow at all.
+</div>
+</div>
+</details>
+
+<details>
+<summary>Euler equation <span class="tag core">Core</span><span class="tag exam">Exam</span></summary>
+<div class="answer">
+<div class="eq">
+\[ u'(c_t) \ge \beta(1+r)\,\E\bigl[u'(c_{t+1})\bigr] \]
+</div>
+<p>Equality when \(a' > \underline{a}\). Strict inequality when constraint binds.</p>
+<p><strong>Derivation via envelope theorem:</strong></p>
+<ol>
+    <li>FOC: \(u'(c) = \beta\,\E[V_a(a',z')]\) (interior)</li>
+    <li>Envelope: \(V_a(a,z) = (1+r)u'(c)\)</li>
+    <li>Combine: \(u'(c_t) = \beta(1+r)\E[u'(c_{t+1})]\)</li>
+</ol>
+<div class="blank">
+<strong>Euler template:</strong> \(u'(c_t) \ge \beta \times (\text{gross return}) \times \E[u'(c_{t+1})]\). In Aiyagari, gross return = \(1+r\) where \(r = \alpha k^{\alpha-1}-\delta\).
+</div>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;The marginal utility cost of saving one more unit today is at least as large as the discounted expected marginal utility benefit of consuming the gross return on that unit tomorrow. Equality holds when the agent is unconstrained. Strict inequality means the agent is at the borrowing limit and would like to borrow more but cannot. Derivation: differentiate the Bellman w.r.t. the choice, then use the envelope condition to relate V&rsquo;s derivative to marginal utility.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Contraction mapping for the Bellman <span class="tag core">Core</span><span class="tag exam">Exam</span></summary>
+<div class="answer">
+<p><strong>Need:</strong> \(\beta(1+r) \le 1\) so state space \([\underline{a},\bar{a}] \times Z\) is compact.</p>
+<p><strong>Blackwell&rsquo;s sufficient conditions on \(T\):</strong></p>
+<ol>
+    <li><em>Monotonicity:</em> \(V \le W \Rightarrow TV \le TW\). &#10003; (max of sum with \(\beta V \le \beta W\))</li>
+    <li><em>Discounting:</em> \(T(V+c) = TV + \beta c\). &#10003;</li>
+</ol>
+<p>&rArr; \(T\) is a contraction with modulus \(\beta\). Unique fixed point \(V^*\). VFI converges.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;State the assumption (\(\beta(1+r)\le 1\)) which bounds the state space. Then verify Blackwell&rsquo;s two conditions: (1) if the input function is pointwise higher, the output is too (monotonicity); (2) adding a constant to the input adds only a fraction \(\beta < 1\) to the output (discounting). Together these imply a unique fixed point that VFI converges to from any initial guess, at geometric rate \(\beta\).&rdquo;</div>
+<div class="exam-warning">
+<strong>Mock 2026 Q1(b):</strong> &ldquo;Is the value function a Contraction Mapping?&rdquo; State assumption \(\beta(1+r)\le 1\), verify Blackwell.
+</div>
+</div>
+</details>
+
+<details>
+<summary>SRCE definition <span class="tag eq">Equil</span><span class="tag exam">Exam</span></summary>
+<div class="answer">
+<p>A <strong>Stationary Recursive Competitive Equilibrium</strong> is \(\{r, w, g(a,z), \lambda(a,z)\}\) such that:</p>
+<ol>
+    <li>\(g(a,z)\) solves the household Bellman given \(r, w\).</li>
+    <li>Firm FOCs: \(w = (1-\alpha)k^\alpha\), \(r = \alpha k^{\alpha-1}-\delta\).</li>
+    <li><strong>Capital market clears:</strong>
+\[ K^s \equiv \sum_z\int a\,\lambda(da,z) = K^d(r) \equiv \left(\frac{\alpha}{r+\delta}\right)^{1/(1-\alpha)} \]</li>
+    <li>\(\lambda\) is stationary, induced by \(g\) and the Markov chain \(P\).</li>
+</ol>
+<div class="blank">
+<strong>4-part recipe:</strong> (1) Policy solves Bellman given prices. (2) Prices come from firm FOCs. (3) Market clearing: aggregate savings (integrated over distribution) = capital demanded by firms. (4) Distribution is stationary under policy and shocks.
+</div>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;An SRCE is: prices such that households optimise and firms optimise; the capital market clears (total household wealth equals the capital stock the firm wants to rent); and the cross-sectional distribution over wealth and productivity is time-invariant. The distribution is an equilibrium object &mdash; it determines aggregate capital supply, which pins down prices.&rdquo;</div>
+<div class="exam-warning">
+<strong>2022&ndash;23 Q2(b):</strong> &ldquo;Define the steady state recursive competitive equilibrium.&rdquo; With government: add \(\tau = G + rB^G\), replace capital-market clearing with \(\int(b+k)d\lambda = K + B^G\).
+</div>
+</div>
+</details>
+
+<details>
+<summary>Key result: \(r^* < 1/\beta - 1\) <span class="tag core">Core</span><span class="tag exam">Exam</span></summary>
+<div class="answer">
+<p><strong>Statement:</strong> The equilibrium interest rate is strictly below the complete-markets rate \(r^{CM} = 1/\beta-1\).</p>
+<p><strong>Proof sketch:</strong></p>
+<ol>
+    <li>Euler: \(u'(c) \ge \beta(1+r)\E[u'(c')]\) for all agents.</li>
+    <li>Integrate over stationary \(\lambda\): \(\int u'(c)\,d\lambda \ge \beta(1+r)\int u'(c)\,d\lambda\).</li>
+    <li>Therefore \(\beta(1+r) \le 1\), i.e. \(r \le 1/\beta - 1\).</li>
+    <li><em>Strict inequality:</em> If \(r = 1/\beta-1\), Euler holds with equality &rArr; \(u'(c_t)\) is a martingale &rArr; by martingale convergence \(c_t \to c^*\) a.s. But income is stochastic &rArr; assets must diverge, contradicting bounded state space. Contradiction. &#10007;</li>
+</ol>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Integrate the Euler inequality over the stationary distribution. In stationarity, the average marginal utility tomorrow equals the average today, so \(\beta(1+r) \le 1\). For strictness: if equality held, marginal utility would be a martingale. Martingale convergence would imply constant consumption, but income is stochastic, so assets would drift without bound &mdash; contradicting compact state space. Economically: precautionary saving raises the capital stock above the complete-markets level, depressing the return on capital below \(1/\beta - 1\).&rdquo;</div>
+<div class="exam-warning">
+<strong>2022&ndash;23 Q2(d):</strong> &ldquo;Explain intuitively why \(r^* < r^{CM}\).&rdquo;
+</div>
+</div>
+</details>
+
+<details>
+<summary>Existence of equilibrium <span class="tag eq">Equil</span><span class="tag exam">Exam</span></summary>
+<div class="answer">
+<p><strong>Proof by IVT:</strong></p>
+<ol>
+    <li>\(K^d(r)\) is continuous, strictly decreasing. As \(r \to -\delta^+\): \(K^d \to \infty\). As \(r \to \infty\): \(K^d \to 0\).</li>
+    <li>\(K^s(r)\) is continuous, increasing. For each \(r < 1/\beta-1\), VFI gives unique \(g\) &rArr; unique \(\lambda(r)\) &rArr; \(K^s(r) = \int a\,d\lambda(r)\).</li>
+    <li>Boundary: at \(r \to -\delta\), \(K^s\) finite but \(K^d \to \infty\). At \(r \to 1/\beta-1\), \(K^s \to \infty\) but \(K^d\) finite.</li>
+    <li>By IVT: \(\exists\, r^* \in (-\delta,\; 1/\beta-1)\) with \(K^s(r^*) = K^d(r^*)\). &#10003;</li>
+</ol>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Capital demand is a continuous, decreasing function of the interest rate (higher r means less capital wanted). Capital supply (aggregate savings) is continuous and increasing in r (higher return incentivises saving). At one extreme supply exceeds demand, at the other demand exceeds supply. By the intermediate value theorem, they must cross. The crossing point is the equilibrium.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Algorithm: solving the Aiyagari model <span class="tag algo">Algo</span><span class="tag exam">Exam</span></summary>
+<div class="answer">
+<ol>
+    <li><strong>Guess</strong> \(r_n \in (-\delta,\; 1/\beta-1)\).</li>
+    <li><strong>Compute:</strong> \(K^d = (\alpha/(r_n+\delta))^{1/(1-\alpha)}\), \(w = (1-\alpha)(K^d)^\alpha\).</li>
+    <li><strong>VFI:</strong> Solve household Bellman on grid \(\{a_1,\ldots,a_N\} \times \{z_1,\ldots,z_M\}\) &rArr; policy \(g_n(a,z)\).</li>
+    <li><strong>Stationary distribution:</strong> Iterate \(\lambda\) forward using \(g_n\) and \(P\) until convergence.</li>
+    <li><strong>Capital supply:</strong> \(K^s_n = \sum_z\int a\,\lambda_n(da,z)\).</li>
+    <li><strong>Update:</strong> If \(K^s > K^d\): lower \(r\). If \(K^s < K^d\): raise \(r\). (Bisection.)</li>
+    <li><strong>Stop</strong> when \(|K^s - K^d| < \epsilon\).</li>
+</ol>
+<p class="note">The range \(r \in (-\delta, 1/\beta-1)\) is guaranteed by the existence proof. Bisection always converges.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Outer loop: guess an interest rate. Inner steps: compute implied wages (from firm FOCs), solve the household Bellman via value function iteration, compute the stationary distribution of wealth, aggregate to get capital supply. Compare supply to demand (which is pinned by the interest rate through the firm&rsquo;s first-order condition). Bisect on the interest rate until supply = demand.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>No-arbitrage: \(r^B = r^K\) with two assets <span class="tag eq">Equil</span><span class="tag exam">Exam</span></summary>
+<div class="answer">
+<p>When households can hold both bonds and capital (2022&ndash;23 variant):</p>
+<ul>
+    <li>Both assets are <strong>riskless</strong> from the household&rsquo;s perspective (idiosyncratic risk doesn&rsquo;t affect returns on capital or bonds).</li>
+    <li>If \(r^B > r^K\): all hold bonds, no one holds capital &rArr; \(K = 0\) &rArr; infinite MPK. Contradiction.</li>
+    <li>If \(r^K > r^B\): all hold capital, no one holds bonds &rArr; government can&rsquo;t finance \(B^G\). Contradiction.</li>
+    <li>Therefore \(r^B = r^K = r\) in equilibrium.</li>
+</ul>
+<p><strong>Aggregate savings vs. capital:</strong> With government debt, aggregate savings \(= K + B^G > K\). The interest rate is lower than without government (more assets to absorb precautionary demand).</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;If both assets are riskless from the household&rsquo;s perspective (which they are, since idiosyncratic risk doesn&rsquo;t affect asset returns), they must pay the same rate in equilibrium. Otherwise everyone would hold only the higher-yielding asset, creating excess demand for one and zero demand for the other &mdash; contradicting market clearing in both markets.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Endogenous labour supply <span class="tag core">Core</span></summary>
+<div class="answer">
+<p><strong>Separable:</strong> \(U = u(c) - v(h)\) or \(U = u(c, 1-h)\).</p>
+<p>Intratemporal FOC: \(v'(h)/u'(c) = wz\). Wealth effect: richer agents work less.</p>
+<p><strong>GHH preferences:</strong> \(u\bigl(c - \psi\frac{h^{1+1/\eta}}{1+1/\eta}\bigr)\).</p>
+<ul>
+    <li>No wealth effect: \(h = (wz/\psi)^\eta\).</li>
+    <li>Computationally convenient: labour is a function of wage only.</li>
+</ul>
+<p><strong>Effects of endogenous labour:</strong></p>
+<ul>
+    <li>Additional margin of self-insurance (work more in bad times).</li>
+    <li>Reduces precautionary saving &rArr; higher \(r^*\).</li>
+    <li>Lower wealth inequality.</li>
+</ul>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;With endogenous labour, agents have a second way to self-insure: work more hours when their income draw is bad. This reduces the need for precautionary saving, so equilibrium capital is lower and the interest rate is higher than in the exogenous-labour case. GHH preferences eliminate wealth effects on labour supply, making the model tractable: hours depend only on the wage times productivity, not on wealth.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Comparative statics <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<table class="comp">
+<thead><tr><th>Change</th><th>Effect on \(r^*\)</th><th>Effect on \(K^*\)</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>More income risk (MPS)</td><td>&darr;</td><td>&uarr;</td><td>Stronger precautionary motive</td></tr>
+<tr><td>Tighter borrowing (\(\underline{a}\uarr\))</td><td>&darr;</td><td>&uarr;</td><td>More forced saving</td></tr>
+<tr><td>More patience (\(\beta\uarr\))</td><td>&darr;</td><td>&uarr;</td><td>Agents save more</td></tr>
+<tr><td>Add endogenous labour</td><td>&uarr;</td><td>&darr;</td><td>Labour self-insurance substitutes for saving</td></tr>
+<tr><td>Add government debt \(B^G\)</td><td>&darr;</td><td>&darr;</td><td>Absorbs saving; crowds out capital</td></tr>
+</tbody>
+</table>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Anything that increases the precautionary saving motive (more risk, tighter borrowing, more patience) raises aggregate capital supply, which depresses the equilibrium interest rate. Anything that provides an alternative insurance margin (endogenous labour supply, government bonds that absorb saving demand) reduces precautionary saving pressure and raises the interest rate.&rdquo;</div>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--      KRUSELL-SMITH (1998) (L3)            -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group ks">
+<h2>Krusell&ndash;Smith (1998) &mdash; Aggregate Uncertainty (Lecture 3)</h2>
+<div class="model-body">
+
+<details>
+<summary>What changes from Aiyagari <span class="tag core">Core</span></summary>
+<div class="answer">
+<table class="comp">
+<thead><tr><th></th><th>Aiyagari</th><th>Krusell&ndash;Smith</th></tr></thead>
+<tbody>
+<tr><td>Aggregate shocks</td><td>None</td><td><strong>TFP \(z_t \in \{z_g, z_b\}\)</strong></td></tr>
+<tr><td>Prices</td><td>Constant \(r, w\)</td><td><strong>Time-varying</strong> \(r(z,\mu), w(z,\mu)\)</td></tr>
+<tr><td>Distribution</td><td>Stationary \(\lambda\)</td><td><strong>Evolving</strong> \(\mu_t\)</td></tr>
+<tr><td>Equilibrium</td><td>Fixed point in \(r\)</td><td><strong>Fixed point in forecasting rule \(\theta\)</strong></td></tr>
+<tr><td>State of economy</td><td>\(r\) (or equivalently \(K\))</td><td><strong>\((z_t, \mu_t)\)</strong> &mdash; infinite-dimensional!</td></tr>
+</tbody>
+</table>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;KS adds aggregate productivity shocks to Aiyagari. Now prices fluctuate over time, the wealth distribution is no longer stationary, and agents need to forecast future prices. The economy&rsquo;s aggregate state includes the entire distribution of wealth (infinite-dimensional), which is the key computational challenge that motivates the approximate aggregation approach.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Environment <span class="tag core">Core</span></summary>
+<div class="answer">
+<ul>
+    <li><strong>Unit mass of households</strong>, infinitely lived, ex-ante identical.</li>
+    <li><strong>Preferences:</strong> \(\E\sum_{t=0}^{\infty}\beta^t u(c_t)\).</li>
+    <li><strong>Production:</strong> \(Y_t = z_t K_t^\alpha L_t^{1-\alpha}\), capital accumulation \(K_{t+1} = (1-\delta)K_t + I_t\).</li>
+    <li><strong>Aggregate TFP:</strong> \(z_t \in \{z_g, z_b\}\), Markov with transition \(P_z\).</li>
+    <li><strong>Idiosyncratic employment:</strong> \(\varepsilon_{i,t} \in \{0, 1\}\). Labour income = \(w_t \varepsilon_{i,t}\).</li>
+    <li>Unemployment rate depends on aggregate state: \(u_g = 0.04\), \(u_b = 0.10\).</li>
+    <li><strong>Joint transition:</strong> \(\Pi(\varepsilon, z, \varepsilon', z')\) captures correlated idiosyncratic and aggregate risk.</li>
+</ul>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Continuum of households, Cobb-Douglas production with aggregate TFP shocks (good/bad). Individual employment is binary (employed/unemployed) and correlated with the aggregate state: recessions have higher unemployment. The joint Markov transition governs both aggregate TFP and individual employment simultaneously.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>The key difficulty: \(\mu\) as a state <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>The distribution \(\mu_t\) over \((a, \varepsilon)\) is a <strong>state variable</strong> because:</p>
+<ol>
+    <li>Prices \(r_t, w_t\) depend on aggregate capital \(K_t = \int a\,d\mu_t\).</li>
+    <li>Agents need to forecast <em>future</em> prices, which depend on <em>future</em> \(K_{t+1}\), which depends on \(\mu_t\).</li>
+    <li>The law of motion \(\mu_{t+1} = \Gamma(\mu_t, z_t, z_{t+1})\) maps distributions to distributions.</li>
+    <li>This is <strong>infinite-dimensional</strong> &mdash; cannot be computed directly.</li>
+</ol>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Agents need to know future prices to optimise today. Future prices depend on future aggregate capital. Future capital depends on how every agent saves today, which depends on the entire cross-sectional distribution. So the distribution is a state variable &mdash; but it is a function (infinite-dimensional object), making the problem intractable without approximation.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Household Bellman (full and approximate) <span class="tag core">Core</span></summary>
+<div class="answer">
+<p><strong>Full RCE Bellman:</strong></p>
+<div class="eq">
+\[ v(a,\varepsilon,z,\mu) = \max_{a'\ge 0}\left\{u(c) + \beta\,\E[v(a',\varepsilon',z',\mu')]\right\} \]
+\[ c = (1+r(z,\mu))a + w(z,\mu)\varepsilon - a' \]
+\[ \mu' = \Gamma(\mu, z, z') \]
+</div>
+<p><strong>KS approximate Bellman</strong> (replace \(\mu\) with moments \(m\)):</p>
+<div class="eq">
+\[ v(a,\varepsilon,z,m) = \max_{a'\ge 0}\left\{u(c) + \beta\,\E[v(a',\varepsilon',z',m')]\right\} \]
+\[ c = (1+r(z,m))a + w(z,m)\varepsilon - a' \]
+\[ m' = h(m, z, z') \]
+</div>
+<p>In practice, \(m = K\) (just the first moment) is sufficient.</p>
+<div class="blank">
+<strong>Fill-in-the-blank:</strong> States = \((a, \varepsilon, z, K)\). Cash-on-hand = \((1+r(z,K))a + w(z,K)\varepsilon\). Saving cost = \(a'\). Continuation = expectation over \((\varepsilon', z', K')\) where \(K' = h(K, z, z')\) from the forecasting rule.
+</div>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;The full Bellman has four states: own assets, own employment, aggregate TFP, and the entire distribution. The KS trick replaces the infinite-dimensional distribution with a single summary statistic (mean capital K). Agents use a simple forecasting rule to predict tomorrow&rsquo;s K given today&rsquo;s K and the aggregate shock. This makes the problem finite-dimensional and solvable.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Euler inequality <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">
+\[ u'(c_t) \ge \beta\,\E_t\bigl[(1+r(\mu_{t+1}, z_{t+1}))\,u'(c_{t+1})\bigr] \]
+</div>
+<p>Equality away from the borrowing constraint. Note that \(r\) itself is <strong>stochastic</strong> now (depends on future \(z, \mu\)).</p>
+<p><strong>Key difference from Aiyagari:</strong> The interest rate co-varies with consumption, so the expectation is over both \(u'(c')\) and \(r'\) jointly.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Same logic as Aiyagari&rsquo;s Euler, but now the gross return is inside the expectation because it is stochastic (depends on next period&rsquo;s aggregate state). The agent faces two sources of uncertainty: their own employment status AND the aggregate TFP shock that moves prices. The covariance between the return and marginal utility matters for pricing.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>RCE definition <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>A <strong>Recursive Competitive Equilibrium</strong> is \(\{v, g, r(\cdot), w(\cdot), \Gamma\}\) such that:</p>
+<ol>
+    <li>Given prices and \(\Gamma\), the policy \(g(a,\varepsilon,z,\mu)\) solves the household&rsquo;s Bellman.</li>
+    <li>Prices from firm FOCs: \(r = \alpha z K^{\alpha-1}L^{1-\alpha} - \delta\), \(w = (1-\alpha)zK^\alpha L^{-\alpha}\).</li>
+    <li>\(\Gamma\) is the law of motion for \(\mu\) induced by \(g\) and shock transitions \(\Pi\).</li>
+</ol>
+<p><strong>No stationarity condition:</strong> The distribution \(\mu_t\) moves over time. Equilibrium is a fixed point in <em>beliefs</em> (forecasting coefficients), not in the distribution.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;RCE is like SRCE but WITHOUT stationarity. The distribution moves over time because of aggregate shocks. Equilibrium requires: households optimise given their beliefs about how the aggregate state evolves, firms optimise, and the actual aggregate dynamics (generated by everyone&rsquo;s behaviour) are consistent with what agents believed. It&rsquo;s a fixed point in the forecasting rule, not in a price.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Approximate aggregation <span class="tag core">Core</span></summary>
+<div class="answer">
+<p><strong>KS insight:</strong> Replace \(\mu\) with a small number of moments. In practice \(m = K\) (mean capital) suffices.</p>
+<p><strong>Linear forecasting rule</strong> (one rule per aggregate state):</p>
+<div class="eq">
+\[ \log K_{t+1} = \begin{cases} a_0 + a_1\log K_t & \text{if } z_t = z_g \\ b_0 + b_1\log K_t & \text{if } z_t = z_b \end{cases} \]
+</div>
+<p><strong>Estimated result:</strong></p>
+\[ \log K' = 0.095 + 0.962\log K \;\text{(boom)},\qquad R^2 \approx 0.999 \]
+\[ \log K' = 0.085 + 0.965\log K \;\text{(bust)},\qquad R^2 \approx 0.999 \]
+<p><strong>Why R&sup2; is so high:</strong> Away from the borrowing constraint, consumption policy functions are approximately linear. Redistribution among unconstrained agents barely changes aggregate saving. Constrained agents contribute little to aggregate consumption.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Despite rich heterogeneity, tracking just mean capital (K) is sufficient to forecast next-period prices with near-perfect accuracy (R&sup2; = 0.999). This works because unconstrained agents have approximately linear consumption functions, so redistributing wealth among them barely changes aggregate consumption. Constrained agents have high MPCs but own little wealth, contributing negligibly to the aggregate. The economy behaves almost like a representative-agent RBC model in aggregate.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Algorithm <span class="tag algo">Algo</span></summary>
+<div class="answer">
+<ol>
+    <li><strong>Guess</strong> forecasting coefficients \(\theta^{(0)} = (a_0, a_1, b_0, b_1)\).</li>
+    <li><strong>Solve</strong> the approximate household Bellman using the forecasting rule \(K' = h(K, z, z')\).</li>
+    <li><strong>Simulate</strong> a large panel of agents (\(N \gg 1\)) for many periods (\(T \gg 1\)), drawing \(z_t\) and \(\varepsilon_{i,t}\) shocks.</li>
+    <li><strong>Estimate</strong> new coefficients \(\hat{\theta}\) by OLS on the simulated \(\{K_t, K_{t+1}, z_t\}\) series.</li>
+    <li><strong>Update</strong> (damped): \(\theta^{(n+1)} = \lambda\hat{\theta} + (1-\lambda)\theta^{(n)}\), \(\lambda \in (0,1]\).</li>
+    <li><strong>Stop</strong> when \(\|\theta^{(n+1)} - \theta^{(n)}\| < \epsilon\).</li>
+</ol>
+<p><strong>Validation:</strong> Check \(R^2\) of forecasting regression. If \(R^2 \approx 1\), approximate aggregation holds.</p>
+<div class="blank">
+<strong>Algorithm template:</strong> (1) Guess the equilibrium object [here: forecasting coefficients]. (2) Solve household problem given the guess. (3) Aggregate [here: simulate a panel]. (4) Update guess [here: run OLS on simulated data]. (5) Converge when guess stabilises.
+</div>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Guess how agents forecast K&rsquo;. Solve their Bellman using this forecast. Simulate many agents over many periods using optimal policies. From the simulated time series of aggregate K, estimate the actual law of motion by OLS. If the estimated coefficients match the guess, you have an equilibrium. If not, update the guess (with damping for stability) and repeat. Validate by checking R&sup2; is close to 1.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Bounded rationality interpretation <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<p>Agents in KS use a <strong>simple forecasting rule</strong> (linear in log \(K\)) rather than tracking the full infinite-dimensional distribution \(\mu\).</p>
+<p>This is a form of <strong>bounded rationality</strong>: agents are &ldquo;near-rational&rdquo; because the information lost by ignoring higher moments is negligible (\(R^2 \approx 0.999\)).</p>
+<p><strong>Equilibrium as a fixed point in beliefs:</strong> Agents take the forecasting rule as given, optimise, and their collective behaviour confirms the rule. If the rule is wrong, their behaviour would produce different aggregate dynamics, invalidating the rule. Convergence = self-consistency.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Agents use a parsimonious forecasting rule rather than tracking the infinite-dimensional distribution. This is justified because mean capital alone predicts future capital almost perfectly. The equilibrium is self-confirming: agents believe the simple rule, act on it, and their collective behaviour generates aggregate dynamics consistent with that rule. Near-rationality costs agents essentially nothing (R&sup2; loss < 0.1%).&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Calibration <span class="tag core">Core</span></summary>
+<div class="answer">
+<table class="comp">
+<thead><tr><th>Parameter</th><th>Value</th><th>Target</th></tr></thead>
+<tbody>
+<tr><td>\(\beta\)</td><td>0.99</td><td>Annual interest rate</td></tr>
+<tr><td>\(\sigma\)</td><td>1 (log utility)</td><td>Standard</td></tr>
+<tr><td>\(\alpha\)</td><td>0.36</td><td>Capital share</td></tr>
+<tr><td>\(z_g\)</td><td>1.01</td><td>Boom TFP</td></tr>
+<tr><td>\(z_b\)</td><td>0.99</td><td>Bust TFP</td></tr>
+<tr><td>\(u_g\)</td><td>0.04</td><td>Boom unemployment</td></tr>
+<tr><td>\(u_b\)</td><td>0.10</td><td>Bust unemployment</td></tr>
+<tr><td>\(P_z\)</td><td>calibrated</td><td>Business cycle persistence</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+
+<details>
+<summary>Key takeaways <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<ul>
+    <li>Despite rich heterogeneity, aggregate dynamics look very similar to the representative-agent RBC model.</li>
+    <li>Tracking the <strong>mean of the wealth distribution</strong> is (approximately) sufficient to forecast prices.</li>
+    <li>Individual heterogeneity matters for <em>cross-sectional</em> outcomes (wealth inequality, welfare) but not much for <em>aggregate</em> dynamics.</li>
+    <li>The method extends naturally to transitional dynamics after permanent shocks (MIT shocks).</li>
+    <li>Preference heterogeneity improves the fit of the wealth distribution, while approximate aggregation continues to hold.</li>
+</ul>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Main message: heterogeneity matters for inequality and welfare but barely matters for aggregate fluctuations. The representative agent is a surprisingly good approximation for macro aggregates. The KS method (tracking moments + linear forecasting) is the standard computational approach for heterogeneous-agent models with aggregate shocks.&rdquo;</div>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--       CROSS-MODEL & EXAM RECIPES          -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group meta">
+<h2>Cross-Model Comparisons &amp; Exam Recipes</h2>
+<div class="model-body">
+
+<details>
+<summary>Master comparison table <span class="tag core">Core</span></summary>
+<div class="answer">
+<table class="comp">
+<thead><tr>
+    <th>Feature</th>
+    <th style="color:var(--cm)">CM</th>
+    <th style="color:var(--hug)">Huggett</th>
+    <th style="color:var(--aiy)">Aiyagari</th>
+    <th style="color:var(--ks)">KS</th>
+</tr></thead>
+<tbody>
+<tr><td>Economy</td><td>Exchange</td><td>Exchange</td><td>Production</td><td>Production</td></tr>
+<tr><td>Assets</td><td>Full contingent</td><td>1 bond</td><td>Capital</td><td>Capital</td></tr>
+<tr><td>Asset supply</td><td>&mdash;</td><td>Zero</td><td>\(= K\)</td><td>\(= K_t\)</td></tr>
+<tr><td>Idiosyncratic</td><td>Fully insured</td><td>\(e\in\{e_l,e_h\}\)</td><td>\(z\) (productivity)</td><td>\(\varepsilon\in\{0,1\}\)</td></tr>
+<tr><td>Aggregate</td><td>No</td><td>No</td><td>No</td><td>Yes: \(z_t\)</td></tr>
+<tr><td>Equilibrium</td><td>Arrow&ndash;Debreu</td><td>SRCE</td><td>SRCE</td><td>RCE</td></tr>
+<tr><td>Clearing</td><td>Budget \(t=0\)</td><td>\(\int\lambda g=0\)</td><td>\(K^s=K^d\)</td><td>FP in \(\theta\)</td></tr>
+<tr><td>\(r\)</td><td>\(1/\beta-1\)</td><td>Endogenous</td><td>\(< 1/\beta-1\)</td><td>Time-varying</td></tr>
+<tr><td>Distribution</td><td>Degenerate</td><td>\(\lambda(a,e)\)</td><td>\(\lambda(a,z)\)</td><td>\(\mu_t(a,\varepsilon)\)</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+
+<details>
+<summary>Universal fill-in-the-blank templates <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="blank">
+<strong>Equilibrium recipe (4 parts, same every time):</strong>
+<ol>
+    <li><strong>Policy</strong> \(a' = g(\text{states})\) solves the Bellman given prices.</li>
+    <li><strong>Prices</strong> consistent with technology: Huggett = bond price clears; Aiyagari/KS = firm FOCs.</li>
+    <li><strong>Market clearing</strong> = integral over distribution: Huggett = \(\int g\,d\lambda = 0\); Aiyagari = \(\int a\,d\lambda = K^d\).</li>
+    <li><strong>Distribution</strong> is stationary (Huggett, Aiyagari) or evolves consistently (KS).</li>
+</ol>
+</div>
+<div class="blank">
+<strong>Bellman template (fill 4 blanks):</strong>
+\[ V(\text{states}) = \max_{a'\ge\underline{a}}\{u(\text{cash-on-hand} - \text{saving cost}) + \beta\,\E[\text{continuation}]\} \]
+<table class="comp">
+<thead><tr><th></th><th>States</th><th>Cash-on-hand</th><th>Cost</th><th>Continuation</th></tr></thead>
+<tbody>
+<tr><td>Huggett</td><td>\((a,e)\)</td><td>\(a+e\)</td><td>\(qa'\)</td><td>\(\sum\pi_{ij}V(a',e_j)\)</td></tr>
+<tr><td>Aiyagari</td><td>\((a,z)\)</td><td>\((1+r)a+wz\)</td><td>\(a'\)</td><td>\(\sum P_{ij}V(a',z_j)\)</td></tr>
+<tr><td>KS</td><td>\((a,\varepsilon,z,K)\)</td><td>\((1+r)a+w\varepsilon\)</td><td>\(a'\)</td><td>\(\E[V(a',\varepsilon',z',K')]\)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="blank">
+<strong>Euler template:</strong> \(u'(c) \ge \beta \times (\text{gross return}) \times \E[u'(c')]\). Return: Huggett = \(1/q\); Aiyagari = \(1+r\); KS = \(1+r(z',K')\) inside the \(\E\).
+</div>
+<div class="blank">
+<strong>Algorithm template:</strong> (1) Guess equilibrium object [price / coefficients]. (2) Solve household Bellman. (3) Compute stationary distribution / simulate. (4) Check market clearing. (5) Update guess and repeat.
+</div>
+<div class="blank">
+<strong>Stationary distribution template:</strong>
+\[\lambda(a',s') = \sum_s \sum_{\{a:g(a,s)=a'\}} \lambda(a,s)\,\pi(s'|s)\]
+Three ingredients: (1) filter for states whose policy maps to \(a'\), (2) weight by transition \(\pi(s'|s)\), (3) sum over all origins.
+</div>
+</div>
+</details>
+
+<details>
+<summary>Exam patterns across all years <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<table class="comp">
+<thead><tr><th>Exam</th><th>Question</th><th>Topics</th></tr></thead>
+<tbody>
+<tr><td>Mock 2026 Q1</td><td>Deterministic cons-savings</td><td>Bellman, contraction, VFI, Euler, MPC</td></tr>
+<tr><td>2024&ndash;25 Q1</td><td>Two-period CARA</td><td>Euler, savings, wealth dist, persistence</td></tr>
+<tr><td>2023&ndash;24 Q1</td><td>CARA + iid income</td><td>Natural limit, Euler, constraint binding, CRRA vs CARA</td></tr>
+<tr><td>2022&ndash;23 Q2</td><td>Aiyagari + govt</td><td>No-arbitrage, SSRCE, existence, \(r^*&lt;r^{CM}\)</td></tr>
+<tr><td>2020&ndash;21 Q1</td><td>Aiyagari + habits</td><td>State variables, RCE, FOCs, SDF</td></tr>
+</tbody>
+</table>
+<p><strong>What always appears:</strong></p>
+<ul>
+    <li>&ldquo;Write the Bellman&rdquo; or &ldquo;Derive the Euler&rdquo;</li>
+    <li>Contraction mapping proof (Blackwell)</li>
+    <li>&ldquo;Define SRCE/RCE&rdquo;</li>
+    <li>&ldquo;Describe the algorithm&rdquo;</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary>Recipe: CARA Euler (any exam) <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<p>\(u(c) = -\frac{1}{a}e^{-ac}\), so \(u'(c) = e^{-ac}\).</p>
+<p><strong>Step 1:</strong> Write Euler: \(e^{-ac_0} = \beta R\,\E[e^{-ac_1}]\).</p>
+<p><strong>Step 2:</strong> Substitute budget constraints. Typically \(c_0 = y_0 - s_0\), \(c_1 = Rs_0 + y_1\):</p>
+\[ e^{-a(y_0-s_0)} = \beta R\,e^{-aRs_0}\,\E[e^{-ay_1}] \]
+<p><strong>Step 3:</strong> Let \(M(-a) = \E[e^{-ay_1}]\) (MGF of income). Solve for \(s_0\):</p>
+\[ s_0 = \frac{\ln(\beta R) + ay_0 + \ln M(-a)}{a(1+R)} \]
+<p><strong>Key properties:</strong></p>
+<ul>
+    <li>Savings are <strong>linear in \(y_0\)</strong>.</li>
+    <li>\(\ln M(-a)\) is the <strong>precautionary savings term</strong> (positive by Jensen&rsquo;s).</li>
+    <li>If \(\beta R = 1\): savings = \(\frac{y_0}{1+R} + \frac{\ln M(-a)}{a(1+R)}\).</li>
+</ul>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;With CARA utility, the Euler equation can be solved in closed form because the exponential function separates. Savings are linear in current income (no wealth effect) with an additive precautionary term that depends on the moment generating function of future income uncertainty. The MGF term is always positive (by Jensen&rsquo;s inequality on the convex exponential), representing extra saving due to risk.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Recipe: MPC out of transitory income <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<p><strong>Setup:</strong> Deterministic, \(y_0 = \bar{y}+\epsilon\), \(y_t = \bar{y}\) for \(t \ge 1\), \(\beta(1+r) = 1\).</p>
+<p><strong>Step 1:</strong> Euler &rArr; \(c_t = c^*\) constant (PIH).</p>
+<p><strong>Step 2:</strong> Intertemporal budget: \(\sum c^*/(1+r)^t = a_0 + \sum y_t/(1+r)^t\).</p>
+<p>\(c^* \cdot (1+r)/r = a_0 + (\bar{y}+\epsilon) + \bar{y}/r\).</p>
+<p>\(c^* = \frac{r}{1+r}\bigl(a_0 + \bar{y}+\epsilon + \bar{y}/r\bigr) = ra_0 + \bar{y} + \frac{r\epsilon}{1+r}\).</p>
+<p><strong>Step 3:</strong> \(\text{MPC} = \frac{\partial c^*}{\partial\epsilon} = \frac{r}{1+r} \approx r\).</p>
+<p><strong>Interpretation:</strong> Transitory income is spread over infinite horizon. With \(r = 0.04\): MPC \(\approx 4\%\). Contrast with hand-to-mouth: MPC = 1.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Under permanent income hypothesis (\(\beta(1+r)=1\)), consumption is constant over time. The agent spreads any windfall over their entire remaining lifetime. MPC out of transitory income = annuity value = \(r/(1+r)\), which is tiny. This is why Friedman&rsquo;s PIH predicts small MPCs. Hand-to-mouth agents (at the constraint) have MPC = 1.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Recipe: identifying state variables <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<p><strong>Rule:</strong> A state variable is anything the agent needs to know at the start of the period to make optimal decisions.</p>
+<p><strong>Idiosyncratic states</strong> (vary across agents):</p>
+<ul>
+    <li>Always: assets \(a\) (or \(b, k\) separately), income shock \(z\) or \(\varepsilon\)</li>
+    <li>Habit formation: lagged consumption \(c_{t-1}\)</li>
+    <li>Depreciation shock: \(\mathcal{D}_{i,t}\) (if realised before decisions)</li>
+</ul>
+<p><strong>Aggregate states:</strong></p>
+<ul>
+    <li>Aiyagari: none (SRCE &mdash; everything is stationary)</li>
+    <li>KS: \((z_t, \mu_t)\) or approximately \((z_t, K_t)\)</li>
+</ul>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Ask: does the agent&rsquo;s optimal decision depend on this variable? If yes, it&rsquo;s a state. Assets are always a state (determine budget). Current income shock is always a state (determines resources and forecasts future income). With habits, lagged consumption is a state because today&rsquo;s utility depends on yesterday&rsquo;s consumption. In KS, the aggregate state is needed to forecast prices.&rdquo;</div>
+<div class="exam-warning">
+<strong>2020&ndash;21 Q1(a):</strong> With habits, \(c_{i,t-1}\) is an idiosyncratic state variable. Don&rsquo;t forget it!
+</div>
+</div>
+</details>
+
+<details>
+<summary>Recipe: CRRA vs CARA and the borrowing constraint <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<table class="comp">
+<thead><tr><th></th><th>CRRA: \(\frac{c^{1-\sigma}}{1-\sigma}\)</th><th>CARA: \(-\frac{1}{a}e^{-ac}\)</th></tr></thead>
+<tbody>
+<tr><td>\(u'(0)\)</td><td>\(\infty\) (Inada)</td><td>\(1\) (finite)</td></tr>
+<tr><td>Risk aversion</td><td>Relative, constant</td><td>Absolute, constant</td></tr>
+<tr><td>Wealth effect</td><td>Yes (DARA)</td><td>No (CARA)</td></tr>
+<tr><td>Savings in \(y_0\)</td><td>Non-linear</td><td>Linear</td></tr>
+<tr><td>Constraint binding?</td><td>Possible (agent avoids \(c=0\))</td><td>Typically not (finite \(u'(0)\))</td></tr>
+<tr><td>Precautionary</td><td>Yes, wealth-dependent</td><td>Yes, constant</td></tr>
+</tbody>
+</table>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;CRRA: Inada condition (\(u'(0) = \infty\)) means the agent will always choose positive consumption, providing a guard against zero consumption &mdash; but the borrowing constraint CAN still bind (you have positive consumption but can&rsquo;t borrow to get more). CARA: marginal utility at zero consumption is finite (= 1), savings are linear in income (no wealth effect), and with \(\beta(1+r)<1\) the agent always saves enough that the constraint never binds (savings formula always gives a positive number). Examiners use CARA because the Euler is analytically solvable.&rdquo;</div>
+<div class="exam-warning">
+<strong>2023&ndash;24 Q1(c,d):</strong> With CARA and \(\beta(1+r)<1\): natural limit never binds. With CRRA: <em>can</em> bind.
+</div>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--       PROBLEM SET CONTENT                 -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group ps">
+<h2>Problem Set Content</h2>
+<div class="model-body">
+
+<details>
+<summary>Welfare costs of incomplete markets (PS1 Q3) <span class="tag ps">PSet</span></summary>
+<div class="answer">
+<p><strong>Question:</strong> How much would an agent pay to move from incomplete to complete markets?</p>
+<p><strong>Step 1:</strong> Compute certainty-equivalent consumption for each state \((a,e)\):</p>
+<div class="eq">
+\[ u(c^{CE}(a,e)) = (1-\beta)\,V(a,e) \]
+</div>
+<p>With CRRA: \(c^{CE}(a,e) = \bigl((1-\beta)(1-\sigma)V(a,e)\bigr)^{1/(1-\sigma)}\).</p>
+<p><strong>Step 2:</strong> Benchmark = average endowment under no trade: \(\bar{c}=\sum_e \pi_e\,e\) (or consumption under complete markets).</p>
+<p><strong>Step 3:</strong> Welfare loss at \((a,e)\): \(\mu(a,e) = 1 - c^{CE}(a,e)/\bar{c}\).</p>
+<p><strong>Step 4:</strong> Aggregate: weight by stationary distribution \(\lambda\).</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;Convert the value function at each point in the state space into the constant consumption stream that would give the same lifetime utility (certainty-equivalent consumption). Compare this to what you&rsquo;d get under complete markets. The proportional gap is the welfare cost of market incompleteness at that point. Aggregate by weighting over the stationary distribution of agents.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Money in the Bewley model (PS2 Q1) <span class="tag ps">PSet</span></summary>
+<div class="answer">
+<p><strong>Setup:</strong> Huggett + government introduces outside money (zero nominal return, constant real supply \(\bar{M}\)).</p>
+<p><strong>Interest rate upper bound:</strong> With bonds only and \(a\ge 0\), almost everyone consumes their endowment (\(c=y\) a.e.). The Euler at the constraint gives:</p>
+<div class="eq">
+\[ \bar{r} = \beta^{-1}\left[p_h + (1-p_h)\left(\frac{y_h}{y_\ell}\right)^\sigma\right]^{-1} - 1 \]
+</div>
+<p><strong>When is money valuable?</strong> When \(\bar{r}<0\).</p>
+<ul>
+    <li>Money pays 0 return, which beats the negative equilibrium bond rate.</li>
+    <li>Money absorbs precautionary demand, raises \(r\) toward 0, and improves risk-sharing.</li>
+    <li>The condition \(\bar{r} < 0\) requires sufficient income risk (\(y_h/y_\ell\) large) or high risk aversion (\(\sigma\) large).</li>
+</ul>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;When bonds are in zero net supply and agents can&rsquo;t borrow, the equilibrium interest rate can be negative (high precautionary demand for saving with nothing to save in). Money is valuable when this autarky rate is negative, because money offers a 0% return that beats the negative rate. Introducing money provides a positive-supply asset that absorbs precautionary saving demand, raises the interest rate toward zero, and improves welfare by allowing agents to self-insure.&rdquo;</div>
+</div>
+</details>
+
+<details>
+<summary>Heterogeneous \(\beta\) and wealth distribution (PS2 Q2) <span class="tag ps">PSet</span></summary>
+<div class="answer">
+<p><strong>Setup:</strong> Two households with \(\beta_1<\beta_2\), standard neoclassical growth.</p>
+<p><strong>Steady-state Euler:</strong> \(1=\beta_i(1+r^*)\) &rArr; \(r^*=1/\beta_i-1\). But there&rsquo;s only one \(r\)!</p>
+<p><strong>Resolution:</strong> \(r^*=1/\beta_2-1\) (set by the patient household).</p>
+<ul>
+    <li>Patient HH (\(\beta_2\)): Euler satisfied with equality. Willing to hold capital at this rate. Owns <strong>all</strong> capital.</li>
+    <li>Impatient HH (\(\beta_1\)): \(\beta_1(1+r^*)<1\), so wants to <em>borrow</em>. At borrowing constraint, owns zero capital.</li>
+</ul>
+<p><strong>Connection to Krusell&ndash;Smith:</strong> KS introduced <em>stochastic</em> \(\beta\) (agents switch randomly between patient and impatient) to avoid this extreme outcome. Random switching fills in the middle of the wealth distribution.</p>
+<div class="lifeline"><strong>Partial credit:</strong> &ldquo;With heterogeneous patience, only the most patient household&rsquo;s Euler holds with equality in steady state &mdash; their discount factor pins down the interest rate. All less patient households would like to borrow at this rate but are at the constraint, holding zero wealth. Result: the patient type owns all capital, the impatient type owns nothing. This extreme concentration is why KS uses stochastic switching between \(\beta\) types: it generates a non-degenerate interior wealth distribution while preserving the computational benefits of heterogeneous discounting.&rdquo;</div>
+</div>
+</details>
+
+</div>
+</div>
+
+<footer>
+    R201 Advanced Macroeconomics II &mdash; Lectures 1&ndash;3: Household Models &mdash; Prof. Tiago Cavalcanti, Cambridge
+</footer>
+
+</div>
+</body>
+</html>

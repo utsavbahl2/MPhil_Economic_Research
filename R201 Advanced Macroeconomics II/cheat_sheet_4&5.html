@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R201 Firm Problems — Interactive Cheat Sheet</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(','\\)']],
+                displayMath: [['\\[','\\]']],
+                macros: { E:'\\mathbb{E}', Z:'\\mathbf{Z}' }
+            },
+            svg: { fontCache: 'global' },
+            startup: {
+                ready: () => {
+                    MathJax.startup.defaultReady();
+                    // re-typeset when a <details> opens
+                    document.querySelectorAll('details').forEach(d => {
+                        d.addEventListener('toggle', () => { if(d.open) MathJax.typeset(); });
+                    });
+                }
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+    <style>
+        :root {
+            --bg:#f8f9fa; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+            --lucas:#16a34a; --lucas-bg:#f0fdf4;
+            --hop:#2563eb; --hop-bg:#eff6ff;
+            --hr:#ea580c; --hr-bg:#fff7ed;
+            --kt:#7c3aed; --kt-bg:#f5f3ff;
+            --kk:#0891b2; --kk-bg:#ecfeff;
+            --meta:#0d9488; --meta-bg:#f0fdfa;
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Georgia','Times New Roman',serif;background:var(--bg);color:var(--text);line-height:1.7;padding:1.5rem 1rem;}
+        .container{max-width:900px;margin:0 auto;}
+
+        header{text-align:center;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:3px solid var(--text);}
+        header h1{font-size:1.8rem;margin-bottom:0.3rem;}
+        header p{color:var(--muted);font-style:italic;}
+
+        .instructions{background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;padding:1rem 1.3rem;margin-bottom:2rem;font-size:0.95rem;}
+
+        .model-group{margin-bottom:2.5rem;}
+        .model-group > h2{
+            font-size:1.3rem;padding:0.7rem 1.2rem;border-radius:10px 10px 0 0;
+            color:white;margin-bottom:0;
+        }
+        .model-group.lucas > h2{background:var(--lucas);}
+        .model-group.hop > h2{background:var(--hop);}
+        .model-group.hr > h2{background:var(--hr);}
+        .model-group.kt > h2{background:var(--kt);}
+        .model-group.kk > h2{background:var(--kk);}
+        .model-group.meta > h2{background:var(--meta);}
+
+        .model-body{
+            border:2px solid var(--border);border-top:none;
+            border-radius:0 0 10px 10px;padding:0.5rem 0;
+            background:var(--card);
+        }
+
+        details{border-bottom:1px solid var(--border);padding:0;}
+        details:last-child{border-bottom:none;}
+
+        summary{
+            cursor:pointer;padding:0.8rem 1.3rem;
+            font-weight:600;font-size:1rem;
+            list-style:none;display:flex;align-items:center;gap:0.6rem;
+            user-select:none;transition:background 0.15s;
+        }
+        summary:hover{background:#f1f5f9;}
+        summary::before{
+            content:'';display:inline-block;
+            width:0;height:0;
+            border-left:6px solid var(--text);border-top:5px solid transparent;border-bottom:5px solid transparent;
+            transition:transform 0.2s;flex-shrink:0;
+        }
+        details[open] > summary::before{transform:rotate(90deg);}
+        summary::-webkit-details-marker{display:none;}
+
+        .answer{padding:0.5rem 1.3rem 1.2rem 1.3rem;border-top:1px dashed var(--border);}
+
+        .answer p{margin-bottom:0.8rem;font-size:0.95rem;}
+        .answer ul,.answer ol{margin:0.5rem 0 0.8rem 1.4rem;font-size:0.95rem;}
+        .answer li{margin-bottom:0.3rem;}
+
+        .eq{
+            background:#f8fafc;border:1px solid var(--border);border-radius:6px;
+            padding:0.8rem 1rem;margin:0.7rem 0;overflow-x:auto;
+        }
+        .note{font-size:0.88rem;color:var(--muted);margin-top:0.5rem;line-height:1.5;}
+
+        .tag{
+            display:inline-block;font-size:0.7rem;font-weight:700;
+            padding:0.15rem 0.5rem;border-radius:4px;
+            text-transform:uppercase;letter-spacing:0.5px;
+            vertical-align:middle;margin-left:auto;
+        }
+        .tag.core{background:#dbeafe;color:#1e40af;}
+        .tag.policy{background:#dcfce7;color:#166534;}
+        .tag.eq{background:#fef3c7;color:#92400e;}
+        .tag.algo{background:#f3e8ff;color:#6b21a8;}
+        .tag.intuition{background:#ffe4e6;color:#9f1239;}
+        .tag.exam{background:#fecaca;color:#991b1b;}
+
+        .exam-warning{
+            background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;
+            padding:0.7rem 1rem;margin:0.7rem 0;font-size:0.9rem;
+        }
+        .exam-warning strong{color:#991b1b;}
+
+        table.comp{width:100%;border-collapse:collapse;font-size:0.9rem;margin:0.5rem 0;}
+        table.comp th, table.comp td{padding:0.45rem 0.6rem;border-bottom:1px solid var(--border);text-align:left;}
+        table.comp thead tr{border-bottom:2px solid var(--text);}
+
+        .open-all{
+            display:inline-block;margin-bottom:1.5rem;
+            padding:0.5rem 1.2rem;border:1px solid var(--border);border-radius:6px;
+            background:white;cursor:pointer;font-family:inherit;font-size:0.9rem;
+            margin-right:0.5rem;
+        }
+        .open-all:hover{background:#f1f5f9;}
+
+        footer{text-align:center;color:var(--muted);font-size:0.8rem;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);}
+        .lifeline{background:#ecfdf5;border-left:4px solid #10b981;border-radius:0 8px 8px 0;padding:0.7rem 1rem;margin:0.5rem 0;font-size:0.88rem;color:#065f46;line-height:1.5;}
+        .blank{background:#fdf4ff;border:2px dashed #a855f7;border-radius:8px;padding:0.8rem 1rem;margin:0.7rem 0;font-size:0.9rem;color:#6b21a8;line-height:1.6;}
+    </style>
+</head>
+<body>
+<div class="container">
+
+<header>
+    <h1>R201 Firm Problems &mdash; Interactive Cheat Sheet</h1>
+    <p>Lectures 4&ndash;6: Lucas (1978), Hopenhayn (1992), H&amp;R (1993), Khan &amp; Thomas (2013), Klette &amp; Kortum (2004)</p>
+</header>
+
+<div class="instructions">
+    <strong>How to use:</strong> For each item, try to recall the equation or concept from memory. Then click to reveal the answer and check yourself. Items are tagged: <span class="tag core">Core</span> = key equation, <span class="tag policy">Policy</span> = policy function, <span class="tag eq">Equil</span> = equilibrium condition, <span class="tag algo">Algo</span> = computational, <span class="tag intuition">Intuition</span> = conceptual.
+<p style="margin-top:0.6rem;"><span style="color:#10b981;">■</span> <strong>Green boxes</strong> = partial-credit lifelines — verbal descriptions you can write even if you forget the math. <span style="color:#a855f7;">■</span> <strong>Purple dashed boxes</strong> = fill-in-the-blank templates — universal equation skeletons you can adapt to any firm model.</p>
+</div>
+
+<button class="open-all" onclick="document.querySelectorAll('details').forEach(d=>d.open=true);MathJax.typeset();">Open All</button>
+<button class="open-all" onclick="document.querySelectorAll('details').forEach(d=>d.open=false);">Close All</button>
+
+<!-- ██████████████████████████████████████████ -->
+<!--              LUCAS (1978)                 -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group lucas">
+<h2>Lucas (1978) &mdash; Span of Control</h2>
+<div class="model-body">
+
+<details>
+<summary>Production function <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ y(z) = z\,n^{1-\alpha}, \qquad \alpha \in (0,1) \]</div>
+<div class="lifeline">Output is the product of managerial talent and labour raised to a power less than one, reflecting decreasing returns to scale in hiring. The parameter alpha controls how sharply returns diminish — higher alpha means more severe span-of-control limits.</div>
+<p class="note">\(z\) = managerial talent, \(n\) = workers, \(1-\alpha\) = span of control (decreasing returns).</p>
+</div>
+</details>
+
+<details>
+<summary>Profit maximization &amp; optimal hiring <span class="tag policy">Policy</span></summary>
+<div class="answer">
+<div class="eq">\[ \pi(z) = \max_n\left\{z\,n^{1-\alpha} - w\,n\right\} \]</div>
+<div class="lifeline">The manager chooses employment to maximize revenue minus the wage bill. The first-order condition equates the marginal revenue product of labour to the wage.</div>
+<p>FOC:</p>
+<div class="eq">\[ z(1-\alpha)\,n^{-\alpha} = w \quad\Longrightarrow\quad n(z) = \left(\frac{z(1-\alpha)}{w}\right)^{1/\alpha} \]</div>
+<div class="lifeline">Optimal firm size is increasing in managerial talent and decreasing in the wage. A better manager hires more workers because their marginal product is higher at every employment level.</div>
+<p class="note">Higher \(z\) \(\Rightarrow\) more hiring \(\Rightarrow\) bigger firm. Better managers run bigger firms.</p>
+</div>
+</details>
+
+<details>
+<summary>Occupational choice cutoff <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>An agent becomes an entrepreneur iff \(\pi(z) \ge w\):</p>
+<div class="eq">\[ z \ge \bar{z} = \frac{w}{\alpha^\alpha(1-\alpha)^{1-\alpha}} \]</div>
+<div class="lifeline">An agent becomes an entrepreneur only if their profit from running a firm exceeds what they could earn as a worker. The cutoff talent level is determined by the wage: a higher wage raises the bar for entrepreneurship, so fewer people manage firms.</div>
+<p class="note">Below \(\bar{z}\): worker. Above \(\bar{z}\): entrepreneur. Market clearing pins down \(w\).</p>
+</div>
+</details>
+
+<details>
+<summary>If talent is Pareto, what is the firm size distribution? <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<p>If \(z \sim \text{Pareto}(\eta)\), then firm size \(n\) is also Pareto with tail exponent \(\eta\alpha\):</p>
+<div class="eq">\[ \Pr[N(z) \ge n] \propto n^{-\eta\alpha} \]</div>
+<div class="lifeline">If talent follows a Pareto (power-law) distribution, then firm size also follows a power law because firm size is a monotone transformation of talent. The tail exponent is the product of the talent Pareto shape and the span-of-control parameter, generating the observed right-skewed firm size distribution.</div>
+<p class="note">Matches the empirical right-skewed firm size distribution. Key limitation: entirely static &mdash; no entry, exit, or growth.</p>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--           HOPENHAYN (1992)                -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group hop">
+<h2>Hopenhayn (1992) &mdash; Entry, Exit, Selection</h2>
+<div class="model-body">
+
+<details>
+<summary>Production function <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ y = z\,f(n), \qquad f'(n)>0,\; f''(n)<0,\; f(0)=0 \]</div>
+<div class="lifeline">Output is productivity times a concave function of labour. Unlike Lucas, productivity here is stochastic and evolves over time via a Markov process, giving firms a reason to enter, stay, or exit depending on their productivity draws.</div>
+<p class="note">Common case: \(f(n) = n^{1-\alpha}\). Productivity \(z\) evolves via Markov process \(\Gamma(z'\mid z)\).</p>
+</div>
+</details>
+
+<details>
+<summary>Static profit (incumbent) <span class="tag policy">Policy</span></summary>
+<div class="answer">
+<div class="eq">\[ \pi(z,p) = \max_n\left\{p\,z\,f(n) - w\,n - \phi\right\} \]</div>
+<div class="lifeline">The incumbent maximizes revenue (price times output) minus labour costs minus a fixed operating cost. The fixed cost phi ensures that even with positive variable profit, sufficiently unproductive firms find it unprofitable to operate.</div>
+<p>FOC: \(p\,z\,f'(n) = w\). With \(f(n)=n^{1-\alpha}\):</p>
+<div class="eq">\[ n(z,p) = \left(\frac{p\,z\,(1-\alpha)}{w}\right)^{1/\alpha} \]</div>
+<div class="lifeline">Optimal employment equates the marginal revenue product of labour to the wage. All operating firms equalize this margin, so more productive firms hire more workers and produce more output.</div>
+<p class="note">Marginal revenue product of labour equalized across all operating firms.</p>
+</div>
+</details>
+
+<details>
+<summary>Bellman equation for an incumbent <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ V(z,p) = \pi(z,p) + \frac{1}{1+r}\max\left\{\int_\Z V(z',p)\,\Gamma(dz'\mid z),\;\; 0\right\} \]</div>
+<div class="lifeline">The value of being an incumbent today equals current-period profit plus the discounted option value of continuing. The firm compares the expected future value of staying (integrating over possible productivity draws) to the outside option of exiting for free, and picks whichever is higher.</div>
+<p class="note">Today's profit + discounted max{continue, exit}. Exit value = 0. The max generates the exit decision.</p>
+</div>
+</details>
+
+<details>
+<summary>Exit policy (reservation rule) <span class="tag policy">Policy</span></summary>
+<div class="answer">
+<div class="eq">\[ \chi(z,p) = \begin{cases}1\;\text{(exit)} & \text{if } z < z^*(p) \\ 0\;\text{(stay)} & \text{if } z \ge z^*(p)\end{cases} \]</div>
+<div class="lifeline">Because the value function is monotonically increasing in productivity, the exit decision takes the form of a simple threshold rule: firms with productivity below the cutoff exit, and those above it stay. This generates endogenous selection — only sufficiently productive firms survive.</div>
+<p class="note">Since \(V(z,p)\) is increasing in \(z\), a unique cutoff \(z^*(p)\) exists. Firms below it exit.</p>
+</div>
+</details>
+
+<details>
+<summary>Value of entry &amp; free entry condition <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>Entrants pay sunk cost \(\kappa\), draw \(z'\sim G(z')\):</p>
+<div class="eq">\[ V^e(p) = -\kappa + \frac{1}{1+r}\int_\Z V(z',p)\,G(dz') \]</div>
+<div class="lifeline">The entrant's value is the expected discounted value of being a new firm (averaging over the initial productivity draw) minus the sunk entry cost paid upfront.</div>
+<p><strong>Free entry:</strong></p>
+<div class="eq">\[ V^e(p) = 0 \qquad\Longleftrightarrow\qquad \kappa = \frac{1}{1+r}\int_\Z V(z',p)\,G(dz') \]</div>
+<div class="lifeline">Firms enter until the expected present value of future profits exactly equals the sunk entry cost, driving the net value of a potential entrant to zero. This condition pins down the equilibrium output price.</div>
+<p class="note">This pins down the equilibrium price \(p\). Entry occurs until expected value = sunk cost.</p>
+</div>
+</details>
+
+<details>
+<summary>Stationary distribution (law of motion) <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<div class="eq">\[ \lambda(z') = \int_\Z \Gamma(z'\mid z)\bigl[1-\chi(z,p)\bigr]\lambda(dz) \;+\; m\,g(z') \]</div>
+<div class="lifeline">The mass of firms at each productivity level tomorrow equals those who survive and transition to that level (via the Markov kernel, excluding exiters) plus new entrants drawing that productivity. In a stationary equilibrium this distribution is time-invariant — inflows from entry exactly offset outflows from exit.</div>
+<p class="note">First term: surviving incumbents transitioning to \(z'\). Second term: mass \(m\) of entrants drawing \(z'\) from \(g\). In stationarity, \(\lambda\) is a fixed point.</p>
+</div>
+</details>
+
+<details>
+<summary>Goods market clearing <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<div class="eq">\[ D(p) = \int_\Z z\,f\!\bigl(n(z,p)\bigr)\,\lambda(dz) \]</div>
+<div class="lifeline">Total demand at price p must equal aggregate output produced by all active firms. Each firm's output depends on its productivity and optimal employment, and we sum across the entire stationary distribution of firms.</div>
+<p class="note">Demand (from downward-sloping \(D(p)\)) equals aggregate supply (integrating over all active firms).</p>
+</div>
+</details>
+
+<details>
+<summary>Full equilibrium definition (checklist) <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>A stationary RCE is \(\{n(z,p),\;\chi(z,p),\;V(z,p),\;V^e(p),\;p,\;\lambda,\;m\}\) such that:</p>
+<ol>
+    <li><strong>Incumbent optimality:</strong> \(n\) solves static problem; \(\chi\) solves exit problem.</li>
+    <li><strong>Free entry:</strong> \(\kappa = \frac{1}{1+r}\int V(z',p)\,G(dz')\).</li>
+    <li><strong>Goods market clearing:</strong> \(D(p) = \int zf(n)\,\lambda(dz)\).</li>
+    <li><strong>Stationarity:</strong> \(\lambda\) satisfies its law of motion.</li>
+</ol>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--       HOPENHAYN & ROGERSON (1993)         -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group hr">
+<h2>Hopenhayn &amp; Rogerson (1993) &mdash; Firing Costs + GE</h2>
+<div class="model-body">
+
+<details>
+<summary>Firing cost function <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ h(n,n_0) = \begin{cases}\tau(n_0 - n) & \text{if } n < n_0 \\ 0 & \text{if } n \ge n_0\end{cases} \]</div>
+<div class="lifeline">The firm pays a per-worker cost tau for every worker it fires (downsizing), but hiring is free. This asymmetry makes inherited employment a state variable — the firm's history matters because past hiring decisions create future firing liabilities.</div>
+<p class="note">Asymmetric: firing is costly (\(\tau\) per worker), hiring is free. This makes \(n_0\) (inherited employment) a state variable.</p>
+</div>
+</details>
+
+<details>
+<summary>Bellman equation for an incumbent <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ V(z,n_0;p) = \max_{n\ge 0}\left\{p\,z\,f(n) - w\,n - \phi - h(n,n_0) + \frac{1}{1+r}\max\!\left[\int_\Z V(z',n;p)\,\Gamma(dz'\mid z),\;\;-h(0,n)\right]\right\} \]</div>
+<div class="lifeline">The value of operating with productivity z and inherited workforce n0 equals revenue minus wages minus fixed costs minus any firing costs incurred today, plus the discounted best option between continuing (with today's chosen n becoming tomorrow's state) or exiting (which requires paying tau times n to fire all remaining workers). The exit value is negative, not zero.</div>
+<p class="note">State is now \((z, n_0)\). Today's choice \(n\) becomes tomorrow's \(n_0\). Exit value is \(-h(0,n) = -\tau n\) (must fire everyone), not zero.</p>
+</div>
+</details>
+
+<details>
+<summary>Employment policy function <span class="tag policy">Policy</span></summary>
+<div class="answer">
+<div class="eq">\[ n = n(z, n_0;\, p) \]</div>
+<div class="lifeline">Unlike the frictionless model, optimal employment depends on both current productivity and the inherited workforce. Firms with many workers may hoard labour to avoid paying firing costs, while firms with few workers hire cautiously knowing that future downsizing will be expensive.</div>
+<p class="note">Depends on <em>both</em> \(z\) and \(n_0\). Unlike frictionless case, you don't just set \(pzf'(n)=w\). If \(n_0\) is high, you may keep excess workers to avoid firing costs. If \(n_0\) is low, you may hire cautiously knowing future downsizing is costly.</p>
+</div>
+</details>
+
+<details>
+<summary>Exit policy <span class="tag policy">Policy</span></summary>
+<div class="answer">
+<div class="eq">\[ \chi(z,n_0;p) = \begin{cases}1\;\text{(exit)} & \text{if } V(z,n_0;p) < -h(0,n_0) \\ 0\;\text{(stay)} & \text{otherwise}\end{cases} \]</div>
+<div class="lifeline">A firm exits only when its continuation value is worse than the cost of shutting down (firing all n0 workers at cost tau each). Since exiting is expensive, unproductive firms linger longer than they would without firing costs — this weakens the selection mechanism relative to Hopenhayn.</div>
+<p class="note">Exit threshold: continuing is worse than paying \(\tau \cdot n_0\) to shut down. Firing costs make exit <em>more expensive</em>, so bad firms linger (weaker selection).</p>
+</div>
+</details>
+
+<details>
+<summary>Entrant's value &amp; free entry <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>Entrants pay \(\kappa\), draw \(z'\sim G\), start with \(n_0 = 0\):</p>
+<div class="eq">\[ V^e(p) = -\kappa + \frac{1}{1+r}\int_\Z V(z',0;p)\,G(dz') = 0 \]</div>
+<div class="lifeline">Entrants start with zero workers (n0=0), so they face no immediate firing cost liability. They pay the sunk cost kappa and draw initial productivity from G. Free entry drives the expected net value to zero, which pins down the equilibrium price p.</div>
+<p class="note">Entrants face no firing costs initially (no workers to fire). Free entry pins down \(p\).</p>
+</div>
+</details>
+
+<details>
+<summary>Household utility &amp; budget constraint <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ U = \sum_{t=0}^\infty \beta^t\bigl[u(c_t) - A\,l_t\bigr] \]</div>
+<div class="lifeline">The household discounts future utility at rate beta, deriving concave utility from consumption and linear disutility from labour. The linear labour term (GHH-style) eliminates wealth effects on labour supply, simplifying the general equilibrium analysis.</div>
+<div class="eq">\[ p\,c_t + a_{t+1} = (1+r_t)a_t + w_t l_t + \Pi_t + T_t \]</div>
+<div class="lifeline">Income each period comes from asset returns, wage income, distributed firm profits, and a lump-sum government transfer of collected firing tax revenue. The household uses this to purchase consumption goods and save.</div>
+<p class="note">\(w=1\) (numeraire). \(\Pi\) = firm profits. \(T\) = lump-sum transfer of firing tax revenue. Linear disutility \(\Rightarrow\) no wealth effect on labour supply (GHH-style).</p>
+</div>
+</details>
+
+<details>
+<summary>Household FOCs: Euler equation &amp; labour supply <span class="tag core">Core</span></summary>
+<div class="answer">
+<p><strong>Euler (intertemporal):</strong></p>
+<div class="eq">\[ 1 = \beta(1+r) \quad\Longrightarrow\quad \boxed{r = \frac{1}{\beta}-1} \]</div>
+<div class="lifeline">In a stationary equilibrium the Euler equation pins down the interest rate as a function of the discount factor alone. The household is indifferent between consuming today and saving, which fixes r independently of firm-side parameters.</div>
+<p><strong>Labour supply (intratemporal):</strong></p>
+<div class="eq">\[ \boxed{u'(c) = A\,p} \]</div>
+<div class="lifeline">The intratemporal condition equates the marginal utility of consumption (in goods) to the marginal disutility of labour (in goods, using the price to convert). With log utility this directly gives consumption as 1/(Ap).</div>
+<p class="note">Euler pins down \(r\). Labour supply pins down \(c\) given \(p\). With \(u(c)=\log c\): \(c = 1/(Ap)\).</p>
+</div>
+</details>
+
+<details>
+<summary>Stationary distribution (law of motion with \(n_0\)) <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<div class="eq">\[ \lambda(z',n') = \int_\Z\!\int_\N \mathbf{1}\{n'=n(z,n_0)\}(1-\chi(z,n_0))\,\Gamma(z'\mid z)\,\lambda(dz,dn_0) \;+\; m\,g(z')\,\mathbf{1}\{n'=0\} \]</div>
+<div class="lifeline">The stationary distribution is now two-dimensional over (z, n0). Survivors' productivity transitions via the Markov kernel while their employment updates to today's optimal choice (which becomes tomorrow's inherited n0). Entrants draw fresh productivity but always start with zero workers. Stationarity requires this distribution to be a fixed point.</div>
+<p class="note">Now 2D over \((z,n_0)\). Survivors: productivity transitions via \(\Gamma\), employment updates to \(n(z,n_0)\). Entrants: draw \(z'\), start at \(n_0=0\).</p>
+</div>
+</details>
+
+<details>
+<summary>Full equilibrium definition (checklist) <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>Collection: \(\{n, \chi, V, V^e, p, r, m, c, l, \lambda\}\) such that:</p>
+<ol>
+    <li><strong>Incumbent optimality:</strong> \(n(z,n_0;p)\) and \(\chi(z,n_0;p)\) solve the Bellman.</li>
+    <li><strong>Free entry:</strong> \(V^e(p)=0\).</li>
+    <li><strong>Household optimality:</strong> \(r=1/\beta-1\), \(u'(c)=Ap\).</li>
+    <li><strong>Goods market clearing.</strong></li>
+    <li><strong>Labour market clearing:</strong> \(l = \int n(z,n_0)\,\lambda(dz,dn_0)\).</li>
+    <li><strong>Stationarity:</strong> \(\lambda\) is a fixed point.</li>
+    <li><strong>Government budget:</strong> \(T\) = aggregate firing tax revenue.</li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>Solution algorithm <span class="tag algo">Algo</span></summary>
+<div class="answer">
+<ol>
+    <li>Set \(w=1\), \(r=1/\beta-1\).</li>
+    <li>Guess \(p^0\).</li>
+    <li>Solve incumbent Bellman by VFI \(\rightarrow\) get \(V, n(\cdot), \chi(\cdot)\).</li>
+    <li><strong>Outer loop:</strong> Check free entry. If \(\frac{1}{1+r}\int V(z',0;p)\,G(dz') \neq \kappa\), adjust \(p\). Repeat 2&ndash;4.</li>
+    <li>Given \(p\), guess entry mass \(m^0\).</li>
+    <li>Iterate law of motion for \(\lambda\) to convergence.</li>
+    <li><strong>Inner loop:</strong> Check goods market clearing. Adjust \(m\). Repeat 5&ndash;7.</li>
+</ol>
+<p class="note">Three nested loops: VFI inside free-entry loop on \(p\), with market-clearing loop on \(m\). Bisection works (monotonicity).</p>
+</div>
+</details>
+
+<details>
+<summary>What do firing costs do? (quantitative results) <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<p>Firing costs \(\tau > 0\) reduce:</p>
+<ul>
+    <li><strong>Employment</strong> (firms hire cautiously)</li>
+    <li><strong>Average productivity</strong> (bad firms survive &mdash; weaker selection)</li>
+    <li><strong>Output &amp; consumption</strong></li>
+    <li><strong>Welfare</strong></li>
+    <li><strong>Job turnover</strong> (fewer hires AND fewer fires)</li>
+</ul>
+<p>And increase: prices, average firm size.</p>
+<p class="note">The "protection" backfires: firms that should die stay alive, firms that should hire don't, and the economy shrinks.</p>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--         KHAN & THOMAS (2013)              -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group kt">
+<h2>Khan &amp; Thomas (2013) &mdash; Financial Frictions</h2>
+<div class="model-body">
+
+<details>
+<summary>Production function <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ y = f(k,h;z) = e^z\!\left[k^\alpha h^{1-\alpha}\right]^\eta, \qquad \eta \in (0,1) \]</div>
+<div class="lifeline">Output combines pre-determined capital and flexible labour in a Cobb-Douglas bundle raised to a power eta less than one (decreasing returns to scale). Productivity is log-linear and persistent (AR(1)), so firms have a reason to accumulate internal funds in anticipation of good future draws.</div>
+<p class="note">Two inputs: capital \(k\) (pre-determined) and labour \(h\) (chosen after \(z\) realized). Decreasing returns (\(\eta<1\)). Productivity: \(z_{i,t} = \rho_z z_{i,t-1}+\varepsilon_{i,t}\).</p>
+</div>
+</details>
+
+<details>
+<summary>Collateral / borrowing constraint <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ \boxed{b' \le \theta\,k'} \qquad \theta \in [0,1] \]</div>
+<div class="lifeline">A firm can borrow at most a fraction theta of its next-period capital, reflecting limited pledgeability of assets. This constraint arises from a no-default condition: lenders will only lend up to what they can seize if the firm defaults. When theta is low, firms must rely heavily on internal funds to invest.</div>
+<p class="note">\(b'\) = face value of debt, \(k'\) = next-period capital (collateral), \(\theta\) = pledgeability. Derived from a no-default condition: \(\theta = \frac{\mu_1}{\mu_0}(1-\delta)\) where \(\mu_0\) = defaultable fraction of debt, \(\mu_1\) = seizable fraction of capital.</p>
+</div>
+</details>
+
+<details>
+<summary>Why firms need internal funds (derive the condition) <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<p>If all investment financed by debt: \(k'=qb'\). Substituting into constraint:</p>
+<div class="eq">\[ k' = qb' \le q\theta k' \quad\Longrightarrow\quad 1 \le q\theta \]</div>
+<div class="lifeline">If the firm tried to finance all capital with debt, it would need k' = qb', but the collateral constraint caps borrowing at theta*k'. Combining these gives the requirement 1 &le; q*theta, which fails when pledgeability is low. Therefore firms must bring their own equity — making net worth (cash-on-hand m) a crucial state variable.</div>
+<p>If \(q\theta < 1\) (i.e. \(\theta < 1/q\)), this fails. Debt alone can't finance all investment.</p>
+<p class="note">Firms <strong>must</strong> bring internal funds (equity / net worth). This is why cash-on-hand \(m\) is a state variable.</p>
+</div>
+</details>
+
+<details>
+<summary>Static profit (labour choice) <span class="tag policy">Policy</span></summary>
+<div class="answer">
+<div class="eq">\[ \pi(k,z) = \max_{h\ge 0}\left\{f(k,h;z) - w\,h\right\} \]</div>
+<div class="lifeline">The firm chooses labour to maximize output minus the wage bill, taking its pre-determined capital stock as given. Since capital was chosen last period and cannot be freely adjusted, capital-labour ratios will differ across firms — unlike Hopenhayn where all firms equalize this ratio.</div>
+<p>FOC: \(f_h(k,h;z) = w\). Labour market is frictionless.</p>
+<p class="note">Capital is pre-determined, so \(k/h\) varies across firms (unlike Hopenhayn where it's equalized).</p>
+</div>
+</details>
+
+<details>
+<summary>Liquidation value (exit) <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ V^{ex}(k,b,z) = \pi(k,z) + (1-\delta)k - b \]</div>
+<div class="lifeline">Upon exit the firm collects its final-period profit, sells off undepreciated capital, and repays outstanding debt. Exit here is exogenous (happens at a fixed rate v each period) rather than being an optimal decision based on a productivity cutoff.</div>
+<p class="note">Profit + undepreciated capital &minus; debt repayment. Exit is exogenous at rate \(v\) (no productivity cutoff).</p>
+</div>
+</details>
+
+<details>
+<summary>Cash-on-hand definition <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ m := \pi(k,z) + (1-\delta)k - b = V^{ex}(k,b,z) \]</div>
+<div class="lifeline">Cash-on-hand collapses the three-dimensional state (k, b, z) into two dimensions (m, z) by combining capital and debt into a single net-worth measure. It represents everything the firm has available after producing, depreciating, and repaying debt — the resources it can deploy for dividends or new investment.</div>
+<p class="note">Collapses \((k,b,z)\) to \((m,z)\). Represents net worth &mdash; everything left after producing and repaying debt.</p>
+</div>
+</details>
+
+<details>
+<summary>Bellman equation (in \((m,z)\) space) <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ V(m,z) = \max_{\{d,k',b'\}}\left\{d + \beta v\,\E[m'\mid z] + \beta(1-v)\,\E[V(m',z')\mid z]\right\} \]</div>
+<div class="lifeline">The firm maximizes current dividends plus the discounted expected continuation value. With probability v it exits next period (collecting liquidation value m'), and with probability 1-v it survives and continues with value V. The firm chooses how much to invest (k'), borrow (b'), and distribute (d).</div>
+<p>subject to:</p>
+<div class="eq">\[ d = m - k' + qb' \ge 0 \qquad \text{(budget / no equity injection)} \]</div>
+<div class="lifeline">Dividends equal cash-on-hand minus investment plus proceeds from new borrowing. The non-negativity constraint means firms cannot raise new equity — they can only use internal funds and debt. This is the key financial friction.</div>
+<div class="eq">\[ b' \le \theta k' \qquad \text{(collateral)} \]</div>
+<div class="lifeline">Borrowing is capped at a fraction of next-period capital. Together with the no-equity-injection constraint, this limits how fast even highly productive firms can grow when they lack internal funds.</div>
+<p class="note">\(q=\beta\) in stationary eq. Policy functions: \(d(m,z)\), \(k'(m,z)\), \(b'(m,z)\).</p>
+</div>
+</details>
+
+<details>
+<summary>Two thresholds: \(\underline{m}(z)\) and \(\bar{m}(z)\) <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Let \(k^{*\prime}(z)\) = frictionless capital target.</p>
+<div class="eq">\[ \bar{m}(z) = k^{*\prime}(z) - q\,b^{*\prime}(z) \qquad \text{(unconstrained threshold)} \]</div>
+<div class="lifeline">Above this threshold the firm has enough cash to invest at its frictionless optimum, borrow at its preferred level, and still pay positive dividends. Neither constraint binds — it behaves as if financial frictions do not exist.</div>
+<div class="eq">\[ \underline{m}(z) = (1-q\theta)\,k^{*\prime}(z) \qquad \text{(currently constrained threshold)} \]</div>
+<div class="lifeline">Below this threshold the collateral constraint actively binds today: the firm cannot reach its optimal capital even by borrowing to the maximum and paying zero dividends. Its investment is mechanically pinned down by its net worth times the leverage multiplier.</div>
+<p class="note">\(\underline{m}(z) \le \bar{m}(z)\). As \(m\) rises: currently constrained \(\to\) potentially constrained \(\to\) unconstrained.</p>
+</div>
+</details>
+
+<details>
+<summary>Unconstrained firms: \(m \ge \bar{m}(z)\) <span class="tag policy">Policy</span></summary>
+<div class="answer">
+<div class="eq">\[ k'= k^{*\prime}(z), \qquad b'= b^{*\prime}(z), \qquad d = m - k^{*\prime}(z) + qb^{*\prime}(z) > 0 \]</div>
+<div class="lifeline">Unconstrained firms invest at the first-best level, borrow at their preferred amount, and distribute all excess cash as dividends. They are indifferent between retaining earnings and paying out because the bond price equals beta — saving has no return advantage over distributing.</div>
+<p class="note">Behave as if no constraint exists. Invest at frictionless target. Pay excess cash as dividends. \(q=\beta\) makes them indifferent between saving and paying out.</p>
+</div>
+</details>
+
+<details>
+<summary>Potentially constrained firms: \(\underline{m}(z) \le m < \bar{m}(z)\) <span class="tag policy">Policy</span></summary>
+<div class="answer">
+<div class="eq">\[ k'= k^{*\prime}(z), \qquad b'= \frac{k^{*\prime}(z)-m}{q}, \qquad d = 0 \]</div>
+<div class="lifeline">These firms can still reach the frictionless capital target today by borrowing more, but they retain all earnings (zero dividends) as precautionary savings. The reason: in future states with low productivity, the collateral constraint might bind and the marginal product of capital would exceed the cost of funds — having cash on hand then is worth more than distributing it now.</div>
+<p class="note">Invest at frictionless level today, but pay <strong>zero dividends</strong>. Why? Internal funds have <em>precautionary value</em>: in future low-\(z'\) states, the constraint may bind, and \(MPK > 1/q\) there. Retaining earnings self-insures against this.</p>
+</div>
+</details>
+
+<details>
+<summary>Currently constrained firms: \(m < \underline{m}(z)\) <span class="tag policy">Policy</span></summary>
+<div class="answer">
+<p>Constraint binds: \(b' = \theta k'\). Zero dividends: \(d=0\). Substituting:</p>
+<div class="eq">\[ m - k' + q\theta k' = 0 \quad\Longrightarrow\quad \boxed{k'(m,z) = \frac{m}{1-q\theta}} \]</div>
+<div class="lifeline">When the collateral constraint binds, capital is entirely determined by net worth times the leverage multiplier — productivity z plays no role. A highly productive firm with little cash invests exactly the same as an unproductive firm with the same cash. This is the fundamental source of misallocation in the model.</div>
+<div class="eq">\[ b'(m,z) = \frac{\theta\,m}{1-q\theta} \]</div>
+<div class="lifeline">Borrowing is maxed out at the collateral limit. The firm borrows as much as it possibly can (theta times its capital), uses all internal funds, pays zero dividends, and still cannot reach its efficient capital level.</div>
+<p class="note">Capital is pinned by \(m\), not \(z\). A productive firm with low \(m\) invests the same as an unproductive firm with the same \(m\). This is the misallocation.</p>
+</div>
+</details>
+
+<details>
+<summary>The leverage multiplier <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ \text{Leverage multiplier} = \frac{1}{1-q\theta} \]</div>
+<div class="lifeline">Each dollar of internal funds allows the firm to invest 1/(1-q*theta) dollars in capital by levering up with debt. This amplification mechanism means small shocks to net worth generate large swings in investment for constrained firms, creating an accelerator effect at the firm level.</div>
+<p>Each unit of internal funds generates \(\frac{1}{1-q\theta}\) units of capital.</p>
+<p class="note">Example: \(q=0.96,\;\theta=0.9 \Rightarrow\) multiplier \(= 1/(1-0.864) \approx 7.35\). Amplification: small \(\Delta m\) \(\to\) large \(\Delta k'\).</p>
+</div>
+</details>
+
+<details>
+<summary>Policy functions summary table <span class="tag policy">Policy</span></summary>
+<div class="answer">
+<table>
+    <thead><tr><th>Region</th><th>\(k'(m,z)\)</th><th>\(b'(m,z)\)</th><th>\(d(m,z)\)</th></tr></thead>
+    <tbody>
+        <tr><td>\(m \ge \bar{m}(z)\)</td><td>\(k^{*\prime}(z)\)</td><td>\(b^{*\prime}(z)\)</td><td>\(m-k^{*\prime}+qb^{*\prime}\)</td></tr>
+        <tr><td>\(\underline{m} \le m < \bar{m}\)</td><td>\(k^{*\prime}(z)\)</td><td>\(\frac{k^{*\prime}-m}{q}\)</td><td>\(0\)</td></tr>
+        <tr><td>\(m < \underline{m}(z)\)</td><td>\(\frac{m}{1-q\theta}\)</td><td>\(\frac{\theta m}{1-q\theta}\)</td><td>\(0\)</td></tr>
+    </tbody>
+</table>
+</div>
+</details>
+
+<details>
+<summary>Free entry condition <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>Entrants pay \(\Psi\), draw \((m,z) \sim \Omega(m,z)\):</p>
+<div class="eq">\[ \Psi = \int V(m,z)\,d\Omega(m,z) \]</div>
+<div class="lifeline">Entrants pay a sunk cost Psi and draw both initial productivity and initial cash-on-hand from a joint distribution. Free entry drives expected firm value down to the entry cost. Unlike Hopenhayn where entry pins down the output price, here it pins down the equilibrium wage.</div>
+<p class="note">Both productivity \(z\) <em>and</em> initial cash-on-hand \(m\) are drawn. Young firms can be talented but poor. Free entry pins down the wage \(w\).</p>
+</div>
+</details>
+
+<details>
+<summary>Debt price <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<div class="eq">\[ q = \beta \]</div>
+<div class="lifeline">The bond price equals the household's discount factor because households can diversify away firm-specific risk (by the law of large numbers across many firms). Since there is no aggregate uncertainty, all assets earn the same risk-free return of 1/beta - 1.</div>
+<p class="note">Households are risk-neutral over firm-specific risk (LLN makes diversified portfolios safe). Bonds and equity earn the same expected return.</p>
+</div>
+</details>
+
+<details>
+<summary>Full equilibrium definition (checklist) <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>Collection: \(\{q,w,V,d(\cdot),k'(\cdot),b'(\cdot),h(\cdot),\mu\}\) such that:</p>
+<ol>
+    <li><strong>Firm optimality:</strong> policies solve static &amp; dynamic problems.</li>
+    <li><strong>Free entry:</strong> \(\Psi = \int V\,d\Omega\).</li>
+    <li><strong>Labour market clearing:</strong> \(\int h(k,z)\,d\mu = \bar{L}\).</li>
+    <li><strong>Bond market clearing.</strong></li>
+    <li><strong>Goods market clearing.</strong></li>
+    <li><strong>Stationarity:</strong> \(\mu(k,b,z)\) is a fixed point (given policies, exit rate \(v\), entry \(\Omega\), transitions \(\Gamma\)).</li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>Misallocation: what it is and how it differs from Hopenhayn <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<p><strong>In Khan&ndash;Thomas:</strong></p>
+<ul>
+    <li>Constrained firms: \(MPK > 1/q\). Unconstrained: \(MPK = 1/q\).</li>
+    <li>Dispersion in marginal returns = misallocation.</li>
+    <li>Constrained firms have ~60% of unconstrained firms' capital.</li>
+    <li>Output is 2.3% lower than frictionless benchmark.</li>
+</ul>
+<p><strong>Contrast with Hopenhayn:</strong></p>
+<ul>
+    <li>Hopenhayn: misallocation from <em>selection</em> (bad firms survive too long with firing costs).</li>
+    <li>KT: misallocation from <em>financial frictions</em> (good firms can't grow fast enough).</li>
+    <li>Hopenhayn: young firms small because <em>unproductive</em>.</li>
+    <li>KT: young firms small because <em>underfunded</em>.</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary>Solution algorithm <span class="tag algo">Algo</span></summary>
+<div class="answer">
+<ol>
+    <li>Set \(q=\beta\). Discretize \(z\) (Tauchen) and \(m\) grids.</li>
+    <li>Guess wage \(w^0\).</li>
+    <li>Solve static problem: \(h(k,z)\), \(\pi(k,z)\) for each \((k,z)\).</li>
+    <li>VFI on \(V(m,z)\) with constraints \(d\ge 0\), \(b'\le\theta k'\). Extract policies.</li>
+    <li><strong>Outer loop:</strong> Check free entry \(\int V\,d\Omega = \Psi\). Adjust \(w\). Repeat 2&ndash;5.</li>
+    <li>Compute stationary \(\mu\) by iterating law of motion.</li>
+    <li><strong>Inner loop:</strong> Check labour market clearing. Adjust entry mass. Repeat 6&ndash;7.</li>
+</ol>
+<p class="note">Similar structure to Hopenhayn: outer loop on price (\(w\) here, \(p\) there) via free entry; VFI inside. Key difference: larger state space \((m,z)\) vs \(z\).</p>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--       KLETTE & KORTUM (2004)              -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group kk">
+<h2>Klette &amp; Kortum (2004) &mdash; Innovation &amp; Multi-Product Firms</h2>
+<div class="model-body">
+
+<details>
+<summary>Environment: final good and intermediate goods <span class="tag core">Core</span></summary>
+<div class="answer">
+<p><strong>Final good:</strong> \(\ln Y = \int_0^1 \ln(y_i)\,di\) (Cobb&ndash;Douglas aggregator). Competitive. FOC: \(p_i = Y/y_i\).</p>
+<p><strong>Intermediate good \(i\):</strong> Produced by the leader with technology \(y_i = A_i l_i\). Marginal cost \(= w/A_i\).</p>
+<p><strong>Bertrand pricing:</strong> Leader prices just below follower's cost:</p>
+<div class="eq">\[ p_i = (1+\lambda)\frac{w}{A_i}, \qquad \frac{w}{A_i} = \frac{p_i}{1+\lambda} \]</div>
+<div class="lifeline">The technology leader prices at a markup (1+lambda) over its own marginal cost, which equals the follower's marginal cost. Bertrand competition means the leader sets a limit price just below what would let the follower profitably undercut.</div>
+<p><strong>Per-line profit:</strong></p>
+<div class="eq">\[ \pi_i = y_i\!\left(p_i - \frac{w}{A_i}\right) = \frac{\lambda}{1+\lambda}\,Y \equiv \pi Y \]</div>
+<div class="lifeline">Each product line earns the same profit proportional to aggregate output Y, regardless of its absolute productivity level. The markup lambda/(1+lambda) times output is the rent from being one innovation step ahead. A firm with n lines simply earns n times this per-line profit.</div>
+<p class="note">\(\lambda\) is the innovation step size. All product lines earn the same profit (proportional to \(Y\)). A firm with \(n\) lines earns \(n\pi Y\).</p>
+</div>
+</details>
+
+<details>
+<summary>Innovation technology and R&amp;D cost <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ X = \left(\frac{S}{\zeta}\right)^{1-\gamma}\!n^\gamma, \qquad \gamma \in (0,1),\;\zeta > 0 \]</div>
+<div class="lifeline">The total innovation arrival rate depends on R&D workers hired and the number of existing product lines. The parameter gamma captures knowledge spillovers: firms with more product lines generate innovations more efficiently because existing knowledge feeds into new discoveries.</div>
+<p>\(X\) = innovation arrival rate, \(S\) = R&amp;D workers, \(n\) = product lines. Per-product-line rate: \(x = X/n\).</p>
+<p><strong>R&amp;D cost:</strong></p>
+<div class="eq">\[ C(X,n) = wS = w\zeta n\,x^{\frac{1}{1-\gamma}} \]</div>
+<div class="lifeline">R&D cost is the wage bill for research workers. It is convex in the per-line innovation rate x (diminishing returns to R&D effort on each line) but linear in the number of lines n, meaning total R&D spending scales proportionally with firm size.</div>
+<p class="note">\(\gamma > 0\): knowledge spillovers &mdash; more product lines make innovation cheaper per line. Cost is convex in \(x\) (DRS in R&amp;D per line).</p>
+</div>
+</details>
+
+<details>
+<summary>Creative destruction mechanics <span class="tag core">Core</span></summary>
+<div class="answer">
+<p>Successful innovation on a random product line \(j'\):</p>
+<ul>
+    <li>Productivity jumps: \(A_{j'} \to (1+\lambda)A_{j'}\)</li>
+    <li>Innovator becomes new monopolist on line \(j'\)</li>
+    <li>Previous leader <strong>loses</strong> that line</li>
+</ul>
+<p><strong>Aggregate creative destruction rate:</strong> \(\mu = x^* + x_E\) per line.</p>
+<p>Firm with \(n\) lines in interval \(dt\):</p>
+<ul>
+    <li>\(n \to n+1\) with prob \(nx^* \cdot dt\) (own innovation)</li>
+    <li>\(n \to n-1\) with prob \(n\mu \cdot dt\) (creative destruction by others)</li>
+    <li>Exit when \(n = 0\)</li>
+</ul>
+<p class="note">Expected growth: \(\dot{n}/n = x^* - \mu\). Independent of \(n\) &mdash; Gibrat's law. R&amp;D intensity (R&amp;D/Sales) also independent of firm size.</p>
+</div>
+</details>
+
+<details>
+<summary>HJB: value function of an incumbent <span class="tag core">Core</span></summary>
+<div class="answer">
+<div class="eq">\[ \rho V(n) - \dot{V}(n) = \max_{x\ge 0}\!\left\{n\pi - w\zeta n\,x^{\frac{1}{1-\gamma}} + nx[V(n\!+\!1)-V(n)] + n\mu[V(n\!-\!1)-V(n)]\right\} \]</div>
+<div class="lifeline">In continuous time, the flow value of the firm (interest rate times value minus capital gains) equals: profit flow from n lines, minus R&D expenditure, plus the expected capital gain from winning a new line (at rate nx), minus the expected capital loss from losing a line to a competitor's creative destruction (at rate n*mu). All terms scale with n.</div>
+<p class="note">State: \(n\) (number of product lines). Continuous time. Four terms: profits, R&amp;D cost, innovation gain, creative destruction loss.</p>
+</div>
+</details>
+
+<details>
+<summary>DERIVATION: Linearity guess \(V(n)=nv\) and per-product HJB <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<p><strong>Step 1:</strong> Guess \(V(n) = nvY\). On BGP with \(\dot{V}=0\), \(r=\rho\):</p>
+\[ V(n+1)-V(n) = v, \qquad V(n-1)-V(n) = -v \]
+<p><strong>Step 2:</strong> Substitute. All terms proportional to \(n\) &mdash; divide through:</p>
+\[ \rho v = \max_{x\ge 0}\!\left\{\pi - \omega\zeta\,x^{\frac{1}{1-\gamma}} + xv - \mu v\right\} \]
+<p>where \(\omega = w/Y\). The guess is verified: \(v\) is independent of \(n\).</p>
+<p><strong>Step 3:</strong> Rearrange:</p>
+<div class="eq">\[ (\rho+\mu)v = \pi + \max_{x\ge 0}\!\left\{xv - \omega\zeta\,x^{\frac{1}{1-\gamma}}\right\} \]</div>
+<div class="lifeline">After dividing through by n, the per-product-line value v satisfies: the effective discount rate (rho + mu, which accounts for creative destruction risk) times v equals per-line profit plus the net gain from optimally chosen R&D. The linearity V(n)=nv is verified because all n-dependence cancels.</div>
+</div>
+</details>
+
+<details>
+<summary>DERIVATION: Optimal R&amp;D intensity \(x^*\) <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<p><strong>FOC</strong> w.r.t. \(x\):</p>
+\[ v = \frac{\omega\zeta}{1-\gamma}\,x^{\frac{\gamma}{1-\gamma}} \]
+<p><strong>Solve for \(x\):</strong></p>
+<div class="eq">\[ \boxed{x^*(v) = \left(\frac{(1-\gamma)v}{\omega\zeta}\right)^{\frac{1-\gamma}{\gamma}}} \]</div>
+<div class="lifeline">The FOC equates the marginal value of an innovation (v = value of one extra product line) to the marginal cost of R&D. Solving gives the optimal per-line innovation rate as a function of the per-line value and parameters.</div>
+<p><strong>Using free entry</strong> \(v = \omega\psi\):</p>
+<div class="eq">\[ \boxed{x^* = \left(\frac{(1-\gamma)\psi}{\zeta}\right)^{\frac{1-\gamma}{\gamma}}} \]</div>
+<div class="lifeline">After substituting the free-entry condition (v equals the entry cost in wage units), optimal R&D intensity depends only on technology parameters (psi, zeta, gamma) — not on firm size n or prices. This delivers the key prediction that R&D-to-sales ratios are constant across firm sizes.</div>
+<p class="note">R&amp;D intensity is constant across all incumbents and independent of firm size \(n\). Matches the empirical fact that R&amp;D/Sales is roughly constant.</p>
+</div>
+</details>
+
+<details>
+<summary>DERIVATION: HJB as one equation, two roots <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<p>Define \(\kappa(\omega) \equiv \gamma\!\left(\frac{1-\gamma}{\omega\zeta}\right)^{\frac{1-\gamma}{\gamma}}\). After substituting optimal \(x^*\):</p>
+<div class="eq">\[ \boxed{(\rho+\mu)v = \pi + \kappa(\omega)\,v^{1/\gamma}} \]</div>
+<div class="lifeline">This single equation in v has the LHS linear and the RHS starting at pi>0 and growing concavely (since 1/gamma > 1). The two curves intersect twice, giving two roots. We select the higher root v_H because it corresponds to the value-maximizing equilibrium — the lower root is a self-fulfilling pessimistic trap where low expected value suppresses R&D which confirms low value.</div>
+<p>LHS: linear in \(v\). RHS: starts at \(\pi > 0\), concave (\(1/\gamma > 1\)). Two intersections: \(v_L < v_H\).</p>
+<p><strong>Pick \(v_H\)</strong>: upper-envelope / value-maximising solution.</p>
+<p class="note">The low root is a fixed point but corresponds to a &ldquo;pessimistic&rdquo; equilibrium where low expected value leads to low R&amp;D which confirms low value.</p>
+</div>
+</details>
+
+<details>
+<summary>Free entry condition <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>Entrants hire \(\psi\) researchers per unit of arrival rate: \(x_E = S_E/\psi\).</p>
+<div class="eq">\[ V(1) = \psi w \quad\Longleftrightarrow\quad v = \omega\psi \]</div>
+<div class="lifeline">An entrant must hire psi researchers to achieve one innovation at unit rate, so the cost of entering with one product line is psi*w. Free entry equates the value of one line to this cost, tying down the per-line value v in terms of the wage-to-output ratio omega.</div>
+<p>From the HJB with \(\mu = x^* + x_E\):</p>
+<div class="eq">\[ (\rho + x^* + x_E)\,\omega\psi = \pi + \kappa(\omega)(\omega\psi)^{1/\gamma} \]</div>
+<div class="lifeline">Substituting the free-entry value and the definition of mu into the HJB gives one equation in the unknowns omega and x_E. Combined with labour market clearing, this system fully determines the balanced growth path allocation.</div>
+<p>This, combined with labour market clearing, pins down \((\omega, x_E)\).</p>
+</div>
+</details>
+
+<details>
+<summary>Labour market clearing and growth rate <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>Labour supply = 1. Three uses:</p>
+<div class="eq">\[ 1 = \underbrace{\frac{1}{(1+\lambda)\omega}}_{L_P\,\text{(production)}} + \underbrace{\zeta(x^*)^{\frac{1}{1-\gamma}}}_{L_R^I\,\text{(incumb. R\&D)}} + \underbrace{\psi\, x_E}_{L_R^E\,\text{(entrant R\&D)}} \]</div>
+<div class="lifeline">Total labour supply (normalized to 1) is split between three uses: production workers, incumbent R&D researchers, and entrant R&D researchers. This resource constraint, together with free entry, pins down the equilibrium allocation between production and innovation.</div>
+<p><strong>Balanced growth rate:</strong></p>
+<div class="eq">\[ \boxed{g = \frac{\dot{Y}}{Y} = \mu\ln(1+\lambda) = (x^*+x_E)\ln(1+\lambda)} \]</div>
+<div class="lifeline">The growth rate equals the total rate of creative destruction (incumbent plus entrant innovation) times the log of the step size. Each innovation raises productivity on one line by factor (1+lambda); with a Cobb-Douglas aggregator, the contribution to output growth is log(1+lambda) per innovation event.</div>
+<p class="note">For small \(\lambda\): \(g \approx \lambda\mu\). Growth is entirely innovation-driven.</p>
+</div>
+</details>
+
+<details>
+<summary>Firm size distribution (closed form) <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<p>Flow balance for fraction \(\gamma_n\) of firms with \(n\) lines:</p>
+\[ n(x^*+\mu)\gamma_n = (n-1)x^*\gamma_{n-1} + (n+1)\mu\,\gamma_{n+1} \]
+<p><strong>Closed form:</strong></p>
+<div class="eq">\[ \boxed{\gamma_n = \frac{x_E\,x^{*\,n-1}}{n\,\mu^n}}, \qquad n = 1, 2, \ldots \]</div>
+<div class="lifeline">The stationary firm size distribution has a closed form: the fraction of firms with n product lines depends on the ratio of own-innovation rate to total creative destruction. Since x*/mu < 1, the distribution converges and is right-skewed — most firms are small (one line) but a fat tail of multi-product giants exists, matching empirical size distributions.</div>
+<p class="note">Right-skewed. Since \(x^*/\mu < 1\), the distribution is well-defined. Most firms are single-product; a fat tail of large firms exists.</p>
+</div>
+</details>
+
+<details>
+<summary>Household: Euler and BGP <span class="tag core">Core</span></summary>
+<div class="answer">
+\[ U = \int_0^\infty e^{-\rho t}\ln(c(t))\,dt, \qquad \frac{\dot{c}}{c} = r - \rho \]
+<p>On the BGP: \(r = \rho + g\). Labour supply: inelastic, normalised to 1.</p>
+</div>
+</details>
+
+<details>
+<summary>Limitations of the model <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<ol>
+    <li><strong>No persistent firm-specific productivity:</strong> Conditional on \(n\), all firms identical. No permanent \(z\).</li>
+    <li><strong>No selection-based exit:</strong> Exit only when \(n=0\) (mechanical, not productivity-based).</li>
+    <li><strong>Limited reallocation:</strong> All firms equally efficient at using factors &mdash; no misallocation.</li>
+</ol>
+<p class="note">Trade-off: high tractability and endogenous growth, but limited cross-sectional discipline.</p>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--         EXAM-SPECIFIC DERIVATIONS         -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group meta">
+<h2>Exam-Specific Derivations &amp; Recipes</h2>
+<div class="model-body">
+
+<details>
+<summary>RECIPE: Write the Bellman + policies (Mock Q2a) <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<div class="exam-warning">
+<strong>Mock 2026 Q2(a):</strong> &ldquo;Write down the Bellman equation for an incumbent firm and its optimal policy functions.&rdquo;
+</div>
+<ol>
+    <li>State what each variable means: \(V(z,n_0;p)\) = value of incumbent with productivity \(z\), inherited employment \(n_0\).</li>
+    <li>Write the Bellman (H&amp;R version with firing costs).</li>
+    <li><strong>Policy 1 &mdash; Employment:</strong> \(n(z,n_0;p)\) from FOC modified by firing costs.</li>
+    <li><strong>Policy 2 &mdash; Exit:</strong> \(\chi(z,n_0;p) = 1\) if \(V(z,n_0) < -\tau n_0\).</li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>RECIPE: Entrant value + free entry (Mock Q2b) <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<div class="exam-warning">
+<strong>Mock 2026 Q2(b):</strong> &ldquo;Write down the Bellman equation for a potential entrant firm and state the free entry condition.&rdquo;
+</div>
+<ol>
+    <li>Entrant pays \(\kappa\), draws \(z' \sim G\), starts with \(n_0 = 0\):
+    \[ V^e(p) = -\kappa + \frac{1}{1+r}\int V(z',0;p)\,G(dz') \]</li>
+    <li>Free entry: \(V^e(p) = 0\) (entry until expected value = sunk cost).</li>
+    <li>This pins down equilibrium price \(p\).</li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>RECIPE: Household problem (Mock Q2c) <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<div class="exam-warning">
+<strong>Mock 2026 Q2(c):</strong> &ldquo;Write down the household problem in recursive formulation.&rdquo;
+</div>
+<ol>
+    <li>Preferences: \(U = \sum \beta^t[u(c_t) - Al_t]\).</li>
+    <li>Budget: \(pc_t + a_{t+1} = (1+r)a_t + wl_t + \Pi_t + T_t\).</li>
+    <li>Euler: \(u'(c_t)p = \beta(1+r)u'(c_{t+1})p\) &rArr; \(r = 1/\beta - 1\).</li>
+    <li>Intratemporal: \(u'(c) = Ap\). With log: \(c = 1/(Ap)\).</li>
+    <li>\(T\) = lump-sum transfer of firing tax revenue. \(w=1\) (numeraire).</li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>RECIPE: Define the SRCE (Mock Q2d) <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<div class="exam-warning">
+<strong>Mock 2026 Q2(d):</strong> &ldquo;Define the stationary recursive competitive equilibrium.&rdquo;
+</div>
+<p>A SRCE is \(\{n(\cdot), \chi(\cdot), V(\cdot), V^e, p, r, c, l, m, \lambda, T\}\) such that:</p>
+<ol>
+    <li><strong>Incumbent optimality:</strong> \(n(z,n_0;p)\) and \(\chi(z,n_0;p)\) solve the Bellman.</li>
+    <li><strong>Free entry:</strong> \(V^e(p) = 0\).</li>
+    <li><strong>Household optimality:</strong> \(r = 1/\beta-1\); \(u'(c) = Ap\).</li>
+    <li><strong>Goods market clearing:</strong> \(D(p) = \int zf(n)\,\lambda(dz,dn_0)\).</li>
+    <li><strong>Labour market clearing:</strong> \(l = \int n(z,n_0)\,\lambda(dz,dn_0)\).</li>
+    <li><strong>Stationarity:</strong> \(\lambda(z,n_0)\) is a fixed point of the law of motion.</li>
+    <li><strong>Government budget:</strong> \(T\) = aggregate firing tax revenue (lump-sum rebated).</li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>RECIPE: Describe the algorithm (Mock Q2e) <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<div class="exam-warning">
+<strong>Mock 2026 Q2(e):</strong> &ldquo;Explain in details how you would compute this equilibrium in the computer.&rdquo;
+</div>
+<ol>
+    <li><strong>Fix prices from household:</strong> Set \(w=1\) (numeraire), \(r = 1/\beta - 1\).</li>
+    <li><strong>Guess \(p^0\).</strong></li>
+    <li><strong>VFI:</strong> Discretize \((z,n_0)\) on a grid.
+        <ul>
+            <li>Approximate \(\Gamma(z'|z)\) via Tauchen method.</li>
+            <li>For each \((z,n_0)\): solve \(\max_n\{\text{profit}-\text{firing cost}\}\), compute \(\pi\).</li>
+            <li>Iterate: \(V^{j+1}(z,n_0) = \pi(z,n_0) + \frac{1}{1+r}\max\{\int V^j(z',n)\Gamma(dz'|z),\;-\tau n\}\).</li>
+            <li>Convergence: \(\|V^{j+1}-V^j\|_\infty < \epsilon\). Extract \(n(\cdot)\), \(\chi(\cdot)\).</li>
+        </ul></li>
+    <li><strong>Outer loop (free entry):</strong> Check \(\frac{1}{1+r}\int V(z',0;p)G(dz') = \kappa\). If too high, raise \(p\); if too low, lower \(p\). Use bisection. Repeat 2&ndash;4.</li>
+    <li><strong>Guess entry mass \(m^0\).</strong> Iterate the 2D law of motion:
+        \(\lambda^{j+1}(z',n') = \int \mathbf{1}\{n'=n(z,n_0)\}(1-\chi)\Gamma(z'|z)\lambda^j(dz,dn_0) + m\,g(z')\mathbf{1}\{n'=0\}\)
+        until convergence.</li>
+    <li><strong>Inner loop (market clearing):</strong> Check goods and labour market clearing. Adjust \(m\). Repeat 5&ndash;6.</li>
+    <li>Compute aggregates: \(c = 1/(Ap)\), output, welfare, \(T\).</li>
+</ol>
+<p class="note">Three nested loops: VFI (innermost), free entry on \(p\) (middle), market clearing on \(m\) (outermost). Monotonicity guarantees convergence under bisection.</p>
+</div>
+</details>
+
+<details>
+<summary>RECIPE: KT three firm types + thresholds (2022&ndash;23 Q1b) <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<div class="exam-warning">
+<strong>2022&ndash;23 Q1(b):</strong> &ldquo;Derive the cash-on-hand thresholds that distinguish the three types of firms.&rdquo;
+</div>
+<ol>
+    <li>Define frictionless optimal capital \(k^{*\prime}(z)\) from FOC: \(\beta(1-v)\E[\pi_{k'}(k^{*\prime},z')] + \beta(1-\delta) = 1\).</li>
+    <li><strong>Unconstrained</strong> (\(m \ge \bar{m}\)): can achieve \(k^{*\prime}\) with slack constraint and \(d > 0\).
+        \(\bar{m}(z) = k^{*\prime}(z) - qb^{*\prime}(z)\).</li>
+    <li><strong>Potentially constrained</strong> (\(\underline{m} \le m < \bar{m}\)): achieves \(k^{*\prime}\) by setting \(d=0\) and borrowing \(b' = (k^{*\prime}-m)/q < \theta k^{*\prime}\).
+        \(\underline{m}(z) = (1-q\theta)k^{*\prime}(z)\).</li>
+    <li><strong>Currently constrained</strong> (\(m < \underline{m}\)): \(d=0\), \(b'=\theta k'\). Budget gives \(k' = m/(1-q\theta)\).</li>
+    <li>Key insight: potentially constrained firms invest optimally <em>today</em> but save everything (precautionary motive for future constraints).</li>
+</ol>
+</div>
+</details>
+
+<details>
+<summary>RECIPE: Labour-output ratio independent of \(\theta\) (2022&ndash;23 Q1c) <span class="tag exam">Exam</span></summary>
+<div class="answer">
+<div class="exam-warning">
+<strong>2022&ndash;23 Q1(c):</strong> &ldquo;Show that the labour output ratio does not depend on \(\theta\).&rdquo;
+</div>
+<ol>
+    <li>\(y = e^z[k^\alpha h^{1-\alpha}]^\eta\). FOC on \(h\): \(\eta(1-\alpha)y/h = w\).</li>
+    <li>Therefore \(h/y = \eta(1-\alpha)/w\).</li>
+    <li>This depends only on \(w\) and parameters &mdash; not on \(k\), \(z\), or \(\theta\).</li>
+    <li>Financial frictions affect the <em>level</em> of \(k\) and \(y\), but not \(h/y\), because labour is unconstrained.</li>
+</ol>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- ██████████████████████████████████████████ -->
+<!--         CROSS-MODEL COMPARISONS           -->
+<!-- ██████████████████████████████████████████ -->
+<div class="model-group meta">
+<h2>Cross-Model Comparisons</h2>
+<div class="model-body">
+
+<details>
+<summary>What are the state variables for the firm in each model? <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<table class="comp">
+    <tr><td><strong>Lucas (1978)</strong></td><td>\(z\) only (static)</td></tr>
+    <tr><td><strong>Hopenhayn (1992)</strong></td><td>\(z\) (dynamic via Markov)</td></tr>
+    <tr><td><strong>H&amp;R (1993)</strong></td><td>\((z,\, n_0)\) &mdash; firing costs make past employment a state</td></tr>
+    <tr><td><strong>Khan&ndash;Thomas (2013)</strong></td><td>\((m,\, z)\) or \((k,b,z)\) &mdash; net worth matters</td></tr>
+    <tr><td><strong>Klette&ndash;Kortum (2004)</strong></td><td>\(n\) &mdash; number of product lines (continuous time)</td></tr>
+</table>
+</div>
+</details>
+
+<details>
+<summary>What pins down the equilibrium price in each model? <span class="tag eq">Equil</span></summary>
+<div class="answer">
+<table class="comp">
+    <tr><td><strong>Lucas (1978)</strong></td><td>Labour market clearing pins down \(w\)</td></tr>
+    <tr><td><strong>Hopenhayn (1992)</strong></td><td>Free entry \(V^e(p)=0\) pins down \(p\)</td></tr>
+    <tr><td><strong>H&amp;R (1993)</strong></td><td>Free entry pins down \(p\); Euler pins down \(r\)</td></tr>
+    <tr><td><strong>Khan&ndash;Thomas (2013)</strong></td><td>Free entry pins down \(w\); Euler gives \(q=\beta\)</td></tr>
+    <tr><td><strong>Klette&ndash;Kortum (2004)</strong></td><td>Free entry \(v = \omega\psi\) pins down \(\omega\); Euler gives \(r=\rho\)</td></tr>
+</table>
+</div>
+</details>
+
+<details>
+<summary>Why are young firms small in each model? <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<table class="comp">
+    <tr><td><strong>Lucas</strong></td><td>N/A (static &mdash; no age)</td></tr>
+    <tr><td><strong>Hopenhayn</strong></td><td>Drew low \(z\) upon entry (unproductive)</td></tr>
+    <tr><td><strong>H&amp;R</strong></td><td>Same as Hopenhayn + start with \(n_0=0\)</td></tr>
+    <tr><td><strong>Khan&ndash;Thomas</strong></td><td>Have low \(m\) (underfunded, even if productive)</td></tr>
+    <tr><td><strong>Klette&ndash;Kortum</strong></td><td>Enter with \(n=1\) (one product line); grow by adding lines</td></tr>
+</table>
+</div>
+</details>
+
+<details>
+<summary>What is the source of misallocation in each model? <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<table class="comp">
+    <tr><td><strong>Lucas</strong></td><td>None (static, efficient allocation given DRS)</td></tr>
+    <tr><td><strong>Hopenhayn</strong></td><td>None in baseline; with firing costs (H&amp;R): selection distortion</td></tr>
+    <tr><td><strong>H&amp;R</strong></td><td><em>Selection:</em> bad firms survive because exiting is costly</td></tr>
+    <tr><td><strong>Khan&ndash;Thomas</strong></td><td><em>Financial:</em> good firms can't grow because they lack collateral</td></tr>
+    <tr><td><strong>Klette&ndash;Kortum</strong></td><td>None &mdash; all firms equally efficient conditional on \(n\)</td></tr>
+</table>
+</div>
+</details>
+
+<details>
+<summary>What type of exit does each model have? <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<table class="comp">
+    <tr><td><strong>Lucas</strong></td><td>No exit (static)</td></tr>
+    <tr><td><strong>Hopenhayn</strong></td><td>Endogenous &mdash; cutoff \(z^*(p)\)</td></tr>
+    <tr><td><strong>H&amp;R</strong></td><td>Endogenous &mdash; cutoff depends on \((z, n_0)\), exit costs \(\tau n_0\)</td></tr>
+    <tr><td><strong>Khan&ndash;Thomas</strong></td><td>Exogenous &mdash; constant rate \(v\)</td></tr>
+    <tr><td><strong>Klette&ndash;Kortum</strong></td><td>Mechanical &mdash; exit when \(n=0\) (all lines lost to creative destruction)</td></tr>
+</table>
+</div>
+</details>
+
+<details>
+<summary>What does the algorithm look like across all models? <span class="tag algo">Algo</span></summary>
+<div class="answer">
+<p>All stationary models share the same skeleton:</p>
+<ol>
+    <li><strong>Outer loop:</strong> iterate on a price until free entry holds.
+        <ul>
+            <li>Hopenhayn/H&amp;R: iterate on product price \(p\)</li>
+            <li>Khan&ndash;Thomas: iterate on wage \(w\)</li>
+        </ul>
+    </li>
+    <li><strong>Inside:</strong> solve the Bellman equation by VFI to get value &amp; policy functions.</li>
+    <li><strong>Inner loop:</strong> iterate on entry mass \(m\) until market clearing holds.</li>
+    <li>Compute the stationary distribution \(\lambda\) or \(\mu\) as a fixed point.</li>
+</ol>
+<p><strong>Klette&ndash;Kortum is different:</strong> BGP solved analytically. System of equations in \((v, \omega, x^*, x_E, \mu)\). No VFI needed.</p>
+<p class="note">Key differences: state space size (\(z\) vs \((z,n_0)\) vs \((m,z)\)) and which constraints must be respected during VFI.</p>
+</div>
+</details>
+
+<details>
+<summary>Master comparison table <span class="tag intuition">Intuition</span></summary>
+<div class="answer">
+<table class="comp">
+<thead><tr><th></th><th>Lucas</th><th>Hopenhayn</th><th>H&amp;R</th><th>KT</th><th>KK</th></tr></thead>
+<tbody>
+<tr><td>Time</td><td>Static</td><td>Discrete</td><td>Discrete</td><td>Discrete</td><td>Continuous</td></tr>
+<tr><td>Entry/exit</td><td>No</td><td>Endogenous</td><td>Endogenous</td><td>Exogenous</td><td>Mechanical</td></tr>
+<tr><td>Friction</td><td>&mdash;</td><td>&mdash;</td><td>Firing costs</td><td>Collateral</td><td>&mdash;</td></tr>
+<tr><td>Misallocation</td><td>None</td><td>None</td><td>Selection</td><td>Financial</td><td>None</td></tr>
+<tr><td>Growth</td><td>No</td><td>No</td><td>No</td><td>No</td><td>Endogenous</td></tr>
+<tr><td>Household</td><td>Implicit</td><td>No</td><td>Yes</td><td>Implicit</td><td>Yes</td></tr>
+<tr><td>Solution</td><td>Closed form</td><td>VFI</td><td>VFI (2D)</td><td>VFI (2D)</td><td>Analytical</td></tr>
+</tbody>
+</table>
+<details>
+<summary>Universal Fill-in-the-Blank Templates <span class="tag core">Core</span></summary>
+<div class="answer">
+
+<div class="blank">
+<strong>Universal Firm Bellman Template:</strong><br>
+V(state) = max_{choice} { current flow (revenue &minus; costs) + &beta; &middot; E[continuation | state&prime; rule] }<br>
+<em>Adapt:</em> state = (z,k) or (z,n) or (z,n0) or (m,z); choice = n&prime;, k&prime;, exit, or x; continuation = V(z&prime;,k&prime;) or max{V(z&prime;), exit value}. In H&amp;R the exit value is &minus;&tau;n (not zero). In KT add constraints d&ge;0 and b&prime;&le;&theta;k&prime;.
+</div>
+
+<div class="blank">
+<strong>Free Entry Template:</strong><br>
+&int; V(z) dF(z) = c_e &nbsp;&rArr;&nbsp; expected value of drawing productivity = sunk entry cost<br>
+<em>Adapt:</em> V(z) is the value function for a new entrant; F(z) is the initial draw distribution; c_e is entry cost. In Hopenhayn/H&amp;R this pins down p. In KT this pins down w. In KK: V(1) = &psi;w pins down &omega;.
+</div>
+
+<div class="blank">
+<strong>Exit/Selection Template:</strong><br>
+Exit if V(z) &lt; V_exit &nbsp;&rArr;&nbsp; firm exits when continuation value falls below outside option<br>
+<em>Adapt:</em> V_exit = 0 (Hopenhayn), V_exit = &minus;&tau;n0 including firing costs (H&amp;R), exogenous at rate v (Khan-Thomas), or mechanical when n=0 (Klette-Kortum).
+</div>
+
+<div class="blank">
+<strong>Stationary Distribution Template:</strong><br>
+&lambda;&prime;(state&prime;) = [survivors who transition to state&prime;] + [entrants who draw state&prime;]<br>
+<em>Adapt:</em> Survivors = &int; &Gamma;(state&prime;|state)&middot;(1&minus;&chi;(state))&middot;&lambda;(state). Entrants = m&middot;g(state&prime;). State is z (Hopenhayn), (z,n0) for H&amp;R, (m,z) for KT. Stationarity means &lambda; is a fixed point of this mapping.
+</div>
+
+<div class="blank">
+<strong>Market Clearing Template:</strong><br>
+Demand(price) = &int; output(state) d&lambda;(state) &nbsp;&nbsp;[goods]<br>
+Labour supply = &int; n(state) d&lambda;(state) + m&middot;E[n_entrant] &nbsp;&nbsp;[labour]<br>
+<em>Adapt:</em> In Hopenhayn: D(p) = aggregate output. In H&amp;R: add labour for firing tax. In KT: labour supply = L_bar, clearing pins down entry mass. In KK: 1 = production workers + incumbent R&amp;D + entrant R&amp;D.
+</div>
+
+<div class="blank">
+<strong>Algorithm Skeleton (any stationary model):</strong><br>
+1. Fix household-determined prices (r=1/&beta;&minus;1, or q=&beta;).<br>
+2. Outer loop: guess the free-entry price (p or w). Solve Bellman by VFI &rarr; get V, policies. Check free-entry condition. Adjust price by bisection.<br>
+3. Inner loop: guess entry mass m. Iterate law of motion &rarr; get &lambda;. Check market clearing. Adjust m.<br>
+<em>Adapt:</em> KK is special — solved analytically on BGP. No VFI needed; solve system of equations in (v, &omega;, x*, x_E, &mu;).
+</div>
+
+</div>
+</details>
+
+</div>
+</div>
+
+<footer>
+    R201 Advanced Macroeconomics II &mdash; Lectures 4&ndash;6 Cheat Sheet
+</footer>
+
+</div>
+</body>
+</html>
