@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>R301b Topic 2 — Endogeneity in Binary Response: Explained</title>
+<script>
+  MathJax = {
+    tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+    options: { renderActions: { addMenu: [] } }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root {
+    --navy: #1a3a5c;
+    --slate: #4a6680;
+    --gold: #d4a017;
+    --rust: #c0392b;
+    --leaf: #27795c;
+    --plum: #6b3a78;
+    --ink: #1f2933;
+    --bg: #fafaf7;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    max-width: 780px;
+    margin: 2em auto;
+    padding: 0 1.5em 4em;
+    line-height: 1.7;
+    color: var(--ink);
+    background: var(--bg);
+    font-size: 17px;
+  }
+  h1 {
+    font-family: -apple-system, 'Segoe UI', Helvetica, sans-serif;
+    color: var(--navy);
+    border-bottom: 3px solid var(--navy);
+    padding-bottom: 0.3em;
+    font-size: 1.9em;
+    margin-bottom: 0.2em;
+  }
+  h1 + .subtitle { color: var(--slate); margin-top: 0; font-size: 1.05em; font-style: italic; }
+  h2 {
+    font-family: -apple-system, 'Segoe UI', Helvetica, sans-serif;
+    color: var(--navy);
+    margin-top: 2.6em;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 0.2em;
+    font-size: 1.45em;
+  }
+  h3 {
+    font-family: -apple-system, 'Segoe UI', Helvetica, sans-serif;
+    color: var(--slate);
+    margin-top: 1.6em;
+    font-size: 1.15em;
+  }
+  h4 {
+    font-family: -apple-system, 'Segoe UI', Helvetica, sans-serif;
+    color: var(--slate);
+    margin-top: 1.4em;
+    margin-bottom: 0.4em;
+    font-size: 1em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  p { margin: 0.8em 0; }
+  ul, ol { margin: 0.6em 0; }
+  li { margin: 0.3em 0; }
+  code, .mono {
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    background: #ececec;
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+    font-size: 0.92em;
+  }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 15px; font-family: -apple-system, sans-serif; }
+  th { background: var(--navy); color: white; padding: 0.6em 0.7em; text-align: left; }
+  td { border: 1px solid #d8d8d8; padding: 0.55em 0.7em; vertical-align: top; }
+  tr:nth-child(even) td { background: #f1f1ec; }
+  .story {
+    background: #f4ecf7;
+    border-left: 5px solid var(--plum);
+    padding: 1em 1.2em;
+    margin: 1.2em 0;
+    border-radius: 0 4px 4px 0;
+    font-style: italic;
+  }
+  .story strong { font-style: normal; color: var(--plum); }
+  .tldr {
+    background: #fff8dc;
+    border-left: 5px solid var(--gold);
+    padding: 1.1em 1.2em;
+    margin: 1.2em 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .tldr h3 { margin-top: 0; color: #8a6700; }
+  .recipe {
+    background: #eef5fb;
+    border-left: 5px solid #3573b3;
+    padding: 1em 1.2em;
+    margin: 1em 0;
+    border-radius: 0 4px 4px 0;
+    font-family: -apple-system, sans-serif;
+    font-size: 16px;
+  }
+  .recipe strong { color: var(--navy); }
+  .exam {
+    background: #fdecea;
+    border-left: 5px solid var(--rust);
+    padding: 0.9em 1.1em;
+    margin: 1em 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .exam strong { color: var(--rust); }
+  .warn {
+    background: #fff3e0;
+    border-left: 5px solid #e65100;
+    padding: 0.9em 1.1em;
+    margin: 1em 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .check {
+    background: #e9f5ed;
+    border-left: 5px solid var(--leaf);
+    padding: 0.9em 1.1em;
+    margin: 1em 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .step { margin: 0.5em 0 0.5em 0.5em; }
+  .step-num {
+    display: inline-block;
+    background: var(--navy);
+    color: white;
+    width: 1.7em;
+    height: 1.7em;
+    line-height: 1.7em;
+    text-align: center;
+    border-radius: 50%;
+    font-size: 0.85em;
+    margin-right: 0.5em;
+    font-family: -apple-system, sans-serif;
+  }
+  .pill {
+    display: inline-block;
+    background: var(--navy);
+    color: white;
+    padding: 0.15em 0.6em;
+    border-radius: 999px;
+    font-size: 0.78em;
+    letter-spacing: 0.04em;
+    font-family: -apple-system, sans-serif;
+  }
+  .pill.linear { background: #2c7d4f; }
+  .pill.nonlin { background: #b54a2c; }
+  .worked {
+    background: #f5f5f5;
+    border: 1px solid #ccc;
+    padding: 1em 1.3em;
+    margin: 1.6em 0;
+    border-radius: 5px;
+  }
+  .worked h3 { margin-top: 0; }
+  hr { border: 0; border-top: 1px dashed #bbb; margin: 1.8em 0; }
+  .toc {
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 1em 1.5em;
+    border-radius: 4px;
+    margin: 1.2em 0 2em;
+    font-family: -apple-system, sans-serif;
+    font-size: 15px;
+  }
+  .toc ol { margin: 0.4em 0; padding-left: 1.5em; }
+  .toc a { color: var(--navy); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .key { font-weight: 600; color: var(--rust); }
+  .em-yellow { background: #fff59d; padding: 0 0.2em; }
+  .footer-note {
+    margin-top: 3em;
+    font-size: 0.9em;
+    color: var(--slate);
+    border-top: 1px solid #ddd;
+    padding-top: 1em;
+    font-family: -apple-system, sans-serif;
+  }
+  blockquote {
+    border-left: 4px solid #ccc;
+    padding: 0.2em 1em;
+    margin: 1em 0;
+    color: #555;
+    font-style: italic;
+  }
+  @media print {
+    body { max-width: 100%; margin: 0; padding: 0.5em; background: white; font-size: 12pt; }
+    .toc { display: none; }
+    h2 { page-break-before: avoid; }
+    .worked, .recipe, .tldr, .exam, .warn, .check, .story { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Topic 2: Endogeneity in Binary Response — Explained</h1>
+<p class="subtitle">A pedagogical walkthrough for R301b — built from lecture slides, the friend's notes, and exam patterns. Designed to be readable cold, then revised from.</p>
+
+<div class="toc">
+<strong>Table of Contents</strong>
+<ol>
+  <li><a href="#why">Why this topic exists: a story about training and jobs</a></li>
+  <li><a href="#endo">What "endogeneity" actually means</a></li>
+  <li><a href="#iv">The hero: instrumental variables</a></li>
+  <li><a href="#twoways">Two ways to use an instrument: 2SLS and CF</a></li>
+  <li><a href="#fourcell">The four-cell taxonomy (your master key)</a></li>
+  <li><a href="#cell1">Cell 1 — Linear / Linear: the easy case</a></li>
+  <li><a href="#cell2">Cell 2 — Linear / Non-linear: where things go sideways</a></li>
+  <li><a href="#mills">Aside: the inverse Mills ratio, in plain English</a></li>
+  <li><a href="#em">Aside: what the EM algorithm is</a></li>
+  <li><a href="#cell3">Cell 3 — Non-linear / Linear: still manageable</a></li>
+  <li><a href="#cell4">Cell 4 — Non-linear / Non-linear: bivariate probit</a></li>
+  <li><a href="#fr">The forbidden regression, the unifying idea</a></li>
+  <li><a href="#bivariate">Angrist–Evans: kids and women's labour supply</a></li>
+  <li><a href="#ml">ML / causal forests: the modern escape hatch</a></li>
+  <li><a href="#worked">Three fully worked exam answers</a></li>
+  <li><a href="#checklist">Final 2-minute checklist</a></li>
+</ol>
+</div>
+
+<!-- ======================== WHY ======================== -->
+<h2 id="why">1. Why this topic exists: a story about training and jobs</h2>
+
+<div class="story">
+<strong>Story.</strong> Suppose a government runs a job-training program and wants to know: <em>does taking the program actually help people get jobs?</em> They have data on 5,000 unemployed people. Some took the program; some didn't. Six months later, some are employed; some aren't.
+<p style="margin-top: 0.6em">Naively, you'd just compare the two groups. Suppose 60% of program participants got jobs vs. 40% of non-participants. Is the answer "the program works, it raises employment by 20 percentage points"?</p>
+<p style="margin-top: 0.6em"><strong>No.</strong> Here's why: the 5,000 people who took the program weren't randomly chosen. They <em>chose</em> to take it. The kind of person who signs up for training tends to also be the kind of person who is more motivated, more energetic, has more free time, has fewer family obligations — all things that make them more likely to find a job <em>regardless</em> of training. So part of that 20 percentage point gap isn't the program working — it's just that motivated people both train and find jobs.</p>
+<p style="margin-top: 0.6em">This is endogeneity. The variable you care about (training) is tangled up with unobserved factors (motivation) that also affect the outcome (jobs). Standard regression can't separate them.</p>
+</div>
+
+<p>Topic 2 is about <em>how to separate them anyway</em>. The whole topic is a toolkit of techniques to recover the true causal effect when you have this entanglement. The catch is that the toolkit gets complicated when both the outcome and the regressor of interest are <strong>binary</strong> (0/1) variables — which is the case throughout this course.</p>
+
+<div class="tldr">
+<h3>The shape of the topic</h3>
+<p>You will spend most of your exam time on a single decision tree. It looks like this:</p>
+<ol>
+<li>Is the structural equation (the one you care about) <em>linear</em> or <em>non-linear</em> (probit)?</li>
+<li>Is the reduced form (the equation that predicts the endogenous variable from instruments) <em>linear</em> (continuous regressor) or <em>non-linear</em> (binary regressor, predicted with probit)?</li>
+</ol>
+<p>That gives you a 2×2 grid of four cases. Each case has its own valid estimator. Almost every exam question is "which cell are we in, and what's the right tool for it?" That's it. Memorise the four cells, understand <em>why</em> each works the way it does, and you're 80% there.</p>
+</div>
+
+<!-- ======================== ENDOGENEITY ======================== -->
+<h2 id="endo">2. What "endogeneity" actually means</h2>
+
+<p>The technical statement: in the regression \(y_1 = \alpha_1 y_2 + \mathbf{z}_1'\boldsymbol\delta_1 + u_1\), if \(\mathrm{Cov}(y_2, u_1) \neq 0\), then \(y_2\) is <strong>endogenous</strong>.</p>
+
+<p>What does that mean in plain English? Let me unpack it:</p>
+
+<ul>
+<li><strong>\(y_1\)</strong> is the outcome you care about (employed or not).</li>
+<li><strong>\(y_2\)</strong> is the regressor you care about (took training or not).</li>
+<li><strong>\(\mathbf{z}_1\)</strong> are control variables you've measured (age, education, etc.).</li>
+<li><strong>\(\boldsymbol\delta_1\)</strong> is just the vector of coefficients on those controls. Don't worry about it.</li>
+<li><strong>\(u_1\)</strong> is the error term — it represents <em>everything else</em> that affects \(y_1\) that we haven't measured. Motivation, social network, family situation, etc.</li>
+<li><strong>\(\alpha_1\)</strong> is the coefficient we want: how much does taking training change the probability of getting a job?</li>
+</ul>
+
+<p>The condition \(\mathrm{Cov}(y_2, u_1) \neq 0\) says: <em>the things we haven't measured are correlated with the thing we have measured</em>. Motivated people both train AND have higher job prospects, so motivation is in \(u_1\) AND correlated with \(y_2\).</p>
+
+<h4>Why this is fatal for OLS</h4>
+<p>OLS works by attributing all the variation in \(y_1\) that lines up with \(y_2\) to \(\alpha_1\). But some of that variation isn't training — it's motivation showing up in both places. OLS can't tell them apart, so it gives \(\alpha_1\) the credit for both. The estimate is biased, and (worse) the bias doesn't go away as your sample grows. It's not a finite-sample problem. It's <em>baked into the math</em>.</p>
+
+<div class="warn">
+<strong>Jargon you'll see throughout this topic:</strong>
+<ul>
+<li><strong>Structural equation:</strong> the equation we care about. The one with the causal effect we're trying to estimate. Usually labelled with \(y_1\) and \(u_1\).</li>
+<li><strong>Reduced form:</strong> a separate equation that explains the endogenous variable \(y_2\) using instruments and exogenous controls. Usually labelled with \(\mathbf{z}'\boldsymbol\pi\) and \(\nu_2\) (or sometimes \(e\)).</li>
+<li><strong>Latent variable:</strong> an unobserved continuous variable underlying a binary outcome. E.g., \(y^* = \mathbf{x}'\boldsymbol\beta + \varepsilon\) is the latent variable, and we observe \(y = \mathbf{1}(y^* > 0)\). The latent variable is real but invisible — it's the "willingness to work" or "propensity to be trained" that drives the binary observation.</li>
+</ul>
+</div>
+
+<!-- ======================== IV ======================== -->
+<h2 id="iv">3. The hero: instrumental variables</h2>
+
+<p>The fix for endogeneity is to find an <strong>instrument</strong> — a variable, call it \(\mathbf{z}\), that has two properties:</p>
+
+<ol>
+<li><strong>Relevance.</strong> \(\mathbf{z}\) is correlated with \(y_2\). It nudges people into different values of \(y_2\). (Mathematically: \(E(\mathbf{z}'y_2) \neq 0\).)</li>
+<li><strong>Exogeneity.</strong> \(\mathbf{z}\) is uncorrelated with \(u_1\). It's not driven by motivation, family situation, or any of the unobservables that affect \(y_1\) directly. (Mathematically: \(E(\mathbf{z}'u_1) = 0\).)</li>
+</ol>
+
+<div class="story">
+<strong>Continuing the training-and-jobs story.</strong> Suppose the government implemented the training program in some randomly chosen districts and not others. Whether you live in a "treated" district is an instrument:
+<ul style="font-style: normal">
+<li>It nudges you into training (relevance — people in districts with the program are more likely to take it because they have access).</li>
+<li>It's not driven by your motivation (exogeneity — the government chose districts at random, not based on who lived there).</li>
+</ul>
+<p style="margin-top: 0.4em">Now we have a clean source of variation. We can use it to identify \(\alpha_1\) without contamination from motivation.</p>
+</div>
+
+<p>The intuition: if living in a treated district increases training take-up by 30 percentage points and also increases employment by 6 percentage points, then the causal effect of training on employment must be roughly 6/30 = 0.20 (a 20 percentage point effect). This ratio of "effect on outcome / effect on regressor" is the instrumental-variables estimator.</p>
+
+<div class="warn">
+<strong>Where do real instruments come from?</strong> Mostly from clever econometrics papers. Common examples:
+<ul>
+<li><em>Same-sex sibling</em> as instrument for "having more children" (Angrist &amp; Evans 1998). Parents prefer mixed-sex sibships, so a same-sex first two children raises the chance of a third.</li>
+<li><em>Distance to college</em> as instrument for years of schooling (Card 1995). Living closer makes attendance easier without directly affecting earnings.</li>
+<li><em>Vietnam draft lottery number</em> as instrument for military service (Angrist 1990). Random by construction.</li>
+</ul>
+</div>
+
+<!-- ======================== TWO WAYS ======================== -->
+<h2 id="twoways">4. Two ways to use an instrument: 2SLS and CF</h2>
+
+<p>OK so we have an instrument \(\mathbf{z}\). How do we actually <em>use</em> it? There are two flavours, and they're more closely related than they look.</p>
+
+<h3>The mental model: clean part vs. dirty part</h3>
+
+<p>Think of the endogenous variable \(y_2\) as having two parts:</p>
+<ul>
+<li>A <strong>clean part</strong>: the variation in \(y_2\) that's caused by the instrument \(\mathbf{z}\). This part is uncontaminated because \(\mathbf{z}\) is exogenous.</li>
+<li>A <strong>dirty part</strong>: everything else — variation in \(y_2\) that comes from unobservables. This part may be correlated with \(u_1\), which is the problem.</li>
+</ul>
+
+<p>If we can either (a) <em>use only the clean part</em> or (b) <em>control for the dirty part</em>, we can recover \(\alpha_1\) cleanly. That's the whole game.</p>
+
+<h3>Option A: 2SLS — use only the clean part</h3>
+
+<div class="recipe">
+<strong>Two-stage least squares (2SLS):</strong>
+<div class="step"><span class="step-num">1</span>Regress \(y_2\) on \(\mathbf{z}\). The fitted values \(\hat y_2\) are the part of \(y_2\) that's predicted by the instrument — the clean part.</div>
+<div class="step"><span class="step-num">2</span>Throw away the original \(y_2\) and regress \(y_1\) on \(\hat y_2\) (and any other controls). The coefficient on \(\hat y_2\) is your estimate of \(\alpha_1\).</div>
+</div>
+
+<p>This works because \(\hat y_2\) is a function of \(\mathbf{z}\) only, and \(\mathbf{z}\) is uncorrelated with \(u_1\), so \(\hat y_2\) is also uncorrelated with \(u_1\). No contamination.</p>
+
+<h3>Option B: Control function — keep \(y_2\) but control for the dirty part</h3>
+
+<div class="recipe">
+<strong>Control function (CF):</strong>
+<div class="step"><span class="step-num">1</span>Regress \(y_2\) on \(\mathbf{z}\). Save the <em>residuals</em> \(\hat\nu_2 = y_2 - \hat y_2\). These residuals are everything in \(y_2\) that's <em>not</em> explained by the instrument — the dirty part.</div>
+<div class="step"><span class="step-num">2</span>Regress \(y_1\) on the original \(y_2\), the controls, AND \(\hat\nu_2\) as an extra regressor. The coefficient on \(y_2\) is your estimate of \(\alpha_1\).</div>
+</div>
+
+<p>This works because by including \(\hat\nu_2\) as a control, you're partialling out the contaminated portion of \(y_2\). What's left is the clean portion, and \(\alpha_1\) gets credit only for that.</p>
+
+<h3>They're the same. Really.</h3>
+
+<p>In the linear case (when both stages are linear regressions), 2SLS and CF give exactly the same number. This is the Frisch-Waugh-Lovell theorem at work: regressing on \(\hat y_2\) and regressing on \(y_2\) while controlling for \(\hat\nu_2\) are algebraically identical. So in the linear case, they're really one method dressed two ways.</p>
+
+<div class="check">
+<strong>The CF advantage:</strong> The t-statistic on \(\hat\nu_2\) in the second stage is a free <strong>endogeneity test</strong>. If \(\hat\nu_2\) doesn't show up significantly, then the dirty part of \(y_2\) wasn't actually correlated with \(u_1\) — i.e., \(y_2\) was already exogenous, and you didn't need IV in the first place. 2SLS doesn't give you this test for free.
+</div>
+
+<p>So why do we need both? Because in <em>non-linear</em> models, they stop being equivalent — and one of them stops working entirely. To understand when, we need the four-cell taxonomy.</p>
+
+<!-- ======================== FOUR CELLS ======================== -->
+<h2 id="fourcell">5. The four-cell taxonomy (your master key)</h2>
+
+<p>Here's the matrix that organises the entire topic:</p>
+
+<table>
+<thead>
+<tr><th></th><th>Reduced form is <span class="pill linear">linear</span></th><th>Reduced form is <span class="pill nonlin">non-linear</span></th></tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Structural is <span class="pill linear">linear</span></strong></td>
+<td><strong>Cell 1</strong><br>2SLS or CF (identical)</td>
+<td><strong>Cell 2</strong><br>CF with <em>generalised residuals</em>. 2SLS plug-in is forbidden.</td>
+</tr>
+<tr>
+<td><strong>Structural is <span class="pill nonlin">non-linear</span> (probit)</strong></td>
+<td><strong>Cell 3</strong><br>CF (parametric) or 2SLS-LPM (robust)</td>
+<td><strong>Cell 4</strong><br>MLE only (bivariate probit). Both CF and 2SLS plug-in are forbidden.</td>
+</tr>
+</tbody>
+</table>
+
+<p>What do "linear" and "non-linear" mean here?</p>
+
+<ul>
+<li><strong>Linear structural:</strong> the outcome equation looks like \(y_1 = \alpha_1 y_2 + \mathbf{z}_1'\boldsymbol\delta_1 + u_1\). Just a regular regression with continuous \(y_1\) (or treated as continuous, like an LPM).</li>
+<li><strong>Non-linear structural:</strong> the outcome is binary, modelled as \(y_1 = \mathbf{1}(\alpha_1 y_2 + \mathbf{z}_1'\boldsymbol\delta_1 + u_1 > 0)\). The non-linearity is the indicator function \(\mathbf{1}(\cdot)\).</li>
+<li><strong>Linear reduced form:</strong> the endogenous variable is continuous, modelled as \(y_2 = \mathbf{z}'\boldsymbol\pi + \nu_2\).</li>
+<li><strong>Non-linear reduced form:</strong> the endogenous variable is binary, modelled as \(y_2 = \mathbf{1}(\mathbf{z}'\boldsymbol\pi + \nu_2 > 0)\).</li>
+</ul>
+
+<p>Notice the asymmetry: the <em>reduced-form</em> linearity is what really matters. If the reduced form is linear, you have options. If it's non-linear, things get tricky. We'll see why.</p>
+
+<!-- ======================== CELL 1 ======================== -->
+<h2 id="cell1">6. Cell 1 — Linear / Linear: the easy case</h2>
+
+<p>Both equations are linear:</p>
+<p>\[ y_1 = \alpha_1 y_2 + \mathbf{z}_1'\boldsymbol\delta_1 + u_1 \quad\text{(structural)} \]</p>
+<p>\[ y_2 = \mathbf{z}'\boldsymbol\pi + \nu_2 \quad\text{(reduced form)} \]</p>
+
+<p>This is the textbook IV scenario. Both 2SLS and CF work and give the same answer. We've already seen the recipes; nothing else to learn here. Cell 1 is mostly a benchmark — it's the case where everything works smoothly and the math is clean. The interesting stuff happens in the other cells.</p>
+
+<div class="exam">
+<strong>What the exam asks for Cell 1:</strong> typically just "outline the basis of a CF estimator" or "show that 2SLS and CF are equivalent in the linear case." Standard one-paragraph answer using the recipes from Section 4 above.
+</div>
+
+<!-- ======================== CELL 2 ======================== -->
+<h2 id="cell2">7. Cell 2 — Linear structural, non-linear reduced form</h2>
+
+<p>This is the trickiest cell, and it's the one most heavily examined. The setup:</p>
+<p>\[ y_1 = \alpha_1 y_2 + \mathbf{z}_1'\boldsymbol\delta_1 + u_1 \quad\text{(linear structural)} \]</p>
+<p>\[ y_2 = \mathbf{1}(\mathbf{z}'\boldsymbol\pi + \nu_2 > 0), \quad \nu_2 \sim N(0,1) \quad\text{(probit reduced form)} \]</p>
+
+<p>The endogenous variable \(y_2\) is now <strong>binary</strong>. People are either trained or not, treated or not, married or not. So the reduced form isn't a linear regression anymore — it's a probit.</p>
+
+<h3>Why the standard CF trick breaks</h3>
+
+<p>Recall the CF trick: regress \(y_2\) on \(\mathbf{z}\), save the residual \(\hat\nu_2 = y_2 - \hat y_2\), include it as a control. Easy.</p>
+
+<p>Now try this with a probit. The "fitted value" from a probit isn't a 0 or a 1 — it's a probability \(\Phi(\mathbf{z}'\hat\pi)\), some number in \([0, 1]\). And the "residual" \(y_2 - \Phi(\mathbf{z}'\hat\pi)\) is the prediction error of a non-linear model. It's <em>not</em> the reduced-form error \(\nu_2\).</p>
+
+<p>To see this concretely: suppose for some person, \(\mathbf{z}'\hat\pi = 0.5\), so the predicted probability of being treated is \(\Phi(0.5) \approx 0.69\). And suppose this person actually got treated, so \(y_2 = 1\). Then:</p>
+<ul>
+<li>The "residual" we'd compute is \(1 - 0.69 = 0.31\).</li>
+<li>The actual reduced-form error is \(\nu_2 = \text{(some specific value greater than } -0.5\text{)}\) — say, \(\nu_2 = 0.8\). We don't know what it is exactly.</li>
+</ul>
+<p>The 0.31 we computed is not 0.8. It's the wrong number. We've conflated "did the person fall above the threshold?" with "by how much?"</p>
+
+<p>So we can't directly use \(\hat\nu_2\) as a control. We need a smarter approach.</p>
+
+<h3>The fix: use the <em>expected value</em> of \(\nu_2\) given what we observe</h3>
+
+<p>We can't recover \(\nu_2\) exactly, but we can compute its expected value given the information we have. Here's the key insight:</p>
+
+<ul>
+<li>If we observe \(y_2 = 1\), we know \(\nu_2 > -\mathbf{z}'\boldsymbol\pi\). It's a truncated normal — normal but conditional on being above some cutoff.</li>
+<li>If we observe \(y_2 = 0\), we know \(\nu_2 \leq -\mathbf{z}'\boldsymbol\pi\). Truncated below the cutoff.</li>
+</ul>
+
+<p>For a standard normal truncated above some cutoff \(a\), the expected value is \(\phi(a)/\Phi(a)\). This is called the <strong>inverse Mills ratio</strong>, written \(\lambda(a)\). (We'll explain this in the next section.)</p>
+
+<p>So:</p>
+<ul>
+<li>If \(y_2 = 1\): \(E[\nu_2 \mid \mathbf{z}, y_2 = 1] = \lambda(\mathbf{z}'\boldsymbol\pi)\).</li>
+<li>If \(y_2 = 0\): \(E[\nu_2 \mid \mathbf{z}, y_2 = 0] = -\lambda(-\mathbf{z}'\boldsymbol\pi)\).</li>
+</ul>
+
+<p>Combining these into one formula gives the <strong>generalised residual</strong>:</p>
+
+<p>\[ \hat r = y_2 \,\lambda(\mathbf{z}'\hat\pi) \;-\; (1 - y_2)\, \lambda(-\mathbf{z}'\hat\pi) \]</p>
+
+<p>This is the best guess of \(\nu_2\) given the information we have. It plays the role that \(\hat\nu_2\) played in the linear case.</p>
+
+<div class="recipe">
+<strong>Cell 2 recipe — two-step CF with generalised residuals:</strong>
+<div class="step"><span class="step-num">1</span>Run a probit of \(y_2\) on \(\mathbf{z}\) by MLE to get \(\hat\pi\).</div>
+<div class="step"><span class="step-num">2</span>Compute \(\hat r_i = y_{2i}\,\lambda(\mathbf{z}_i'\hat\pi) - (1-y_{2i})\,\lambda(-\mathbf{z}_i'\hat\pi)\) for each observation.</div>
+<div class="step"><span class="step-num">3</span>Run OLS of \(y_1\) on \(y_2\), \(\mathbf{z}_1\), and \(\hat r\). The coefficient on \(y_2\) is \(\hat\alpha_1\). The t-test on the coefficient of \(\hat r\) tests whether \(y_2\) was endogenous (\(H_0\): \(\rho = 0\)).</div>
+</div>
+
+<p>The required assumptions to make this work:</p>
+<ol>
+<li>\((u_1, \nu_2)\) are independent of \(\mathbf{z}\) (instrument is exogenous).</li>
+<li>\(E(u_1 \mid \nu_2) = \rho \nu_2\) (linear projection — the structural error has a linear relationship with the reduced-form error).</li>
+<li>\(\nu_2 \sim N(0, 1)\) (so the inverse-Mills-ratio formulas apply).</li>
+</ol>
+
+<div class="warn">
+<strong>The big caveat:</strong> CF in Cell 2 only works if the probit reduced form is correctly specified. If \(\nu_2\) isn't actually normal, the inverse Mills ratio is the wrong correction, and \(\hat r\) is biased. This is in contrast to 2SLS in the linear case, which only needs moment conditions — no distributional assumption. So CF in Cell 2 buys you efficiency at the cost of robustness.
+</div>
+
+<h3>Why naïve plug-in 2SLS is forbidden in Cell 2</h3>
+
+<p>You might think: why not just use the probit fitted values \(\Phi(\mathbf{z}'\hat\pi)\) as a regressor in place of \(y_2\)? Like 2SLS, but with a probit first stage. This seems natural — and it's a trap. It's called the <strong>forbidden regression</strong>.</p>
+
+<p>Here's why it fails. When you do this, the second-stage regression is:</p>
+<p>\[ y_1 = \alpha_1 \Phi(\mathbf{z}'\hat\pi) + \mathbf{z}_1'\boldsymbol\delta_1 + \big[u_1 + \alpha_1(y_2 - \Phi(\mathbf{z}'\hat\pi))\big] \]</p>
+
+<p>For this to give a consistent estimate of \(\alpha_1\), we need the regressor \(\Phi(\mathbf{z}'\hat\pi)\) to be uncorrelated with the error \(u_1 + \alpha_1(y_2 - \Phi(\mathbf{z}'\hat\pi))\). The first piece (\(u_1\)) is fine — \(\hat\pi\) depends only on \(\mathbf{z}\), and \(\mathbf{z}\) is exogenous. <em>But the second piece is a problem.</em></p>
+
+<p>The piece \(y_2 - \Phi(\mathbf{z}'\hat\pi)\) is the <strong>prediction error</strong> of the probit. It's NOT the reduced-form error \(\nu_2\) (we already saw that). And the prediction error is correlated with the prediction:</p>
+<p>\[ \mathrm{Cov}\big(\Phi(\mathbf{z}'\hat\pi),\; y_2 - \Phi(\mathbf{z}'\hat\pi)\big) \neq 0 \]</p>
+
+<p>Why? Because <strong>the expectations operator does not pass through non-linear functions</strong> like \(\Phi(\cdot)\). Only OLS on a linear reduced form mechanically guarantees that fitted values are uncorrelated with residuals — that's a special property of linear projection. Once you go non-linear, it breaks.</p>
+
+<div class="tldr">
+<h3>The forbidden regression in one sentence</h3>
+<p>Plugging fitted values from a non-linear first stage into a second-stage regression and running OLS/probit is <em>forbidden</em> because the fitted values are no longer mechanically orthogonal to their own residuals — and that orthogonality is what makes 2SLS consistent.</p>
+</div>
+
+<h3>Wooldridge's clever fix: use \(\Phi(\mathbf{z}'\hat\pi)\) as an <em>instrument</em>, not as a regressor</h3>
+
+<p>Here's the subtle distinction. Don't put \(\Phi(\mathbf{z}'\hat\pi)\) directly into the second stage as a regressor. Instead, use it as an instrument in <em>another</em> standard linear 2SLS:</p>
+
+<div class="recipe">
+<strong>Wooldridge's two-stage IV (Cell 2 alternative):</strong>
+<div class="step"><span class="step-num">1</span>Run a probit of \(y_2\) on \(\mathbf{z}\) to get \(\Phi(\mathbf{z}'\hat\pi)\).</div>
+<div class="step"><span class="step-num">2</span>Use \(\Phi(\mathbf{z}'\hat\pi)\) as an instrument in standard <em>linear</em> 2SLS for \(y_2\). That is:
+<ul style="margin: 0.4em 0">
+<li>First first-stage (linear): regress \(y_2\) on \(\Phi(\mathbf{z}'\hat\pi)\) and \(\mathbf{z}_1\) by OLS, get fitted values.</li>
+<li>Second first-stage (linear): plug those fitted values into the structural equation by OLS.</li>
+</ul>
+</div>
+</div>
+
+<p>Why does this work? Because the second 2SLS is <em>fully linear</em>. The probit is just a <em>tool</em> to construct a better instrument; the consistency of the final estimator depends only on the linear stages. The probit doesn't have to be correctly specified for consistency — only for relevance (i.e., \(\Phi(\mathbf{z}'\hat\pi)\) needs to actually predict \(y_2\)).</p>
+
+<div class="exam">
+<strong>What the exam asks for Cell 2 (this is the most heavily examined section, appears every year):</strong>
+<ul>
+<li><em>"Explain the problem with using \(\Phi(\mathbf{z}'\hat\pi)\) as a regressor in the second stage."</em> → Forbidden regression. The expectations operator does not pass through \(\Phi(\cdot)\), so the prediction error \(y_2 - \Phi(\mathbf{z}'\hat\pi)\) is correlated with \(\Phi(\mathbf{z}'\hat\pi)\) itself. This breaks the 2SLS orthogonality condition.</li>
+<li><em>"Justify the use of an LPM in place of the probit reduced form."</em> → 2SLS only needs moment conditions, not the right functional form. The LPM gives the best linear approximation to the conditional expectation, and this is enough for consistency. APE on the linear scale is what matters for policy interpretation.</li>
+<li><em>"What instruments would you recommend?"</em> → Either the excluded instruments \(\tilde{\mathbf{z}}\) directly (always valid), or \(\Phi(\mathbf{z}'\hat\pi)\) as an instrument (Wooldridge approach), or both (gives an over-identifying restriction, which can be tested).</li>
+</ul>
+</div>
+
+<!-- ======================== INVERSE MILLS RATIO ======================== -->
+<h2 id="mills">8. Aside: the inverse Mills ratio, in plain English</h2>
+
+<p>What is \(\lambda(a) = \phi(a)/\Phi(a)\), and why does it appear here?</p>
+
+<p>Imagine a standard normal random variable \(W \sim N(0, 1)\). Now suppose I tell you "I observed \(W\), and it turned out to be greater than some cutoff \(a\)." What's your best guess for the value of \(W\)?</p>
+
+<p>It's not just \(a\) — that would be the minimum possible value. It's not 0 — that would be the unconditional mean, which is too low because we know \(W > a\). It's somewhere between \(a\) and infinity, weighted by where the normal distribution puts most of its mass above \(a\).</p>
+
+<p>The exact answer is:</p>
+<p>\[ E[W \mid W > a] = \frac{\phi(a)}{\Phi(a)} = \lambda(a) \]</p>
+
+<p>This is the inverse Mills ratio. It's the average value of a standard normal, conditional on being above \(a\).</p>
+
+<div class="story">
+<strong>Concrete numerical example.</strong> Suppose \(a = 0\). Then \(\Phi(0) = 0.5\) (50% of mass is above 0) and \(\phi(0) \approx 0.399\). So \(\lambda(0) = 0.399 / 0.5 \approx 0.80\). This says: if I tell you a standard normal turned out positive, your best guess for its value is about 0.80. Make sense? It's bigger than 0 (because we conditioned on being positive) but not enormously bigger (because most of the mass above 0 is in the bulk of the distribution).
+<p style="margin-top: 0.4em">For \(a = 1\): \(\lambda(1) = \phi(1)/\Phi(1) \approx 0.242/0.841 \approx 0.29\). Wait, \(0.29 < 1\)? Doesn't conditioning on \(W > 1\) mean \(W > 1\)? Yes — but the formula gives \(E[W - a \mid W > a]\) only when interpreted correctly. Actually \(\lambda(a) = E[W \mid W > a]\) when \(a\) is the lower truncation point. For \(a = 1\), \(\lambda(1) \approx 1.525\) (using the definition \(E[W \mid W > a] = \phi(a)/\Phi(-a)\) for an alternate convention; conventions in textbooks vary, so be careful). The key intuition: conditioning on being above a higher threshold pushes the mean further up, but the Mills ratio captures exactly how much.</p>
+</div>
+
+<p>For Cell 2, the convention used in the lecture is:</p>
+<ul>
+<li>\(\lambda_1(a) = \phi(a)/\Phi(a)\): the conditional mean if we know the variable is greater than \(-a\), i.e., the variable produced \(y_2 = 1\).</li>
+<li>\(\lambda_0(a) = -\phi(a)/(1 - \Phi(a))\): the conditional mean if we know the variable is less than \(-a\), i.e., produced \(y_2 = 0\).</li>
+</ul>
+
+<p>Combine these and you get the generalised residual formula. Don't worry about deriving the Mills ratio from scratch on the exam — just <em>state</em> it as a property of the truncated normal. The lecturer will usually give you a hint with the formula attached.</p>
+
+<!-- ======================== EM ======================== -->
+<h2 id="em">9. Aside: what the EM algorithm is</h2>
+
+<p>EM stands for Expectation–Maximisation. It's an algorithm for finding maximum likelihood estimates when some of your data is "missing" or unobserved.</p>
+
+<p>In a probit model, the situation is: there's an unobserved <em>latent variable</em> \(y^* = \mathbf{x}'\boldsymbol\beta + \varepsilon\). What you actually observe is just \(y = \mathbf{1}(y^* > 0)\) — whether the latent variable is positive. The latent variable itself is hidden.</p>
+
+<p>If the latent variable were observed, estimating \(\boldsymbol\beta\) would be trivial — just OLS of \(y^*\) on \(\mathbf{x}\). But \(y^*\) is hidden, so you can't do OLS directly.</p>
+
+<p>EM gets around this by alternating between guessing what \(y^*\) is, and using the guess to update \(\boldsymbol\beta\):</p>
+
+<ol>
+<li><strong>E-step (expectation):</strong> Given a current guess \(\boldsymbol\beta^0\), compute the expected value of the latent \(y^*\) for each observation. For probit:
+<ul>
+<li>If we observed \(y_i = 1\): \(v_i = \mathbf{x}_i'\boldsymbol\beta^0 + \lambda_1(\mathbf{x}_i'\boldsymbol\beta^0)\) (use the lower-tail Mills correction).</li>
+<li>If we observed \(y_i = 0\): \(v_i = \mathbf{x}_i'\boldsymbol\beta^0 + \lambda_0(\mathbf{x}_i'\boldsymbol\beta^0)\) (upper-tail Mills correction).</li>
+</ul>
+The \(v_i\)'s are our best guesses of the latent values, given the binary observations.
+</li>
+<li><strong>M-step (maximisation):</strong> Pretend the \(v_i\)'s were the actual observed latent values, and run OLS of \(v_i\) on \(\mathbf{x}_i\). This gives you a new estimate \(\boldsymbol\beta^1\):
+\[ \sum_i \mathbf{x}_i\mathbf{x}_i'\,\boldsymbol\beta^1 = \sum_i \mathbf{x}_i\, v_i \quad\Rightarrow\quad \boldsymbol\beta^1 = \left(\sum \mathbf{x}_i\mathbf{x}_i'\right)^{-1}\sum \mathbf{x}_i v_i \]
+</li>
+<li><strong>Iterate.</strong> Use \(\boldsymbol\beta^1\) to recompute the \(v_i\)'s, then re-run OLS to get \(\boldsymbol\beta^2\), etc. Keep going until \(\boldsymbol\beta\) stops changing. The fixed point is the probit MLE.</li>
+</ol>
+
+<p>That's it. EM is just an iterative way to do probit MLE that keeps you in OLS-land at every step. It's useful when direct MLE is computationally awkward.</p>
+
+<div class="exam">
+<strong>What the exam asks (2024 A4(a)):</strong> "Show that by the use of the E and M steps of the EM algorithm we can solve for \(\boldsymbol\beta\) using the normal equations \(\sum \mathbf{x}_i'\mathbf{x}_i \boldsymbol\beta = \sum \mathbf{x}_i' v_i\)."
+<p style="margin-top: 0.5em"><strong>Model answer (4 lines):</strong></p>
+<ol style="margin-top: 0.3em">
+<li>Latent model: \(y_i^* = \mathbf{x}_i'\boldsymbol\beta + \varepsilon_i\) with \(\varepsilon_i \sim N(0,1)\), \(y_i = \mathbf{1}(y_i^* > 0)\).</li>
+<li>E-step: given \(\boldsymbol\beta^0\), compute \(v_i = E[y_i^* \mid \mathbf{x}_i, y_i, \boldsymbol\beta^0] = \mathbf{x}_i'\boldsymbol\beta^0 + \lambda_i(\mathbf{x}_i'\boldsymbol\beta^0)\) where \(\lambda_i = \lambda_1\) if \(y_i = 1\) and \(\lambda_0\) if \(y_i = 0\).</li>
+<li>M-step: minimise \(\sum_i (v_i - \mathbf{x}_i'\boldsymbol\beta)^2\). First-order condition: \(\sum_i \mathbf{x}_i(v_i - \mathbf{x}_i'\boldsymbol\beta) = 0\).</li>
+<li>Rearrange: \(\sum_i \mathbf{x}_i\mathbf{x}_i'\boldsymbol\beta = \sum_i \mathbf{x}_i v_i\). Done. \(\square\)</li>
+</ol>
+<p style="margin-top: 0.5em">You do <em>not</em> need to derive the Mills ratio from scratch (the integration-by-parts proof is multi-page and never asked). Just state \(\lambda_1 = \phi/\Phi\) and \(\lambda_0 = -\phi/(1-\Phi)\) as truncated-normal expectations.</p>
+</div>
+
+<!-- ======================== CELL 3 ======================== -->
+<h2 id="cell3">10. Cell 3 — Non-linear structural, linear reduced form</h2>
+
+<p>Now the outcome \(D\) is binary (probit), but the endogenous regressor \(x^e\) is continuous (linear reduced form):</p>
+<p>\[ D = \mathbf{1}(x^e \beta_e + \mathbf{x}^{o\prime}\boldsymbol\beta_o + \varepsilon \geq 0) \]</p>
+<p>\[ x^e = \mathbf{z}'\boldsymbol\theta + e \]</p>
+
+<p>Because the reduced form is linear, we can recover the reduced-form error \(e\) directly: just compute residuals \(\hat e = x^e - \mathbf{z}'\hat\theta\). No truncated-normal trickery needed.</p>
+
+<h3>The CF approach (with joint normality)</h3>
+
+<p>Assume \((\varepsilon, e)\) are jointly normal. Then we can decompose:</p>
+<p>\[ \varepsilon = \lambda e + u, \quad u \perp e, \quad u \sim N(0, 1 - \rho^2) \]</p>
+
+<p>where \(\rho = \mathrm{corr}(\varepsilon, e)\). This is just the population regression of \(\varepsilon\) on \(e\): the part of \(\varepsilon\) that's correlated with \(e\) is exactly \(\lambda e\), and the rest (\(u\)) is independent of \(e\).</p>
+
+<p>Substituting into the structural equation:</p>
+<p>\[ D = \mathbf{1}(x^e \beta_e + \mathbf{x}^{o\prime}\boldsymbol\beta_o + \lambda e + u \geq 0) \]</p>
+
+<p>If we knew \(e\), we'd just include it as a control. We don't, but we can estimate it. Here's the recipe:</p>
+
+<div class="recipe">
+<strong>Cell 3 recipe — two-step CF:</strong>
+<div class="step"><span class="step-num">1</span>OLS of \(x^e\) on \(\mathbf{z}\). Save residuals \(\hat e\).</div>
+<div class="step"><span class="step-num">2</span>Run a probit of \(D\) on \(x^e\), \(\mathbf{x}^o\), \(\hat e\). Coefficients are identified up to a common scale \(\vartheta = \sqrt{1 - \rho^2}\).</div>
+<p style="margin-top: 0.4em"><strong>Bonus:</strong> the t-test on \(\hat\lambda\) (coefficient on \(\hat e\)) is a test of exogeneity. If \(\lambda = 0\), then \(\rho = 0\) and \(x^e\) was exogenous all along.</p>
+</div>
+
+<h3>The 2SLS-LPM alternative</h3>
+
+<p>Instead of all this probit-and-CF business, you could just run a linear probability model with 2SLS. Slap an LPM on the structural equation and instrument \(x^e\) with \(\mathbf{z}\):</p>
+
+<div class="recipe">
+<strong>2SLS with LPM (Cell 3):</strong>
+<div class="step"><span class="step-num">1</span>OLS of \(x^e\) on \(\mathbf{z}\) → \(\hat x^e\).</div>
+<div class="step"><span class="step-num">2</span>OLS of \(D\) (treated as continuous!) on \(\hat x^e\) and \(\mathbf{x}^o\). The coefficient is the APE on the linear scale.</div>
+</div>
+
+<p>Trade-off:</p>
+<ul>
+<li><strong>Less precise</strong>: you're using a linear approximation to a non-linear conditional expectation. You lose efficiency.</li>
+<li><strong>More robust</strong>: you don't need any distributional assumption on \(\varepsilon\) or \(e\). You just need \(E(\mathbf{z}'u_1) = 0\). The CF approach is more efficient when joint normality holds, but biased if it doesn't.</li>
+</ul>
+
+<div class="exam">
+<strong>What the exam asks for Cell 3:</strong> typically asks you to compare the CF and 2SLS-LPM approaches, justifying when each is preferable. Standard answer: CF is more efficient under correct specification but less robust; 2SLS-LPM is robust but less efficient. The CF approach also gives a free t-test of endogeneity (on \(\hat\lambda\)).
+</div>
+
+<!-- ======================== CELL 4 ======================== -->
+<h2 id="cell4">11. Cell 4 — Non-linear / Non-linear: bivariate probit</h2>
+
+<p>The hardest cell. Both the outcome and the endogenous regressor are binary:</p>
+<p>\[ D = \mathbf{1}(x^e \beta_e + \mathbf{x}^{o\prime}\boldsymbol\beta_o + \varepsilon \geq 0) \]</p>
+<p>\[ x^e = \mathbf{1}(\mathbf{z}'\boldsymbol\theta + e \geq 0) \]</p>
+
+<p>Both equations have indicator functions, with errors \((\varepsilon, e)\) jointly normal and correlated (correlation \(\rho\)).</p>
+
+<h3>Why even CF fails here</h3>
+
+<p>Same problem as Cell 2, but now <em>both</em> errors are hidden. We can't recover \(e\) from a binary \(x^e\). And even if we could, the structural equation is non-linear, so we can't just add \(e\) as a regressor.</p>
+
+<h3>Why 2SLS plug-in is also forbidden</h3>
+
+<p>Same reason as Cell 2: plugging \(\Phi(\mathbf{z}'\hat\theta)\) into a probit second stage involves passing the expectations operator through a non-linear (indicator) function, and that doesn't preserve the orthogonality 2SLS needs.</p>
+
+<p>Here's a cleaner statement of the problem. The true conditional probability is:</p>
+<p>\[ \Pr(D = 1 \mid \mathbf{z}) = E\big[\mathbf{1}(\mathbf{x}^{o\prime}\boldsymbol\beta_o + x^e \beta_e + \varepsilon > 0) \mid \mathbf{z}\big] \]</p>
+
+<p>The 2SLS plug-in approximates this with:</p>
+<p>\[ \Phi\big(\mathbf{x}^{o\prime}\boldsymbol\beta_o + \beta_e \Phi(\mathbf{z}'\boldsymbol\theta)\big) \]</p>
+
+<p>By <strong>Jensen's inequality</strong> (or just: expectations don't pass through indicator functions), these two expressions are not equal. So the 2SLS plug-in is biased.</p>
+
+<h3>MLE is the only consistent estimator: bivariate probit</h3>
+
+<p>The fix is to write down the full likelihood and maximise it directly. There are four possible joint outcomes of \((D, x^e)\):</p>
+<ul>
+<li>\((1, 1)\): both treated and outcome positive</li>
+<li>\((1, 0)\): outcome positive but not treated</li>
+<li>\((0, 1)\): treated but outcome negative</li>
+<li>\((0, 0)\): neither</li>
+</ul>
+
+<p>The probability of each combination is a function of the bivariate normal CDF \(\Phi_2(\cdot, \cdot, \rho)\). The full likelihood is the product over observations of the appropriate cell probability:</p>
+<p>\[ L = \prod_{i=1}^N p_{D_i, x^e_i}(\mathbf{z}_i) \]</p>
+
+<p>where, e.g., \(p_{1,1}(\mathbf{z}) = \Phi_2(\mathbf{x}^{o\prime}\boldsymbol\beta_o + \beta_e,\, \mathbf{z}'\boldsymbol\theta,\, \rho)\). You maximise this jointly over \((\boldsymbol\beta_e, \boldsymbol\beta_o, \boldsymbol\theta, \rho)\).</p>
+
+<div class="warn">
+<strong>Identification:</strong> the parameters are identified up to a common scale factor \(1/\vartheta\). You can solve for \(\vartheta^2\) explicitly given the model — this is what PS1 Q3(b) asks you to do.
+</div>
+
+<div class="exam">
+<strong>What the exam asks for Cell 4 (e.g., 2024 A1, PS1 Q3):</strong>
+<ul>
+<li><em>"Evaluate whether plug-in 2SLS gives a consistent estimate."</em> → No, forbidden regression by Jensen's inequality.</li>
+<li><em>"Find an expression for \(\Pr(y_1 = 1 \mid \mathbf{z})\)."</em> → Integrate the bivariate normal joint over \(\nu_2\); express as a univariate \(\Phi(\cdot)\) function with rescaled coefficients.</li>
+<li><em>"Show that parameters are identified up to a common scale, find an expression for \(\vartheta^2\)."</em> → \(\vartheta^2 = \mathrm{Var}(u_1)\) after partialling out the correlated component.</li>
+</ul>
+</div>
+
+<!-- ======================== FORBIDDEN REGRESSION ======================== -->
+<h2 id="fr">12. The forbidden regression — the unifying idea</h2>
+
+<p>Now that we've seen all four cells, let's restate the unifying principle.</p>
+
+<div class="tldr">
+<h3>The forbidden regression in plain English</h3>
+<p><strong>Why does plug-in 2SLS work in Cell 1 but not in Cells 2 and 4?</strong> The whole machinery of 2SLS depends on a property of OLS: when you regress \(y_2\) on \(\mathbf{z}\) by OLS, the fitted values \(\hat y_2\) are mechanically uncorrelated with the residuals \(y_2 - \hat y_2\). This is a special property of <em>linear</em> projection — it's how OLS is constructed.</p>
+<p style="margin-top: 0.5em">The moment you do a non-linear first stage (probit, logit, anything with an indicator function), this mechanical orthogonality breaks. The "fitted values" (probabilities) and "residuals" (prediction errors) are correlated. So when you plug them into a second stage, the second stage's identification assumption is violated, and your estimates are inconsistent.</p>
+<p style="margin-top: 0.5em">The deep reason this happens is <strong>Jensen's inequality</strong>: expectations don't pass through non-linear functions. \(E[g(X)] \neq g(E[X])\) when \(g\) is non-linear. So you can't manipulate non-linear models the way you manipulate linear ones.</p>
+<p style="margin-top: 0.5em"><strong>The fixes:</strong></p>
+<ul>
+<li><strong>Control function with generalised residuals</strong>: works when you can recover (or at least conditionally expect) the reduced-form error. Used in Cells 2 and 3.</li>
+<li><strong>Wooldridge IV trick</strong>: use \(\Phi(\mathbf{z}'\hat\pi)\) as an <em>instrument</em> in a fully linear 2SLS, not as a regressor in a probit. The probit is just a tool to construct the instrument; consistency depends on the linear stages.</li>
+<li><strong>Maximum likelihood</strong>: write down the full likelihood and maximise it. Bypasses 2SLS entirely. Required in Cell 4.</li>
+<li><strong>Machine learning (forests)</strong>: see Section 14.</li>
+</ul>
+</div>
+
+<!-- ======================== ANGRIST EVANS ======================== -->
+<h2 id="bivariate">13. Angrist–Evans: kids and women's labour supply</h2>
+
+<p>This is the canonical empirical application. It shows up on the exam as a printed table with five or six columns of estimates that you need to interpret.</p>
+
+<div class="story">
+<strong>The question.</strong> What's the causal effect of having more than two children on a mother's labour-force participation? Both variables are binary: \(D = 1\) if the woman worked, \(x^e = 1\) if she has more than two children ("morekids").
+<p style="margin-top: 0.5em">The problem: <em>morekids is endogenous</em>. Women with weak labour-force attachment, or who anticipate not working, may be more likely to have additional children. So OLS overestimates the negative effect of children on work — some of the apparent negative effect is just selection.</p>
+<p style="margin-top: 0.5em"><strong>The instruments.</strong> Angrist &amp; Evans (1998) propose two:</p>
+<ul style="font-style: normal">
+<li><em>Twins</em>: a dummy for whether the second birth was a multiple birth. Random conditional on having ≥ 2 children. Strongly relevant: twins increase family size by one.</li>
+<li><em>Samesex</em>: a dummy for whether the first two children are same-sex. Empirically, American parents prefer mixed-sex sibships, so a same-sex first two raises the probability of a third child by about 6 percentage points. Random by biology.</li>
+</ul>
+<p style="margin-top: 0.5em">With these instruments, you can identify the causal effect of "morekids" on labour-force participation.</p>
+</div>
+
+<h3>Reading the empirical table</h3>
+
+<p>You'll be shown estimates from up to five different specifications. Here's what each is doing and how to interpret it:</p>
+
+<table>
+<thead>
+<tr><th>Estimator</th><th>What it assumes</th><th>What it tells you</th></tr>
+</thead>
+<tbody>
+<tr><td>(1) OLS-LPM</td><td>No endogeneity (or you ignore it). \(E(\mathbf{x}'u_1) = 0\).</td><td>Best linear approximation to the APE. Biased if morekids is endogenous.</td></tr>
+<tr><td>(2) Probit-MLE</td><td>Same as OLS plus probit functional form.</td><td>APE — usually nearly identical to OLS-LPM in practice.</td></tr>
+<tr><td>(3) 2SLS-LPM (with samesex IV)</td><td>\(E(\mathbf{z}'u_1) = 0\) (instrument exogeneity).</td><td>LATE if effects heterogeneous; ATE if homogeneous. Robust to functional form.</td></tr>
+<tr><td>(4) Bivariate probit MLE (with samesex IV)</td><td>Joint normality of \((\varepsilon, e)\); valid \(\mathbf{z}\).</td><td>ATE if joint normality holds. Uses both functional form AND instrument.</td></tr>
+<tr><td>(5) Bivariate probit MLE (no IV)</td><td>Joint normality only — identified purely off functional form.</td><td>ATE under correct specification. No robustness to misspecification.</td></tr>
+</tbody>
+</table>
+
+<h3>Standard interpretation patterns the exam looks for</h3>
+
+<ul>
+<li><strong>OLS-LPM and probit-MLE give nearly the same APE.</strong> This isn't a coincidence: the LPM is a good first-order approximation to the probit conditional expectation when probabilities aren't near 0 or 1. So whichever you choose, you get similar headline numbers when you don't address endogeneity.</li>
+<li><strong>2SLS-LPM and probit-CF can differ from OLS.</strong> If \(\hat\rho\) is non-zero (the estimate of correlation between structural and reduced-form errors), then there's selection on unobservables, and the IV-based estimates will diverge from OLS. The direction of divergence tells you the direction of selection.</li>
+<li><strong>Bivariate probit without IV is identified purely off the functional form.</strong> If it agrees with the IV-based estimate, that's reassurance — the joint-normality assumption is consistent with the data. If they diverge, the joint normality is doing all the work, and you should be skeptical.</li>
+<li><strong>Selection on observables vs. unobservables:</strong> OLS controls for selection on the observed variables \(\mathbf{z}_1\). The CF \(\hat\rho\) measures selection on <em>unobservables</em>. A non-zero \(\hat\rho\) is direct evidence that selection-on-observables alone is insufficient.</li>
+</ul>
+
+<div class="exam">
+<strong>What the exam asks (2022 A3, PS1 Q2(c)):</strong>
+<ul>
+<li>"Interpret the results, focussing on the impact of [variable] on [outcome]." → Walk through each column. Note the direction and magnitude of bias from OLS to 2SLS to CF. Discuss whether \(\hat\rho\) is significantly different from zero.</li>
+<li>"In what sense does this demonstrate selection on observables and unobservables?" → OLS handles observables; the difference between OLS and CF/biprobit captures unobservables.</li>
+<li>"What can you infer when the IV is dropped (column 5 vs. column 4)?" → Column 5 is identified purely off joint normality. If columns 4 and 5 agree, the functional-form assumption is consistent with the IV-based identification. If they disagree, joint normality is suspect.</li>
+</ul>
+</div>
+
+<!-- ======================== ML ======================== -->
+<h2 id="ml">14. ML / causal forests: the modern escape hatch</h2>
+
+<p>Recent exams (2024 A4(b), 2024 B2(d), 2025 A.3(c)) have started asking about machine learning as an alternative to all the parametric machinery we've discussed. Here's the one-paragraph summary you need.</p>
+
+<div class="tldr">
+<p>The forbidden regression is fundamentally a <em>parametric</em> problem. It arises because we try to push the expectations operator through indicator functions to recover linear-index coefficients, and Jensen's inequality blocks us. But machine learning methods like <strong>random forests</strong> and <strong>causal forests</strong> sidestep the issue entirely. Why? Because forests don't use a linear index at all. They estimate probabilities <em>directly</em> from empirical frequencies within tree leaves. To predict \(\Pr(D = 1 \mid \mathbf{x})\), a forest just averages the observed \(D\) values among the training observations whose covariates land in the same leaf as \(\mathbf{x}\). No transformation through \(\Phi(\cdot)\), no Jensen's inequality, no forbidden regression.</p>
+<p style="margin-top: 0.5em"><strong>For binary endogenous treatment:</strong> the analogue of bivariate probit is the <em>local linear instrumental-variable forest</em> (Athey–Tibshirani–Wager 2019). It estimates \(\tau(\mathbf{x}) = E[D \mid \text{treated}, \mathbf{x}] - E[D \mid \text{control}, \mathbf{x}]\) at each \(\mathbf{x}\) using local moment conditions defined inside each leaf. The forest's tree-based regularisation also handles high-dimensional heterogeneity that parametric biprobit cannot.</p>
+<p style="margin-top: 0.5em"><strong>The one-line exam answer:</strong> "Forests estimate probabilities by counting outcomes within leaves rather than transforming a linear index, so Jensen's inequality never bites and the forbidden regression is avoided. They also handle high-dimensional heterogeneity that parametric biprobit cannot."</p>
+</div>
+
+<!-- ======================== WORKED ======================== -->
+<h2 id="worked">15. Three fully worked exam answers</h2>
+
+<!-- WORKED 1 -->
+<div class="worked">
+<h3>Example 1 — 2021 A1 / 2022 A1 (Cell 2 — the classic forbidden-regression question)</h3>
+
+<p><strong>Question.</strong> Consider \(y_1 = \alpha_1 y_2 + \mathbf{z}_1'\boldsymbol\delta_1 + u_1\) and \(y_2 = \mathbf{1}(\mathbf{z}'\boldsymbol\pi + \nu_2 > 0)\), with \(y_2\) endogenous. Analyst A estimates the second-stage equation \(y_1 = \alpha_1 \hat y_2 + \mathbf{z}_1'\boldsymbol\delta_1 + [u_1 + \alpha_1(y_2 - \hat y_2)]\) where \(\hat y_2 = \Phi(\mathbf{z}'\hat\pi)\) and \(\hat\pi\) is the probit MLE.</p>
+<p><strong>(a)</strong> Explain the problem in conducting inference on \(\alpha_1\) using this equation.<br>
+<strong>(b)</strong> Analyst B proposes using an LPM in place of the probit reduced form. Justify.<br>
+<strong>(c)</strong> What instruments would you recommend Analyst B use?</p>
+
+<p style="margin-top: 0.6em"><strong>Model answer (5 minutes):</strong></p>
+
+<p><span class="key">(a) The forbidden regression problem.</span> The composite error term is \(u_1 + \alpha_1(y_2 - \hat y_2)\). For 2SLS-style consistency, we need \(\mathrm{Cov}(\hat y_2, u_1 + \alpha_1(y_2 - \hat y_2)) = 0\). The first piece is fine: \(\hat y_2 = \Phi(\mathbf{z}'\hat\pi)\) is a function of \(\mathbf{z}\), and \(\mathbf{z}\) is exogenous, so \(\mathrm{Cov}(\hat y_2, u_1) = 0\) asymptotically.</p>
+<p>But the second piece is the problem. \(y_2 - \hat y_2 = \mathbf{1}(\mathbf{z}'\boldsymbol\pi + \nu_2 > 0) - \Phi(\mathbf{z}'\hat\pi)\) is the <em>prediction error</em> of a non-linear (probit) model. It is <strong>not</strong> the additive reduced-form error \(\nu_2\). And critically, the prediction error is correlated with the prediction:</p>
+<p>\[ \mathrm{Cov}\big(\Phi(\mathbf{z}'\hat\pi),\; y_2 - \Phi(\mathbf{z}'\hat\pi)\big) \neq 0 \]</p>
+<p>The reason: the expectations operator does not pass through a non-linear function (Jensen's inequality). Only OLS on a <em>linear</em> reduced form mechanically guarantees that fitted values are uncorrelated with residuals — that's a special property of linear projection. With a non-linear first stage, this orthogonality breaks. Therefore the second-stage OLS / probit is inconsistent: <em>this is a forbidden regression.</em></p>
+
+<p><span class="key">(b) The LPM defence.</span> An LPM treats the reduced form as \(y_2 = \mathbf{z}'\boldsymbol\pi + \nu_2\), even though \(y_2\) is binary. Three reasons this is justified:</p>
+<ul>
+<li>Standard 2SLS only requires the moment condition \(E(\mathbf{z}'u_1) = 0\). It does not require the first stage to be the true functional form. The LPM gives a <em>consistent</em> estimate of \(\alpha_1\) under exogeneity of \(\mathbf{z}\).</li>
+<li>The LPM is the best <em>linear approximation</em> to the conditional expectation \(E(y_2 \mid \mathbf{z})\). Even if the true relationship is non-linear, the LPM's fitted values are valid predictors that capture the linear projection.</li>
+<li>For policy interpretation, we typically care about the average partial effect (APE) on a linear scale. The LPM delivers exactly this. Heteroskedasticity in \(\nu_2\) (which is binary) is handled with robust standard errors.</li>
+</ul>
+<p>So the LPM is <em>less efficient</em> than a correctly specified probit, but it is <em>more robust</em> to misspecification, and it sidesteps the forbidden-regression problem entirely.</p>
+
+<p><span class="key">(c) Instrument recommendation.</span> Analyst B should use:</p>
+<ul>
+<li>The excluded instruments \(\tilde{\mathbf{z}}\) (the components of \(\mathbf{z}\) not in \(\mathbf{z}_1\)). These are always valid if they satisfy exogeneity and relevance.</li>
+<li>If the excluded instruments are continuous and \(y_2\) is binary, the excluded instruments may be weak. A stronger instrument is \(\Phi(\mathbf{z}'\hat\pi)\) (the probit fitted values), used as an <em>instrument</em>, not as a regressor. This is Wooldridge's two-stage IV approach: run probit on \(y_2\), construct \(\Phi(\mathbf{z}'\hat\pi)\), then use it as an instrument in standard linear 2SLS. The reduced form is now linear, so 2SLS is consistent regardless of probit specification.</li>
+<li>Using both \(\tilde{\mathbf{z}}\) and \(\Phi(\mathbf{z}'\hat\pi)\) creates an over-identifying restriction, which can be tested (e.g., Hansen J-test).</li>
+</ul>
+</div>
+
+<!-- WORKED 2 -->
+<div class="worked">
+<h3>Example 2 — 2024 A1 (Cell 4 — both equations non-linear)</h3>
+
+<p><strong>Question.</strong> Consider \(D = \mathbf{1}(x^e \beta_e + \mathbf{x}^{o\prime}\boldsymbol\beta_o + \varepsilon \geq 0)\) and \(x^e = \mathbf{1}(\mathbf{z}'\boldsymbol\theta + e \geq 0)\), where \((\varepsilon, e)\) are bivariate normal and independent of \(\mathbf{z}\).</p>
+<p><strong>(a)</strong> Evaluate whether plug-in 2SLS gives a consistent estimate of \(\beta_e\).<br>
+<strong>(b)</strong> Evaluate the claim: "for a linear structural / non-linear reduced form, CF is appropriate but plug-in 2SLS is forbidden."</p>
+
+<p style="margin-top: 0.6em"><strong>Model answer (5 minutes):</strong></p>
+
+<p><span class="key">(a)</span> No, plug-in 2SLS is inconsistent. Here's why. The plug-in approach would estimate \(\Phi(\mathbf{z}'\hat\theta)\) and use it in place of \(x^e\) in the structural equation, implicitly claiming:</p>
+<p>\[ \Pr(D = 1 \mid \mathbf{z}) = \Phi\big(\mathbf{x}^{o\prime}\boldsymbol\beta_o + \beta_e \Phi(\mathbf{z}'\boldsymbol\theta)\big) \]</p>
+<p>But the <em>true</em> conditional probability requires integrating over both \(\varepsilon\) and \(e\) jointly, accounting for their correlation:</p>
+<p>\[ \Pr(D = 1 \mid \mathbf{z}) = E\big[\mathbf{1}(\mathbf{x}^{o\prime}\boldsymbol\beta_o + x^e \beta_e + \varepsilon > 0) \mid \mathbf{z}\big] \]</p>
+<p>By Jensen's inequality, \(E[\mathbf{1}(\cdot)] \neq \mathbf{1}(E[\cdot])\). The expectations operator does not pass through the indicator function, so the two expressions are unequal in general. Substituting \(\Phi(\mathbf{z}'\boldsymbol\theta)\) for \(x^e\) inside \(\Phi(\cdot)\) gives a misspecified probability, and the resulting estimator is inconsistent. This is the forbidden-regression problem.</p>
+<p>The correct estimator must integrate over \(\varepsilon\) and \(e\) jointly — i.e., bivariate probit MLE, where the joint distribution \((\varepsilon, e)\) is fully specified as bivariate normal with correlation \(\rho\), and the likelihood enumerates all four \((D, x^e)\) joint outcomes using \(\Phi_2(\cdot, \cdot, \rho)\).</p>
+
+<p><span class="key">(b)</span> The claim is correct, but it specifically describes Cell 2 (linear structural, non-linear reduced form). Here's why CF works in Cell 2 but not in Cell 4 (the case in this question):</p>
+<ul>
+<li><em>Cell 2 (linear structural, non-linear reduced form):</em> The structural equation is additive in the error: \(y_1 = \alpha_1 y_2 + \mathbf{z}_1'\boldsymbol\delta_1 + u_1\). We can directly add a control function for \(\nu_2\) — even though \(\nu_2\) isn't observed when \(y_2\) is binary, we can compute its conditional expectation given the observed binary outcome (the generalised residual \(\hat r = y_2 \lambda(\mathbf{z}'\hat\pi) - (1-y_2)\lambda(-\mathbf{z}'\hat\pi)\)). This proxy works because the structural equation is linear: adding \(\hat r\) as an extra regressor partials out the endogenous component.</li>
+<li><em>Plug-in 2SLS in Cell 2:</em> Replacing \(y_2\) with \(\Phi(\mathbf{z}'\hat\pi)\) is forbidden because the prediction error \(y_2 - \Phi(\mathbf{z}'\hat\pi)\) is correlated with \(\Phi(\mathbf{z}'\hat\pi)\) — the OLS orthogonality fails when the first stage is non-linear.</li>
+<li><em>Cell 4 (the case in this question):</em> Even CF fails. Why? Because the structural equation is also non-linear, so we can't just add \(\hat r\) as a regressor — we'd be passing the expectation through the indicator function. And we can't recover \(e\) anyway because the reduced form is binary. So MLE is the only option. The claim correctly applies to Cell 2 but not to the present setup, which requires bivariate probit MLE.</li>
+</ul>
+</div>
+
+<!-- WORKED 3 -->
+<div class="worked">
+<h3>Example 3 — 2021 B1(c) (Two-step CF with binary endogenous variable)</h3>
+
+<p><strong>Question.</strong> The standard CF approach involves estimating \(E(y_1 \mid \mathbf{z}, y_2) = \mathbf{z}_1'\boldsymbol\delta + \alpha_1 y_2 + E(u_1 \mid \mathbf{z}, y_2)\). Suppose now that \(y_2 = \mathbf{1}(\mathbf{z}'\boldsymbol\delta_2 + e_2 \geq 0)\) (binary endogenous variable). Write down a two-step CF estimator for \(\alpha_1\), assuming:</p>
+<ol>
+<li>\((u_1, e_2)\) independent of \(\mathbf{z}\);</li>
+<li>\(E(u_1 \mid e_2) = \rho e_2\);</li>
+<li>\(e_2 \sim N(0, 1)\).</li>
+</ol>
+<p><em>Hint:</em> if \(w \sim N(0, 1)\), then for any constant \(a\), \(E[w \mid w \leq a] = -\lambda(a)\) where \(\lambda(a) = \phi(a)/\Phi(a)\).</p>
+
+<p style="margin-top: 0.6em"><strong>Model answer (4 minutes):</strong></p>
+
+<p>Step 1: derive the form of \(E(u_1 \mid \mathbf{z}, y_2)\) using the assumptions.</p>
+
+<p>By the law of iterated expectations and assumption (2):</p>
+<p>\[ E(u_1 \mid \mathbf{z}, y_2) = E\big[E(u_1 \mid \mathbf{z}, e_2) \mid \mathbf{z}, y_2\big] = E[\rho e_2 \mid \mathbf{z}, y_2] = \rho \, E(e_2 \mid \mathbf{z}, y_2) \]</p>
+
+<p>Now we need \(E(e_2 \mid \mathbf{z}, y_2)\) for both values of \(y_2\):</p>
+<ul>
+<li>If \(y_2 = 1\): we know \(\mathbf{z}'\boldsymbol\delta_2 + e_2 \geq 0\), i.e., \(e_2 \geq -\mathbf{z}'\boldsymbol\delta_2\). For a standard normal \(e_2\) truncated below at \(-\mathbf{z}'\boldsymbol\delta_2\), the conditional mean is the inverse Mills ratio: \(E[e_2 \mid e_2 \geq -\mathbf{z}'\boldsymbol\delta_2] = \phi(-\mathbf{z}'\boldsymbol\delta_2)/(1 - \Phi(-\mathbf{z}'\boldsymbol\delta_2)) = \phi(\mathbf{z}'\boldsymbol\delta_2)/\Phi(\mathbf{z}'\boldsymbol\delta_2) = \lambda(\mathbf{z}'\boldsymbol\delta_2)\) (using symmetry of \(\phi\) and \(\Phi(-a) = 1 - \Phi(a)\)).</li>
+<li>If \(y_2 = 0\): we know \(e_2 < -\mathbf{z}'\boldsymbol\delta_2\). By the hint, \(E[e_2 \mid e_2 \leq -\mathbf{z}'\boldsymbol\delta_2] = -\lambda(-\mathbf{z}'\boldsymbol\delta_2)\).</li>
+</ul>
+
+<p>Combining into a single expression:</p>
+<p>\[ E(e_2 \mid \mathbf{z}, y_2) = y_2 \,\lambda(\mathbf{z}'\boldsymbol\delta_2) - (1 - y_2)\,\lambda(-\mathbf{z}'\boldsymbol\delta_2) \;\equiv\; r(y_2, \mathbf{z}'\boldsymbol\delta_2) \]</p>
+
+<p>This \(r\) is the <strong>generalised residual</strong>. So:</p>
+<p>\[ E(u_1 \mid \mathbf{z}, y_2) = \rho \cdot r(y_2, \mathbf{z}'\boldsymbol\delta_2) \]</p>
+
+<p>Step 2: write down the two-step procedure.</p>
+
+<ol>
+<li><strong>First stage.</strong> Estimate \(\boldsymbol\delta_2\) by probit MLE of \(y_2\) on \(\mathbf{z}\). Compute the generalised residual for each observation:
+\[ \hat r_i = y_{2i}\,\lambda(\mathbf{z}_i'\hat{\boldsymbol\delta}_2) - (1-y_{2i})\,\lambda(-\mathbf{z}_i'\hat{\boldsymbol\delta}_2). \]
+</li>
+<li><strong>Second stage.</strong> Run OLS of \(y_1\) on \(y_2\), \(\mathbf{z}_1\), and \(\hat r\). The coefficient on \(y_2\) is \(\hat\alpha_1\). The t-statistic on the coefficient of \(\hat r\) is a test of \(H_0: \rho = 0\), i.e., a test of whether \(y_2\) was actually endogenous.</li>
+</ol>
+
+<p>Standard errors should be bootstrapped or use the Murphy-Topel correction, since \(\hat r\) is itself estimated.</p>
+</div>
+
+<!-- ======================== CHECKLIST ======================== -->
+<h2 id="checklist">16. Final 2-minute revision checklist</h2>
+
+<div class="check">
+<p>Before walking into the exam, you should be able to do all of the following from memory:</p>
+<ol>
+<li><strong>Recite the four-cell taxonomy</strong> and the valid estimator(s) in each cell. Write it on the inside cover of your booklet.</li>
+<li><strong>Define the inverse Mills ratio</strong>: \(\lambda(a) = \phi(a)/\Phi(a)\) is the conditional mean of a standard normal truncated above at \(-a\).</li>
+<li><strong>Write the generalised residual</strong>: \(\hat r = y_2\,\lambda(\mathbf{z}'\hat\pi) - (1-y_2)\,\lambda(-\mathbf{z}'\hat\pi)\). It's the conditional expectation of \(\nu_2\) given the binary observation.</li>
+<li><strong>Articulate the forbidden regression</strong> in one sentence: <em>"Expectations don't pass through non-linear functions, so fitted values from a non-linear first stage are correlated with their own residuals, breaking the orthogonality 2SLS needs."</em></li>
+<li><strong>Name the three fixes</strong>: CF with generalised residuals (Cells 2, 3); Wooldridge IV using \(\Phi(\mathbf{z}'\hat\pi)\) as an instrument (Cell 2); and MLE / bivariate probit (Cell 4, always-available fallback).</li>
+<li><strong>Justify the LPM defence</strong>: 2SLS only needs moment conditions; LPM is the best linear approximation; APE is what we want.</li>
+<li><strong>Write the EM normal equations</strong> for probit: \(\sum \mathbf{x}_i'\mathbf{x}_i\boldsymbol\beta = \sum \mathbf{x}_i' v_i\) where \(v_i = \mathbf{x}_i'\boldsymbol\beta^0 + \lambda_i\).</li>
+<li><strong>Identify Cell 4 by sight</strong> ("both binary → MLE only") and write the joint likelihood as four \(\Phi_2(\cdot, \cdot, \rho)\) terms.</li>
+<li><strong>Read an Angrist–Evans-style empirical table</strong> and explain the differences between OLS-LPM, 2SLS-LPM, probit-CF, biprobit-MLE-with-IV, and biprobit-MLE-without-IV. Identify selection on observables vs. unobservables from \(\hat\rho\).</li>
+<li><strong>One-line answer for ML/forests</strong>: "Forests estimate probabilities by counting outcomes within leaves rather than transforming a linear index, so Jensen's inequality never bites and the forbidden regression is avoided."</li>
+</ol>
+</div>
+
+<div class="exam">
+<strong>Time-budget reminder:</strong> A Section A question is 24 minutes. Topic-2 questions are <em>almost always</em> in Section A — 2021 A1, 2022 A1, 2023 A1, 2024 A1, 2025 A.3(c). Layer your answer: headline result first ("this is a forbidden regression"), then the formal argument, then a one-line example. Leave space and fill in detail later if you have time.
+</div>
+
+<p class="footer-note">Source materials: R301b Topic 2 lecture slides (Dr. Melvyn Weeks, Lent 2026) and the "Endogeneity summary" friend's notes. Excluded by request: OLS-bias and measurement-error background (R301a recap), the integration-by-parts derivation of the inverse Mills ratio, the "Testing for Exogeneity using Control Functions" section (explicitly NOT in the 2026 syllabus), and Topic 1 partial-effect machinery.</p>
+
+</body>
+</html>

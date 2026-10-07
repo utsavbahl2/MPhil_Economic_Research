@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R301B Conceptual Answers — Interactive Cheat Sheet</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(','\\)']],
+                displayMath: [['\\[','\\]']],
+                macros: { E:'\\mathbb{E}' }
+            },
+            svg: { fontCache: 'global' },
+            startup: {
+                ready: () => {
+                    MathJax.startup.defaultReady();
+                    document.querySelectorAll('details').forEach(d => {
+                        d.addEventListener('toggle', () => { if(d.open) MathJax.typeset(); });
+                    });
+                }
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+    <style>
+        :root {
+            --bg:#f8f9fa; --card:#fff; --text:#1e293b; --muted:#64748b; --border:#e2e8f0;
+            --endo:#dc2626; --endo-bg:#fef2f2;
+            --binary:#2563eb; --binary-bg:#eff6ff;
+            --choice:#16a34a; --choice-bg:#f0fdf4;
+            --panel:#7c3aed; --panel-bg:#f5f3ff;
+            --bayes:#ea580c; --bayes-bg:#fff7ed;
+            --ml:#0d9488; --ml-bg:#f0fdfa;
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Georgia','Times New Roman',serif;background:var(--bg);color:var(--text);line-height:1.7;padding:1.5rem 1rem;}
+        .container{max-width:700px;margin:0 auto;}
+
+        header{text-align:center;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:3px solid var(--text);}
+        header h1{font-size:1.6rem;margin-bottom:0.3rem;}
+        header p{color:var(--muted);font-style:italic;}
+
+        .instructions{background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;padding:1rem 1.3rem;margin-bottom:2rem;font-size:0.92rem;}
+
+        .model-group{margin-bottom:2.5rem;}
+        .model-group > h2{
+            font-size:1.2rem;padding:0.7rem 1.2rem;border-radius:10px 10px 0 0;
+            color:white;margin-bottom:0;
+        }
+        .model-group.endo > h2{background:var(--endo);}
+        .model-group.binary > h2{background:var(--binary);}
+        .model-group.choice > h2{background:var(--choice);}
+        .model-group.panel > h2{background:var(--panel);}
+        .model-group.bayes > h2{background:var(--bayes);}
+        .model-group.ml > h2{background:var(--ml);}
+
+        .model-body{
+            border:2px solid var(--border);border-top:none;
+            border-radius:0 0 10px 10px;padding:0.5rem 0;
+            background:var(--card);
+        }
+
+        details{border-bottom:1px solid var(--border);padding:0;}
+        details:last-child{border-bottom:none;}
+
+        summary{
+            cursor:pointer;padding:0.8rem 1.2rem;
+            font-weight:600;font-size:0.95rem;
+            list-style:none;display:flex;align-items:flex-start;gap:0.6rem;
+            user-select:none;transition:background 0.15s;
+            flex-wrap:wrap;
+        }
+        summary:hover{background:#f1f5f9;}
+        summary::before{
+            content:'';display:inline-block;
+            width:0;height:0;margin-top:0.45rem;
+            border-left:6px solid var(--text);border-top:5px solid transparent;border-bottom:5px solid transparent;
+            transition:transform 0.2s;flex-shrink:0;
+        }
+        details[open] > summary::before{transform:rotate(90deg);}
+        summary::-webkit-details-marker{display:none;}
+
+        .answer{padding:0.5rem 1.2rem 1.2rem 1.2rem;border-top:1px dashed var(--border);}
+        .answer p{margin-bottom:0.7rem;font-size:0.93rem;}
+        .answer ul,.answer ol{margin:0.5rem 0 0.8rem 1.4rem;font-size:0.93rem;}
+        .answer li{margin-bottom:0.3rem;}
+
+        .eq{
+            background:#f8fafc;border:1px solid var(--border);border-radius:6px;
+            padding:0.6rem 0.8rem;margin:0.5rem 0;overflow-x:auto;font-size:0.9rem;
+        }
+        .note{font-size:0.85rem;color:var(--muted);margin-top:0.5rem;line-height:1.5;}
+
+        .tag{
+            display:inline-block;font-size:0.65rem;font-weight:700;
+            padding:0.15rem 0.45rem;border-radius:4px;
+            text-transform:uppercase;letter-spacing:0.5px;
+            vertical-align:middle;margin-left:auto;flex-shrink:0;
+        }
+        .tag.hot{background:#fecaca;color:#991b1b;}
+        .tag.warm{background:#fef3c7;color:#92400e;}
+        .tag.once{background:#e2e8f0;color:#475569;}
+        .tag.core{background:#dbeafe;color:#1e40af;}
+        .tag.intuition{background:#ffe4e6;color:#9f1239;}
+
+        .open-all{
+            display:inline-block;margin-bottom:1.5rem;
+            padding:0.5rem 1.2rem;border:1px solid var(--border);border-radius:6px;
+            background:white;cursor:pointer;font-family:inherit;font-size:0.9rem;
+            margin-right:0.5rem;
+        }
+        .open-all:hover{background:#f1f5f9;}
+
+        .flash{background:#f0f4ff;border-left:4px solid #6366f1;border-radius:0 8px 8px 0;padding:0.6rem 0.9rem;margin:0 0 0.8rem 0;font-size:0.9rem;color:#1e293b;line-height:1.6;}
+        .flash ul{margin:0.2rem 0 0 1.2rem;padding:0;}
+        .flash li{margin-bottom:0.15rem;}
+        .flash li::marker{color:#6366f1;}
+        .detail-sep{border:none;border-top:1px dashed var(--border);margin:0.6rem 0;}
+
+        .lifeline{background:#ecfdf5;border-left:4px solid #10b981;border-radius:0 8px 8px 0;padding:0.6rem 0.9rem;margin:0.5rem 0;font-size:0.85rem;color:#065f46;line-height:1.5;}
+        .lifeline strong{color:#047857;}
+
+        .years{font-size:0.75rem;color:var(--muted);display:block;margin-top:0.2rem;font-weight:400;width:100%;}
+
+        footer{text-align:center;color:var(--muted);font-size:0.8rem;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);}
+
+        .freq-legend{display:flex;gap:0.8rem;flex-wrap:wrap;margin-top:0.5rem;}
+        .freq-legend span{font-size:0.82rem;}
+
+        .section-count{font-size:0.85rem;font-weight:400;opacity:0.85;}
+    </style>
+</head>
+<body>
+<div class="container">
+
+<header>
+    <h1>R301B Conceptual Answers</h1>
+    <p>Written/intuition questions from 2021&ndash;2025 exams</p>
+</header>
+
+<div class="instructions">
+    <strong>How to use:</strong> Cover the answer, try to recall the key points, then click to check. These are the &ldquo;evaluate&rdquo; / &ldquo;explain&rdquo; / &ldquo;discuss&rdquo; questions that don&rsquo;t require heavy derivation.
+    <div class="freq-legend">
+        <span><span class="tag hot">4&ndash;5/5</span> = every exam</span>
+        <span><span class="tag warm">2&ndash;3/5</span> = frequent</span>
+        <span><span class="tag once">1/5</span> = appeared once</span>
+    </div>
+    <p style="margin-top:0.6rem;"><span style="color:#6366f1;font-weight:700;">Purple boxes</span> = quick-fire summary (the Anki answer). <span style="color:#10b981;font-weight:700;">Green boxes</span> = key sentence for partial credit.</p>
+</div>
+
+<button class="open-all" onclick="document.querySelectorAll('details').forEach(d=>d.open=true);MathJax.typeset();">Open All</button>
+<button class="open-all" onclick="document.querySelectorAll('details').forEach(d=>d.open=false);">Close All</button>
+
+<!-- =====================================================
+     1. ENDOGENEITY & FORBIDDEN REGRESSION
+     ===================================================== -->
+<div class="model-group endo">
+<h2>1. Endogeneity &amp; Forbidden Regression <span class="section-count">(7 items)</span></h2>
+<div class="model-body">
+
+<details>
+<summary>What is the &ldquo;forbidden regression&rdquo;? <span class="tag hot">4/5</span>
+<span class="years">Asked: 2021, 2022, 2024, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Plugging nonlinear fitted values (e.g., probit \(\hat{y}_2 = \Phi(\mathbf{z}'\hat\pi)\)) into a linear structural equation is <strong>inconsistent</strong></li>
+<li>The nonlinear first-stage residual is NOT orthogonal to fitted values (unlike linear 2SLS)</li>
+</ul></div>
+<hr class="detail-sep">
+<p>When a structural model is linear but the endogenous variable has a <strong>nonlinear reduced form</strong> (e.g., binary \(y_2\) with a probit first stage), a &ldquo;plug-in 2SLS&rdquo; approach that replaces \(y_2\) with its fitted values \(\hat{y}_2 = \Phi(\mathbf{z}'\hat{\boldsymbol{\pi}})\) is <strong>inconsistent</strong>.</p>
+<p><strong>Why it fails:</strong> In standard 2SLS the linear projection \(P_z y_2\) makes the first-stage residual orthogonal to fitted values by construction. With a nonlinear first stage, the &ldquo;residual&rdquo; \(y_2 - \Phi(\mathbf{z}'\hat{\boldsymbol{\pi}})\) is <em>not</em> orthogonal to \(\Phi(\mathbf{z}'\hat{\boldsymbol{\pi}})\), so the composite second-stage error is correlated with the regressor.</p>
+<div class="lifeline"><strong>Key sentence:</strong> Plugging nonlinear fitted values directly into a linear structural equation violates the orthogonality conditions required for 2SLS consistency, because the nonlinear first-stage residual is correlated with the nonlinear fitted values.</div>
+</div>
+</details>
+
+<details>
+<summary>Why does using \(\Phi(\mathbf{z}'\hat{\boldsymbol{\pi}})\) as an <em>instrument</em> work? <span class="tag warm">2/5</span>
+<span class="years">Asked: 2022, 2024</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Use it as an <strong>instrument</strong>, not a plug-in replacement</li>
+<li>Valid: (1) correlated with \(y_2\) (relevance), (2) function of exogenous \(\mathbf{z}\) (exogeneity)</li>
+</ul></div>
+<hr class="detail-sep">
+<p>Using \(\Phi(\mathbf{z}'\hat{\boldsymbol{\pi}})\) as an <strong>instrument</strong> (not a plug-in replacement) is valid because:</p>
+<ul>
+    <li><strong>Relevance:</strong> \(\Phi(\mathbf{z}'\hat{\boldsymbol{\pi}})\) is correlated with \(y_2\) (it predicts it).</li>
+    <li><strong>Exogeneity:</strong> It is a function of the exogenous instruments \(\mathbf{z}\), so it is uncorrelated with the structural error \(u_1\).</li>
+</ul>
+<p>The distinction: as an instrument, we use it to construct moment conditions \(\E[\Phi(\mathbf{z}'\hat{\boldsymbol{\pi}}) \cdot u_1] = 0\). We do <em>not</em> substitute it into the structural equation.</p>
+<div class="lifeline"><strong>Key sentence:</strong> As an instrument (not a plug-in), the fitted probability satisfies both relevance and exogeneity since it is a function of exogenous z, avoiding the forbidden regression problem entirely.</div>
+</div>
+</details>
+
+<details>
+<summary>Why is the reduced form linear when using \(\Phi(\mathbf{z}'\hat{\boldsymbol{\pi}})\) as instrument? <span class="tag warm">2/5</span>
+<span class="years">Asked: 2022</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>One instrument = one regressor in the first stage = automatically a linear projection</li>
+</ul></div>
+<hr class="detail-sep">
+<p>With a <strong>single instrument</strong> \(\Phi(\mathbf{z}'\hat{\boldsymbol{\pi}})\), the first-stage linear projection of \(y_2\) onto this instrument is trivially linear: \(y_2 = \gamma_0 + \gamma_1 \Phi(\mathbf{z}'\hat{\boldsymbol{\pi}}) + \text{error}\). A projection onto one variable is always a straight line.</p>
+<div class="lifeline"><strong>Key sentence:</strong> With a single constructed instrument, the first-stage projection is automatically linear regardless of the instrument's functional form.</div>
+</div>
+</details>
+
+<details>
+<summary>Analyst C uses a linear reduced form \(y_2 = \mathbf{z}'\boldsymbol{\pi} + \nu_2\). Why is this valid? <span class="tag warm">2/5</span>
+<span class="years">Asked: 2021, 2022</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>2SLS does NOT require the first stage to be correctly specified</li>
+<li>Only needs instruments correlated with \(y_2\) and uncorrelated with \(u_1\)</li>
+</ul></div>
+<hr class="detail-sep">
+<p>Even though the true reduced form is nonlinear (probit), a <strong>linear approximation is sufficient for IV</strong>. In 2SLS, what matters is that the instruments (linear projections \(\mathbf{z}'\hat{\boldsymbol{\pi}}\)) are: (1) correlated with \(y_2\), and (2) uncorrelated with \(u_1\). The first-stage model does <em>not</em> need to be correctly specified.</p>
+<p>A linear probability model for the first stage yields a valid instrument \(\hat{y}_2 = \mathbf{z}'\hat{\boldsymbol{\pi}}\), which is linear in \(\mathbf{z}\) and therefore a valid 2SLS first stage.</p>
+<div class="lifeline"><strong>Key sentence:</strong> 2SLS consistency requires the instruments to be correlated with the endogenous variable and uncorrelated with the structural error &mdash; it does not require correct specification of the first-stage functional form.</div>
+</div>
+</details>
+
+<details>
+<summary>Control function approach: basis and comparison with IV <span class="tag hot">4/5</span>
+<span class="years">Asked: 2021, 2022, 2024, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Include reduced-form residual \(\hat\nu_2\) as extra regressor to absorb endogeneity</li>
+<li><strong>Less robust</strong> than IV (needs correct specification of error relationship)</li>
+<li><strong>More precise</strong> than IV (uses full error structure)</li>
+</ul></div>
+<hr class="detail-sep">
+<p><strong>Basis:</strong> If \(u_1 = \rho \nu_2 + e_1\), then \(\E[y_1|\mathbf{z}, y_2] = \mathbf{z}'_1\boldsymbol{\delta} + \alpha_1 y_2 + \rho\nu_2\). Step 1: estimate the reduced form, recover \(\hat{\nu}_2\). Step 2: include \(\hat{\nu}_2\) as an additional regressor in the structural equation.</p>
+<p><strong>CF is less robust but more precise than IV:</strong></p>
+<ul>
+    <li><em>Less robust:</em> requires correct specification of \(\E[u_1|\nu_2]\) (e.g., linearity, distributional assumptions on the reduced-form error).</li>
+    <li><em>More precise:</em> uses the full error structure, effectively conditioning on more information, which tightens estimates.</li>
+</ul>
+<div class="lifeline"><strong>Key sentence:</strong> The control function isolates the source of endogeneity by including the reduced-form residual as an extra regressor. It is more efficient than IV but requires correctly specifying how the structural and reduced-form errors are related.</div>
+</div>
+</details>
+
+<details>
+<summary>Feasibility requirement for the CF approach <span class="tag warm">2/5</span>
+<span class="years">Asked: 2021</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Must be able to <strong>isolate the reduced-form error</strong> (requires correct first-stage specification)</li>
+<li>Must know the form of \(\E[u_1|\nu_2]\) up to parameters</li>
+</ul></div>
+<hr class="detail-sep">
+<p>The analyst must be able to <strong>isolate the error term in the reduced form</strong> so it can be conditioned on in the structural equation. This means:</p>
+<ul>
+    <li>The reduced form must be correctly specified (e.g., if \(y_2\) is binary, the probit first stage must be correct to recover generalised residuals).</li>
+    <li>The conditional expectation \(\E[u_1|\nu_2]\) must be known up to parameters.</li>
+</ul>
+<div class="lifeline"><strong>Key sentence:</strong> The CF approach requires that the analyst can correctly specify and estimate the reduced form well enough to extract its error term for use as a control variable in the structural equation.</div>
+</div>
+</details>
+
+<details>
+<summary>How do causal forests circumvent forbidden regression? <span class="tag warm">2/5</span>
+<span class="years">Asked: 2024, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Fully <strong>nonparametric</strong> &mdash; no structural equation to violate, no fitted values to plug in</li>
+<li>Estimates \(\tau(x)\) via local moment conditions, not plug-in substitution</li>
+</ul></div>
+<hr class="detail-sep">
+<p>Causal forests estimate treatment effects <strong>nonparametrically</strong> &mdash; there is no parametric structural equation. This sidesteps the forbidden regression entirely:</p>
+<ul>
+    <li>No functional form for how the endogenous variable enters the outcome.</li>
+    <li>No need to specify a first-stage model.</li>
+    <li>Treatment effect heterogeneity \(\tau(x)\) is estimated via local moment conditions, not plug-in substitution.</li>
+</ul>
+<div class="lifeline"><strong>Key sentence:</strong> Causal forests avoid forbidden regression because they are fully nonparametric &mdash; there is no structural equation to violate and no fitted values to plug in.</div>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- =====================================================
+     2. BINARY RESPONSE MODELS
+     ===================================================== -->
+<div class="model-group binary">
+<h2>2. Binary Response Models <span class="section-count">(3 items)</span></h2>
+<div class="model-body">
+
+<details>
+<summary>Why is the individual partial effect not estimable? <span class="tag warm">2/5</span>
+<span class="years">Asked: 2023, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Individual effect depends on <strong>unobserved \(u\)</strong> &mdash; can only estimate the <strong>average</strong> effect by integrating over \(u\)'s distribution</li>
+</ul></div>
+<hr class="detail-sep">
+<p>For \(y(x) = \mathbf{1}(\alpha + \beta x + u \geq 0)\), the individual effect of changing \(x\) to \(x'\) is:</p>
+<div class="eq">\[\mathbf{1}(\alpha + \beta x' + u \geq 0) - \mathbf{1}(\alpha + \beta x + u \geq 0)\]</div>
+<p>This depends on the <strong>individual-specific error \(u\)</strong>, which is unobserved. We can only estimate the <em>average</em> partial effect by integrating over the distribution of \(u\).</p>
+<div class="lifeline"><strong>Key sentence:</strong> The individual partial effect depends on the unobserved error u, so we can only estimate the average effect E[y(x') - y(x)] by integrating over the error distribution.</div>
+</div>
+</details>
+
+<details>
+<summary>What restricts the generality of the average partial effect? <span class="tag warm">2/5</span>
+<span class="years">Asked: 2023, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li><strong>Distribution of \(u\)</strong>: normal vs logistic gives different APEs</li>
+<li><strong>Single-index form</strong>, symmetry of \(F\), and <strong>homoskedasticity</strong></li>
+<li>Different assumptions &rarr; different APEs from same data</li>
+</ul></div>
+<hr class="detail-sep">
+<p>The average effect \(\E[y(x') - y(x)] = F(\alpha + \beta x') - F(\alpha + \beta x)\) depends on:</p>
+<ul>
+    <li><strong>Distributional assumption on \(u\)</strong>: Normal \(\to\) probit, Logistic \(\to\) logit. Different \(F\) gives different APEs.</li>
+    <li><strong>Single-index restriction:</strong> utility enters as the linear index \(\alpha + \beta x\).</li>
+    <li><strong>Symmetry of \(F\):</strong> assumed symmetric around zero.</li>
+    <li><strong>Homoskedasticity:</strong> the variance of \(u\) is constant (not a function of \(x\)).</li>
+</ul>
+<div class="lifeline"><strong>Key sentence:</strong> The estimated average effect depends on the chosen distribution for u (probit vs logit), the single-index functional form, symmetry, and homoskedasticity &mdash; different assumptions yield different APEs from the same data.</div>
+</div>
+</details>
+
+<details>
+<summary>When does LPM dominate nonlinear models (probit/logit)? <span class="tag warm">2/5</span>
+<span class="years">Asked: 2024</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li><strong>Sparse design matrix</strong> (many regressors, few obs) &mdash; nonlinear models may not converge</li>
+<li><strong>Endogenous binary regressors</strong> &mdash; nonlinear models trigger forbidden regression; LPM + IV works directly</li>
+</ul></div>
+<hr class="detail-sep">
+<p>The advantages of nonlinear binary response models over LPM are <strong>reduced</strong> when:</p>
+<ul>
+    <li><strong>Sparse design matrix:</strong> many regressors relative to observations &mdash; nonlinear models may not converge or be poorly estimated, while LPM always has a closed-form OLS solution.</li>
+    <li><strong>Endogenous binary regressors:</strong> nonlinear models trigger the forbidden regression problem, while LPM + standard IV/2SLS works directly.</li>
+</ul>
+<p>LPM also provides a straightforward interpretation: coefficients <em>are</em> the marginal effects (no need to compute APEs).</p>
+<div class="lifeline"><strong>Key sentence:</strong> LPM is preferred when the design matrix is sparse (nonlinear models may fail to converge) or when there are endogenous binary regressors (avoiding forbidden regression).</div>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- =====================================================
+     3. DISCRETE CHOICE & IIA
+     ===================================================== -->
+<div class="model-group choice">
+<h2>3. Discrete Choice &amp; IIA <span class="section-count">(7 items)</span></h2>
+<div class="model-body">
+
+<details>
+<summary>What is IIA and why is it problematic? <span class="tag hot">4/5</span>
+<span class="years">Asked: 2022, 2023, 2024, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Ratio \(P_j/P_k\) is independent of other alternatives</li>
+<li>Forces <strong>proportional substitution</strong> &mdash; removing one option boosts all others proportionally</li>
+<li>Unrealistic: close substitutes should absorb most switching</li>
+</ul></div>
+<hr class="detail-sep">
+<p><strong>Independence of Irrelevant Alternatives:</strong> In the logit model, the ratio of choice probabilities between any two alternatives is independent of other alternatives:</p>
+<div class="eq">\[\frac{P_j}{P_k} = \frac{e^{V_j}}{e^{V_k}} = e^{V_j - V_k}\]</div>
+<p><strong>Problem:</strong> Removing or changing one alternative reallocates its share <em>proportionally</em> across all remaining alternatives, regardless of similarity. This is unrealistic &mdash; customers from a removed alternative should switch primarily to <em>close substitutes</em>, not equally to all options.</p>
+<div class="lifeline"><strong>Key sentence:</strong> IIA means the ratio of any two choice probabilities is independent of other alternatives. This forces proportional substitution &mdash; removing an alternative increases all others' shares proportionally, regardless of how similar they are.</div>
+</div>
+</details>
+
+<details>
+<summary>Logit gives counter-intuitive predictions: the restaurant/car examples <span class="tag warm">2/5</span>
+<span class="years">Asked: 2024 (cars), 2025 (restaurants)</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Removed/changed alternative's share redistributes <strong>proportionally to all</strong>, not to close substitutes</li>
+<li>Restaurant: budget B gains same proportional share as premium F (wrong)</li>
+<li>Cars: lgc and sgc lose equal fractions when sec gets subsidised (sgc should lose more)</li>
+</ul></div>
+<hr class="detail-sep">
+<p><strong>Restaurant example (2025):</strong> When restaurant T's price rises to 1000 (effectively removed), IIA forces its market share to be redistributed proportionally. The budget restaurant B gains the same <em>proportional</em> increase as the expensive restaurant F &mdash; but intuitively, T's customers (mid-range) should mostly switch to F (a closer substitute), not to B.</p>
+<p><strong>Car example (2024):</strong> A subsidy raises P(sec) from 0.01 to 0.10. By IIA, P(lgc) and P(sgc) must decrease proportionally: both lose the same <em>fraction</em> of their original share. But intuitively, small gas cars (sgc) are closer substitutes to small electric cars (sec) than large gas cars (lgc), so sgc should lose more.</p>
+<div class="lifeline"><strong>Key sentence:</strong> These results are counter-intuitive because IIA forces proportional substitution across all alternatives, when in reality close substitutes (similar in price, size, or quality) should absorb most of the switching.</div>
+</div>
+</details>
+
+<details>
+<summary>How does the mixed logit break IIA and generate realistic substitution? <span class="tag hot">4/5</span>
+<span class="years">Asked: 2022, 2023, 2024, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Integrates over <strong>heterogeneous preferences</strong> \(\omega\) &mdash; different people weight attributes differently</li>
+<li>IIA holds per individual, but <strong>breaks at the population level</strong></li>
+<li>Aggregate substitution flows toward close substitutes naturally</li>
+</ul></div>
+<hr class="detail-sep">
+<p>The mixed logit integrates over <strong>heterogeneous preference parameters \(\omega\)</strong>:</p>
+<div class="eq">\[P(j|v,\eta) = \int \frac{e^{v_j\omega}}{\sum_k e^{v_k\omega}} g(\omega|\eta)\,d\omega\]</div>
+<p>Different individuals weight attributes differently. When an alternative becomes unattractive:</p>
+<ul>
+    <li>Individuals who valued that alternative's distinctive features switch to alternatives with <em>similar</em> features.</li>
+    <li>The aggregate substitution pattern reflects the population distribution of preferences, not a single logit ratio.</li>
+</ul>
+<p>At the individual level, IIA still holds (each person has a logit). But at the <strong>population level</strong>, IIA is broken by the mixing.</p>
+<div class="lifeline"><strong>Key sentence:</strong> Mixed logit breaks population-level IIA by integrating over heterogeneous preferences &mdash; different consumers weight attributes differently, so aggregate substitution flows naturally toward close substitutes rather than proportionally to all alternatives.</div>
+</div>
+</details>
+
+<details>
+<summary>In what sense is the standard logit nested within the mixed logit? <span class="tag warm">3/5</span>
+<span class="years">Asked: 2024, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Logit = mixed logit with a <strong>degenerate</strong> (point mass) mixing distribution</li>
+<li>Special case of <strong>zero preference heterogeneity</strong></li>
+</ul></div>
+<hr class="detail-sep">
+<p>If \(g(\omega|\eta)\) is <strong>degenerate</strong> (a point mass at a single value \(\bar{\omega}\)), then all individuals have identical parameters and the integral collapses to the standard logit:</p>
+<div class="eq">\[P(j) = \int L(j;v;\omega)g(\omega|\eta)\,d\omega \;\xrightarrow{g = \delta_{\bar\omega}}\; L(j;v;\bar\omega) = \frac{e^{v_j\bar\omega}}{\sum_k e^{v_k\bar\omega}}\]</div>
+<p>The logit is the <strong>special case of zero preference heterogeneity</strong>.</p>
+<div class="lifeline"><strong>Key sentence:</strong> The standard logit is nested within the mixed logit as the special case where the mixing distribution is degenerate (all individuals share identical preferences).</div>
+</div>
+</details>
+
+<details>
+<summary>Interpret \(L(j;v;\omega)\) and \(g(\omega|\eta)\); dimension of \(\eta\) <span class="tag warm">2/5</span>
+<span class="years">Asked: 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>\(L\) = conditional logit probability for a <strong>given</strong> individual (known preferences)</li>
+<li>\(g\) = population distribution of tastes (the mixing distribution)</li>
+<li>dim(\(\eta\)) = parameters to characterise \(g\) (e.g., \(2L\) for \(L\) independent normals)</li>
+</ul></div>
+<hr class="detail-sep">
+<ul>
+    <li>\(L(j;v;\omega)\) = the standard logit probability of choosing \(j\), <strong>conditional on</strong> a specific parameter vector \(\omega\). It is the individual's choice probability if their preferences were known.</li>
+    <li>\(g(\omega|\eta)\) = the <strong>mixing distribution</strong> &mdash; the population distribution of preference parameters. It captures unobserved preference heterogeneity.</li>
+    <li><strong>Dimension of \(\eta\):</strong> equals the number of parameters needed to characterise the distribution of \(\omega\). E.g., if \(\omega\) has \(L\) components, each independently normal, then \(\eta\) has \(2L\) elements (mean and variance for each).</li>
+</ul>
+<div class="lifeline"><strong>Key sentence:</strong> L is the conditional logit probability for a given individual; g is the population distribution of tastes; eta parameterises g (e.g., 2L parameters for L independent normals: one mean and one variance each).</div>
+</div>
+</details>
+
+<details>
+<summary>Error components: mixed logit &harr; panel data RE <span class="tag warm">2/5</span>
+<span class="years">Asked: 2022, 2024</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Both use a random individual component to induce <strong>within-unit correlation</strong></li>
+<li>Mixed logit: correlation <strong>across alternatives</strong> (breaks IIA)</li>
+<li>Panel RE: correlation <strong>across time</strong> (motivates GLS)</li>
+</ul></div>
+<hr class="detail-sep">
+<p>Both generate <strong>non-iid covariance structures</strong> that can be exploited:</p>
+<ul>
+    <li><strong>Mixed logit:</strong> Random coefficients \(\mathbf{Z}'\boldsymbol{\mu}_i\) create correlation <em>across alternatives</em> for the same individual. This breaks IIA.</li>
+    <li><strong>Panel data RE:</strong> The individual effect \(\alpha_i\) creates correlation <em>across time periods</em> for the same individual. This motivates GLS/RE estimation.</li>
+</ul>
+<p>In both cases, the &ldquo;random effect&rdquo; induces within-unit correlation that a naive model ignores.</p>
+<div class="lifeline"><strong>Key sentence:</strong> Both models use a random individual-specific component to induce within-unit correlation: across alternatives in mixed logit (breaking IIA) and across time in panel RE (motivating GLS).</div>
+</div>
+</details>
+
+<details>
+<summary>Why is utility correlated across alternatives even with diagonal \(\Sigma_\mu\)? <span class="tag once">1/5</span>
+<span class="years">Asked: 2022</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>The \(\mathbf{Z}\) matrix maps random effects to alternatives &mdash; shared loadings create correlation</li>
+<li>\(\Psi = Z'\Sigma Z + \sigma^2_\varepsilon I\) is non-diagonal even when \(\Sigma\) is diagonal</li>
+</ul></div>
+<hr class="detail-sep">
+<p>In the error components model \(U_i = V'\omega + Z'\mu_i + \varepsilon_i\), the matrix \(\mathbf{Z}\) maps the random effects \(\mu_i\) to alternatives. Even with <strong>independent</strong> random effects (diagonal \(\Sigma\)), if two alternatives share the same random component (same column of \(\mathbf{Z}\) has non-zero entries for both), those alternatives have <strong>correlated utilities</strong>.</p>
+<p>The covariance of the composite error \(\zeta_i = Z'\mu_i + \varepsilon_i\) is \(\Psi = Z'\Sigma Z + \sigma_\varepsilon^2 I\), which is generally non-diagonal even when \(\Sigma\) is diagonal.</p>
+<div class="lifeline"><strong>Key sentence:</strong> The Z matrix maps random effects to alternatives &mdash; even independent random effects create correlated utilities if multiple alternatives load on the same random component.</div>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- =====================================================
+     4. PANEL DATA
+     ===================================================== -->
+<div class="model-group panel">
+<h2>4. Panel Data: FE vs RE <span class="section-count">(12 items)</span></h2>
+<div class="model-body">
+
+<details>
+<summary>Strict exogeneity precludes a lagged dependent variable. True. <span class="tag hot">4/5</span>
+<span class="years">Asked: 2021, 2022, 2024, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li><strong>TRUE.</strong> Current error \(\varepsilon_{it}\) affects \(y_{it}\), which becomes the future regressor \(x_{i,t+1} = y_{it}\)</li>
+<li>So \(\varepsilon_{it}\) is correlated with future \(x\) &rarr; violates strict exogeneity</li>
+</ul></div>
+<hr class="detail-sep">
+<p><strong>TRUE.</strong> Strict exogeneity requires \(\E[\varepsilon_{it}|x_{i1},...,x_{iT},\alpha_i] = 0\) for all \(t\). If \(y_{i,t-1}\) is a regressor, then \(y_{it}\) (which depends on \(\varepsilon_{it}\)) appears as the &ldquo;future regressor&rdquo; \(x_{i,t+1}\). So \(\varepsilon_{it}\) is correlated with future \(x\), violating strict exogeneity.</p>
+<p>More concretely: \(y_{it} = \alpha_i + \beta y_{i,t-1} + \varepsilon_{it}\) means \(y_{it}\) is a function of \(\varepsilon_{it}\). But \(y_{it}\) also appears as \(x_{i,t+1} = y_{it}\). So \(\E[\varepsilon_{it}|x_{i,t+1}] \neq 0\).</p>
+<div class="lifeline"><strong>Key sentence:</strong> With a lagged dependent variable, the current error affects the current outcome, which then becomes a future regressor &mdash; this creates correlation between the error and future regressors, violating strict exogeneity.</div>
+</div>
+</details>
+
+<details>
+<summary>Strict exogeneity does NOT preclude lagged \(x\) variables. True. <span class="tag warm">2/5</span>
+<span class="years">Asked: 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li><strong>TRUE.</strong> Exogenous \(x\) is uncorrelated with \(\varepsilon\) at all periods by assumption</li>
+<li>Problem is specific to lagged \(y\), because \(y\) mechanically depends on the error</li>
+</ul></div>
+<hr class="detail-sep">
+<p><strong>TRUE.</strong> Lagged exogenous variables \(x_{i,t-1}\) can be included. Strict exogeneity requires \(x\) to be uncorrelated with \(\varepsilon\) at <em>all</em> time periods. If \(x\) is truly exogenous (not determined by the outcome \(y\)), then past, present, and future values of \(x\) are all uncorrelated with \(\varepsilon\). The problem with lagged \(y\) is that \(y\) is endogenous by construction &mdash; but \(x\) is not.</p>
+<div class="lifeline"><strong>Key sentence:</strong> Lagged x variables don't violate strict exogeneity because x is assumed exogenous at all time periods. The lagged dependent variable is problematic because y mechanically depends on the error.</div>
+</div>
+</details>
+
+<details>
+<summary>Why is strict exogeneity more tenable given conditioning on \(\alpha_i\)? <span class="tag warm">2/5</span>
+<span class="years">Asked: 2022, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Conditioning on \(\alpha_i\) absorbs the main OVB source (e.g., ability)</li>
+<li>Remaining condition: idiosyncratic shocks \(\varepsilon_{it}\) uncorrelated with \(x\) &mdash; much more plausible</li>
+</ul></div>
+<hr class="detail-sep">
+<p><strong>Empirical example:</strong> Consider wages \(y_{it}\) and union membership \(x_{it}\). Without conditioning on \(\alpha_i\), unobserved ability (part of \(\alpha_i\)) affects both wages and union membership likelihood, making \(x\) correlated with the composite error \(\alpha_i + \varepsilon_{it}\).</p>
+<p>Conditioning on \(\alpha_i\) removes this source of endogeneity. The remaining assumption \(\E[\varepsilon_{it}|x_{i1},...,x_{iT},\alpha_i] = 0\) only requires that idiosyncratic shocks to wages are uncorrelated with union status &mdash; much more plausible than requiring that <em>all</em> unobservables (including ability) are uncorrelated with \(x\).</p>
+<div class="lifeline"><strong>Key sentence:</strong> Conditioning on the individual effect absorbs the main source of omitted variable bias (e.g., ability), making the remaining strict exogeneity condition on the idiosyncratic error much more plausible.</div>
+</div>
+</details>
+
+<details>
+<summary>FE with lagged dependent variable: Nickell bias (fixed \(T\)) <span class="tag warm">3/5</span>
+<span class="years">Asked: 2022, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Within transformation: \(\bar{y}_i\) contains \(y_{it}\) &rarr; mechanical correlation with demeaned lag</li>
+<li>Bias is \(O(1/T)\): persists for fixed \(T\), vanishes as \(T \to \infty\)</li>
+</ul></div>
+<hr class="detail-sep">
+<p>The within transformation creates \(\tilde{y}_{it} = y_{it} - \bar{y}_i\) and \(\tilde{y}_{i,t-1} = y_{i,t-1} - \bar{y}_i\). But \(\bar{y}_i\) contains \(y_{it}\), so the transformed dependent variable is <strong>mechanically correlated</strong> with the transformed lagged regressor through \(\bar{y}_i\).</p>
+<p>This correlation is \(O(1/T)\), so:</p>
+<ul>
+    <li>For <strong>fixed \(T\)</strong>: bias does not vanish as \(N \to \infty\). FE is inconsistent.</li>
+    <li>For <strong>\(T \to \infty\)</strong>: bias vanishes. FE is consistent.</li>
+</ul>
+<div class="lifeline"><strong>Key sentence:</strong> The within transformation creates mechanical correlation between the demeaned lagged dependent variable and the demeaned error through the individual mean, producing an O(1/T) bias that persists for fixed T (Nickell bias).</div>
+</div>
+</details>
+
+<details>
+<summary>Mean-variance trade-off: discarding between variation <span class="tag warm">3/5</span>
+<span class="years">Asked: 2021, 2024, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>FE discards between variation to <strong>eliminate bias</strong> from correlated \(\alpha_i\)</li>
+<li>Cost: <strong>less precise</strong> (throws away information)</li>
+<li>If \(\alpha_i\) uncorrelated with \(x\) (RE holds), FE is consistent but inefficient</li>
+</ul></div>
+<hr class="detail-sep">
+<p>The FE (within) estimator discards all between-group variation \((\bar{y}_i - \bar{y})\) to eliminate \(\alpha_i\). This is a <strong>mean-variance trade-off</strong>:</p>
+<ul>
+    <li><strong>Reduced bias (mean):</strong> If \(\alpha_i\) is correlated with \(x\), the between variation is contaminated. Removing it eliminates this bias.</li>
+    <li><strong>Increased variance:</strong> We throw away information (the between variation), so estimates are less precise.</li>
+</ul>
+<p>If \(\alpha_i\) is actually uncorrelated with \(x\) (RE assumptions hold), FE is consistent but <strong>inefficient</strong> &mdash; RE uses both within and between variation and achieves lower variance.</p>
+<div class="lifeline"><strong>Key sentence:</strong> FE discards between-group variation to eliminate bias from correlated individual effects, at the cost of efficiency &mdash; if the effects are actually uncorrelated with x, this information loss is wasteful.</div>
+</div>
+</details>
+
+<details>
+<summary>RE assumptions: what does \(\E(\alpha_i|\mathbf{x}_i) = 0\) add? <span class="tag warm">3/5</span>
+<span class="years">Asked: 2021, 2023, 2024</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>RE.1 = strict exogeneity (idiosyncratic error uncorrelated with all \(x\), given \(\alpha_i\))</li>
+<li>RE.2 = individual effect \(\alpha_i\) itself uncorrelated with \(x\)</li>
+<li>Together: <strong>more restrictive</strong> than pooled OLS &mdash; rules out all OVB, not just contemporaneous</li>
+</ul></div>
+<hr class="detail-sep">
+<p>The RE estimator requires <strong>two</strong> assumptions beyond pooled OLS:</p>
+<ul>
+    <li><strong>RE.1</strong> (strict exogeneity): \(\E[\varepsilon_{it}|\mathbf{x}_i,\alpha_i] = 0\) &mdash; idiosyncratic error uncorrelated with all regressors, given \(\alpha_i\).</li>
+    <li><strong>RE.2</strong>: \(\E[\alpha_i|\mathbf{x}_i] = 0\) &mdash; the individual effect itself is uncorrelated with regressors.</li>
+</ul>
+<p>Together, these are <strong>more restrictive</strong> than pooled OLS (which only needs contemporaneous exogeneity). RE assumes <em>both</em> time-varying and time-invariant unobservables are uncorrelated with \(x\).</p>
+<div class="lifeline"><strong>Key sentence:</strong> RE.2 adds that the individual effect is uncorrelated with regressors, on top of strict exogeneity &mdash; it rules out any permanent unobserved heterogeneity that is correlated with x.</div>
+</div>
+</details>
+
+<details>
+<summary>RE as intermediate between FE and pooled OLS <span class="tag warm">3/5</span>
+<span class="years">Asked: 2021, 2024, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>FE: full demeaning (\(N\) parameters). OLS: no demeaning (0 parameters). RE: <strong>partial demeaning</strong></li>
+<li>\(\hat\theta \to 1\): RE &rarr; FE. \(\hat\theta \to 0\): RE &rarr; OLS</li>
+<li>Degree depends on ratio \(\sigma^2_\mu / \sigma^2_\varepsilon\)</li>
+</ul></div>
+<hr class="detail-sep">
+<p><strong>FE</strong> treats each \(\alpha_i\) as a separate fixed parameter (\(N\) parameters). <strong>Pooled OLS</strong> ignores them entirely (zero parameters). <strong>RE</strong> assumes \(\alpha_i \sim \text{iid}(0, \sigma^2_\mu)\), allowing them to differ but from a common distribution.</p>
+<p>The RE estimator performs a <strong>partial demeaning</strong>: \(\tilde{y}_{it} = y_{it} - \hat\theta\bar{y}_i\), where \(\hat\theta = 1 - \sigma_\varepsilon / \sqrt{\sigma^2_\varepsilon + T\sigma^2_\mu}\). When \(\sigma^2_\mu \to \infty\), \(\hat\theta \to 1\) and RE \(\to\) FE. When \(\sigma^2_\mu \to 0\), \(\hat\theta \to 0\) and RE \(\to\) OLS.</p>
+<div class="lifeline"><strong>Key sentence:</strong> RE is an intermediate that partially demeans the data &mdash; the degree of demeaning depends on the ratio of individual-effect variance to idiosyncratic variance, nesting both FE (complete demeaning) and pooled OLS (no demeaning) as special cases.</div>
+</div>
+</details>
+
+<details>
+<summary>CRE: equivalence to FE and interpretation <span class="tag warm">3/5</span>
+<span class="years">Asked: 2021, 2023, 2024</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Model \(\alpha_i = \boldsymbol{\xi}'\bar{\mathbf{x}}_i + a_i\) &mdash; allow correlation with \(x\) via time-averages</li>
+<li>\(\hat\beta_{\text{CRE}} = \hat\beta_{\text{FE}}\) &mdash; FE implicitly controls for \(\bar{\mathbf{x}}_i\)</li>
+<li>Testing \(\boldsymbol{\xi} = 0\) = robust Hausman test</li>
+</ul></div>
+<hr class="detail-sep">
+<p>The Correlated Random Effects model writes \(\alpha_i = \boldsymbol{\xi}'\bar{\mathbf{x}}_i + a_i\), allowing \(\alpha_i\) to be correlated with \(x\) through its time-average. The estimating equation becomes:</p>
+<div class="eq">\[y_{it} = \alpha + \boldsymbol{\beta}'\mathbf{x}_{it} + \boldsymbol{\xi}'\bar{\mathbf{x}}_i + a_i + \varepsilon_{it}\]</div>
+<p><strong>Key result:</strong> \(\hat{\boldsymbol{\beta}}_{\text{CRE}} = \hat{\boldsymbol{\beta}}_{\text{FE}}\). This provides an important interpretation:</p>
+<ul>
+    <li>FE is implicitly <strong>controlling for the individual-level average</strong> \(\bar{\mathbf{x}}_i\) when estimating the within-individual effect of \(\mathbf{x}_{it}\).</li>
+    <li>Testing \(\boldsymbol{\xi} = 0\) is equivalent to the Hausman test.</li>
+</ul>
+<div class="lifeline"><strong>Key sentence:</strong> CRE models the individual effect as a function of the time-averaged regressors. Its slope estimate equals FE, revealing that FE implicitly controls for individual-level averages. Testing xi=0 is a robust version of the Hausman test.</div>
+</div>
+</details>
+
+<details>
+<summary>Hausman test: three equivalent formulations and which is preferred <span class="tag warm">3/5</span>
+<span class="years">Asked: 2021, 2024</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Three forms: (1) \(\beta_{\text{FE}} = \beta_{\text{RE}}\), (2) \(\beta_{\text{FE}} = \beta_{\text{B}}\), (3) \(\boldsymbol{\xi} = 0\) in CRE</li>
+<li><strong>Third is preferred</strong> &mdash; standard regression test, accommodates robust SEs</li>
+<li>Traditional Hausman requires homoskedasticity</li>
+</ul></div>
+<hr class="detail-sep">
+<p>Three equivalent tests for FE vs RE:</p>
+<ol>
+    <li>\(H_0: \boldsymbol{\beta}_{\text{FE}} = \boldsymbol{\beta}_{\text{RE}}\) (compare within and RE estimators)</li>
+    <li>\(H_0: \boldsymbol{\beta}_{\text{FE}} = \boldsymbol{\beta}_{\text{B}}\) (compare within and between estimators)</li>
+    <li>\(H_0: \boldsymbol{\xi} = 0\) in the CRE equation (test whether \(\bar{\mathbf{x}}_i\) matters)</li>
+</ol>
+<p><strong>The third formulation is preferred</strong> because it is a standard Wald/t-test on regression coefficients, which can easily accommodate <strong>robust standard errors</strong> (heteroskedasticity, serial correlation). The traditional Hausman test (form 1) requires homoskedastic errors for valid inference.</p>
+<div class="lifeline"><strong>Key sentence:</strong> The CRE formulation (testing xi=0) is preferred because it is a standard regression test that accommodates robust standard errors, while the traditional Hausman test requires homoskedasticity.</div>
+</div>
+</details>
+
+<details>
+<summary>In what sense is OLS inefficient relative to RE? <span class="tag warm">2/5</span>
+<span class="years">Asked: 2021, 2022</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Composite error \(w_{it} = \alpha_i + \varepsilon_{it}\) is correlated within individuals &mdash; <strong>non-spherical</strong></li>
+<li>OLS ignores this; RE/GLS optimally exploits it via partial demeaning</li>
+</ul></div>
+<hr class="detail-sep">
+<p>The composite error \(w_{it} = \alpha_i + \varepsilon_{it}\) has a <strong>non-spherical covariance matrix</strong>: observations within the same individual are correlated (both contain \(\alpha_i\)). OLS ignores this structure, treating all observations as independent.</p>
+<p>RE (= GLS) <strong>optimally exploits</strong> this structure through partial demeaning, achieving lower variance. By the Gauss-Markov theorem for GLS, RE is the most efficient linear unbiased estimator given the error structure.</p>
+<div class="lifeline"><strong>Key sentence:</strong> OLS ignores the within-individual correlation created by the individual effect. RE/GLS exploits this known error structure through partial demeaning, achieving lower variance.</div>
+</div>
+</details>
+
+<details>
+<summary>In what sense is the RE estimator overidentified? <span class="tag warm">2/5</span>
+<span class="years">Asked: 2021</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Both <strong>within</strong> and <strong>between</strong> variation independently identify \(\beta\)</li>
+<li>Two sources for one parameter = overidentified &rarr; enables Hausman test</li>
+</ul></div>
+<hr class="detail-sep">
+<p>RE uses <strong>both</strong> within-group and between-group variation to estimate \(\beta\):</p>
+<ul>
+    <li>Within variation alone identifies \(\beta\) (that's the FE estimator).</li>
+    <li>Between variation also identifies \(\beta\) (that's the between estimator).</li>
+</ul>
+<p>Having <strong>two independent sources of identification</strong> for the same parameter means the model is overidentified. The Hausman test exploits this &mdash; if both sources give the same answer, RE assumptions are supported.</p>
+<div class="lifeline"><strong>Key sentence:</strong> RE is overidentified because both within and between variation independently identify beta &mdash; the Hausman test checks whether these two identification strategies agree.</div>
+</div>
+</details>
+
+<details>
+<summary>Why is RE inconsistency small relative to pooled OLS? <span class="tag once">1/5</span>
+<span class="years">Asked: 2021</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>RE partial demeaning removes fraction \(\hat\theta\) of between-group bias</li>
+<li>Pooled OLS retains <strong>all</strong> of it &mdash; so RE bias is always smaller</li>
+</ul></div>
+<hr class="detail-sep">
+<p>The RE transformation partially demeans: \(\tilde{y}_{it} = y_{it} - \hat\theta\bar{y}_i\). This removes a fraction \(\hat\theta\) of the between-group contamination from \(\alpha_i\).</p>
+<p>When \(\E[\alpha_i|\mathbf{x}_i] \neq 0\) (RE assumption violated), the between-group variation is biased. RE removes \(\hat\theta\) of this bias, while pooled OLS retains <strong>all</strong> of it. So RE's inconsistency is a fraction \((1-\hat\theta)\) of the full bias, which is smaller than pooled OLS's full bias.</p>
+<div class="lifeline"><strong>Key sentence:</strong> RE partially demeans the data, removing a fraction of the between-group bias. Even when RE assumptions fail, it removes more of the omitted variable bias than pooled OLS, which uses the fully contaminated data.</div>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- =====================================================
+     5. BAYESIAN METHODS
+     ===================================================== -->
+<div class="model-group bayes">
+<h2>5. Bayesian Methods <span class="section-count">(7 items)</span></h2>
+<div class="model-body">
+
+<details>
+<summary>Posterior components A, B, C in the hierarchical model <span class="tag hot">4/5</span>
+<span class="years">Asked: 2021, 2023, 2024, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li><strong>A</strong> = likelihood (within-group data fit)</li>
+<li><strong>B</strong> = prior on group means (between-group shrinkage &mdash; links to FE vs RE)</li>
+<li><strong>C</strong> = hyperpriors on global parameters (\(\psi, \tau^2, \sigma^2\))</li>
+</ul></div>
+<hr class="detail-sep">
+<p>The posterior \(p(\mu_1,...,\mu_J,\psi,\tau^2,\sigma^2|\mathbf{y}) \propto \mathcal{A} \times \mathcal{B} \times \mathcal{C}\):</p>
+<ul>
+    <li><strong>A = \(\prod_{j}\prod_{i} p(y_{ij}|\mu_j,\sigma^2)\)</strong> &mdash; the <strong>likelihood</strong>. Probability of data given group means and common variance. Captures <em>within-group</em> sampling variability.</li>
+    <li><strong>B = \(\prod_j p(\mu_j|\psi,\tau^2)\)</strong> &mdash; the <strong>prior on group means</strong>. How group-specific parameters vary around the global mean. Captures <em>between-group</em> variability. This is the key component linking to FE vs RE.</li>
+    <li><strong>C = \(p(\psi)p(\tau^2)p(\sigma^2)\)</strong> &mdash; the <strong>hyperpriors</strong>. Prior beliefs about the global mean, between-group variance, and within-group variance.</li>
+</ul>
+<div class="lifeline"><strong>Key sentence:</strong> A is the likelihood (within-group fit), B is the prior on group means (between-group shrinkage &mdash; connects to FE vs RE), C is the hyperprior on global parameters.</div>
+</div>
+</details>
+
+<details>
+<summary>How does B relate to the FE vs RE distinction? <span class="tag hot">4/5</span>
+<span class="years">Asked: 2021, 2023, 2024, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>\(\tau^2 \to \infty\) (diffuse B): group means unrestricted &rarr; <strong>fixed effects</strong></li>
+<li>\(\tau^2\) finite: group means shrunk toward global mean &rarr; <strong>random effects</strong></li>
+<li>FE and RE are <strong>endpoints on a continuum</strong>, not a dichotomy</li>
+</ul></div>
+<hr class="detail-sep">
+<p>\(\mathcal{B} = \prod_j p(\mu_j|\psi,\tau^2)\) specifies a distribution for the group means.</p>
+<ul>
+    <li>If \(\tau^2 \to \infty\) (diffuse prior): group means are essentially <strong>unrestricted</strong> &rarr; this corresponds to <strong>fixed effects</strong> (each \(\mu_j\) freely estimated).</li>
+    <li>If \(\tau^2\) is finite: group means are <strong>shrunk toward</strong> the global mean \(\psi\) &rarr; this corresponds to <strong>random effects</strong> (pooling information across groups).</li>
+</ul>
+<p>The Bayesian framework makes FE and RE <strong>extreme points on a continuum</strong>, with \(\tau^2\) controlling the degree of shrinkage.</p>
+<div class="lifeline"><strong>Key sentence:</strong> B controls the degree of shrinkage of group means toward the global mean. Diffuse B (large tau-squared) gives FE-like estimates; concentrated B gives RE-like shrinkage. The Bayesian framework makes FE/RE a continuum, not a dichotomy.</div>
+</div>
+</details>
+
+<details>
+<summary>In Bayesian panel data, the classical FE vs RE dichotomy is irrelevant <span class="tag warm">3/5</span>
+<span class="years">Asked: 2021, 2023</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>\(\alpha_i\) is <strong>always random</strong> in Bayesian framework (always has a prior)</li>
+<li>Diffuse prior &rarr; FE-like; informative prior &rarr; RE-like; data adjudicates</li>
+</ul></div>
+<hr class="detail-sep">
+<p><strong>TRUE.</strong> In the Bayesian framework, \(\alpha_i\) is <em>always</em> treated as a random variable with a prior distribution. The classical distinction &mdash; FE (fixed parameters) vs RE (drawn from a distribution) &mdash; dissolves.</p>
+<ul>
+    <li>A diffuse prior on \(\alpha_i\) gives FE-like results (minimal shrinkage).</li>
+    <li>An informative prior gives RE-like shrinkage.</li>
+    <li>The <strong>data determines</strong> the relative weight through the posterior.</li>
+</ul>
+<div class="lifeline"><strong>Key sentence:</strong> In the Bayesian approach, individual effects always have a prior, making FE and RE endpoints on a shrinkage continuum rather than a binary modelling choice. The data adjudicates through the posterior.</div>
+</div>
+</details>
+
+<details>
+<summary>What is empirical Bayes and how does it help? <span class="tag warm">2/5</span>
+<span class="years">Asked: 2021</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Replace hyperparameters with <strong>point estimates</strong> (MLE from marginal likelihood)</li>
+<li>Avoids specifying hyperpriors; simpler; still gives shrinkage</li>
+<li>Cost: understates posterior uncertainty</li>
+</ul></div>
+<hr class="detail-sep">
+<p>Full Bayes requires specifying hyperpriors for all hyperparameters (\(\psi, \tau^2\)) and computing the full posterior &mdash; often computationally demanding.</p>
+<p><strong>Empirical Bayes</strong> replaces hyperparameters with <strong>point estimates</strong> (e.g., MLE or method of moments from the marginal likelihood), then computes the posterior conditional on these estimates.</p>
+<ul>
+    <li><strong>Advantage:</strong> avoids specifying hyperpriors; simpler computation; still provides shrinkage.</li>
+    <li><strong>Cost:</strong> understates posterior uncertainty (treats estimated hyperparameters as known).</li>
+</ul>
+<div class="lifeline"><strong>Key sentence:</strong> Empirical Bayes estimates the hyperparameters from the data (via marginal likelihood) rather than specifying hyperpriors, simplifying computation while preserving the shrinkage property of the Bayesian approach.</div>
+</div>
+</details>
+
+<details>
+<summary>Data augmentation: probit vs mixed logit <span class="tag warm">2/5</span>
+<span class="years">Asked: 2021</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li><strong>Probit:</strong> introduce latent \(z_i\) &rarr; makes posterior <em>conditionally conjugate</em> (normal-linear)</li>
+<li><strong>Mixed logit:</strong> introduce individual \(\beta_i\) &rarr; breaks high-dim integral into tractable conditionals</li>
+<li>Both use Gibbs sampling but solve different problems</li>
+</ul></div>
+<hr class="detail-sep">
+<p><strong>Probit:</strong> Introduce latent \(z_i \sim N(\mathbf{x}'_i\boldsymbol{\beta}, 1)\) where \(y_i = \mathbf{1}(z_i > 0)\). Given \(z\), the posterior \(p(\boldsymbol{\beta}|z)\) is a standard normal-linear regression (conjugate). Given \(\boldsymbol{\beta}\), sampling \(z\) is truncated normal. The Gibbs sampler alternates between two <strong>easy</strong> steps.</p>
+<p><strong>Mixed logit:</strong> The dimensionality problem is the multivariate integral over the mixing distribution. Data augmentation introduces the individual-level parameters \(\boldsymbol{\beta}_i\) as latent, making conditional steps tractable.</p>
+<p><strong>Key distinction:</strong> For the probit, data augmentation makes the likelihood <em>conditionally conjugate</em>. For the mixed logit, it breaks a high-dimensional integral into lower-dimensional conditional distributions.</p>
+<div class="lifeline"><strong>Key sentence:</strong> In the probit, data augmentation introduces latent continuous variables to make the posterior conjugate. In the mixed logit, it introduces individual-level parameters to decompose an intractable high-dimensional integral into tractable conditional steps.</div>
+</div>
+</details>
+
+<details>
+<summary>Beta-Bernoulli: posterior mean as weighted average <span class="tag warm">2/5</span>
+<span class="years">Asked: 2022, 2023</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Posterior mean = weighted average of <strong>MLE</strong> (\(s/n\)) and <strong>prior mean</strong> (\(\alpha/(\alpha+\beta)\))</li>
+<li>Weights proportional to sample size \(n\) vs prior strength \(\alpha+\beta\)</li>
+</ul></div>
+<hr class="detail-sep">
+<p>Prior: \(\theta \sim \text{Beta}(\alpha,\beta)\). Data: \(s\) successes in \(n\) trials. Posterior: \(\theta|\text{data} \sim \text{Beta}(\alpha+s, \beta+n-s)\).</p>
+<p>Posterior mean:</p>
+<div class="eq">\[\E[\theta|\text{data}] = \frac{\alpha+s}{\alpha+\beta+n} = \underbrace{\frac{n}{\alpha+\beta+n}}_{\text{data weight}} \cdot \underbrace{\frac{s}{n}}_{\text{MLE}} + \underbrace{\frac{\alpha+\beta}{\alpha+\beta+n}}_{\text{prior weight}} \cdot \underbrace{\frac{\alpha}{\alpha+\beta}}_{\text{prior mean}}\]</div>
+<p>A <strong>weighted average</strong> of the MLE and the prior mean, with weights proportional to sample size \(n\) and prior precision \(\alpha+\beta\).</p>
+<div class="lifeline"><strong>Key sentence:</strong> The posterior mean is a weighted average of the MLE (s/n) and the prior mean (alpha/(alpha+beta)), with weights proportional to sample size and prior strength. More data shifts the weight toward the MLE.</div>
+</div>
+</details>
+
+<details>
+<summary>Interpretation of Beta hyperparameters \(\alpha\) and \(\beta\) <span class="tag warm">2/5</span>
+<span class="years">Asked: 2022</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>\(\alpha\) = pseudo-successes, \(\beta\) = pseudo-failures</li>
+<li>\(\alpha + \beta\) = prior strength; \(\alpha/(\alpha+\beta)\) = prior mean</li>
+</ul></div>
+<hr class="detail-sep">
+<ul>
+    <li>\(\alpha\) and \(\beta\) act as <strong>&ldquo;pseudo-counts&rdquo;</strong>: \(\alpha\) = prior successes, \(\beta\) = prior failures.</li>
+    <li>\(\alpha + \beta\) = <strong>prior strength</strong> (larger = more informative/concentrated prior).</li>
+    <li>\(\alpha/(\alpha+\beta)\) = <strong>prior mean</strong> (prior belief about the probability).</li>
+</ul>
+<div class="lifeline"><strong>Key sentence:</strong> Alpha and beta are pseudo-counts encoding prior beliefs: alpha prior successes, beta prior failures. Their sum controls how strongly the prior influences the posterior relative to the data.</div>
+</div>
+</details>
+
+</div>
+</div>
+
+<!-- =====================================================
+     6. ML: TREES & FORESTS
+     ===================================================== -->
+<div class="model-group ml">
+<h2>6. ML: Trees &amp; Forests <span class="section-count">(11 items)</span></h2>
+<div class="model-body">
+
+<details>
+<summary>Recursive binary splitting is greedy (not globally optimal). True. <span class="tag hot">4/5</span>
+<span class="years">Asked: 2022, 2023, 2024, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li><strong>TRUE.</strong> Each split is locally optimal &mdash; doesn't consider impact on future splits</li>
+<li>Global optimisation is NP-hard; greedy is a practical heuristic</li>
+</ul></div>
+<hr class="detail-sep">
+<p><strong>TRUE.</strong> At each node, the algorithm picks the variable and split point that achieve the greatest reduction in SSE <em>at that node</em>. This is a <strong>locally optimal</strong> decision that does not account for how current splits affect future ones.</p>
+<p>Finding the globally optimal partition is NP-hard, so the greedy heuristic is a practical necessity. The resulting tree depends on the order of splits &mdash; a suboptimal early split can lock the tree into a bad structure.</p>
+<div class="lifeline"><strong>Key sentence:</strong> Recursive binary splitting is greedy because it optimises each split independently without considering its impact on future splits. Global optimisation is NP-hard, making the greedy approach a necessary heuristic.</div>
+</div>
+</details>
+
+<details>
+<summary>How does the tree algorithm choose which variable goes at the root? <span class="tag warm">2/5</span>
+<span class="years">Asked: 2022</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Try all variables \(k\) and split points \(s\); pick the \((k^*, s^*)\) with greatest <strong>SSE reduction</strong></li>
+</ul></div>
+<hr class="detail-sep">
+<p>For every candidate variable \(k\) and split point \(s\), compute the <strong>reduction in sum of squared errors</strong> from splitting the data into two groups. Place the \((k^*, s^*)\) combination achieving the <strong>greatest SSE reduction</strong> at the root.</p>
+<p>The variable at the root is the one that best separates the data into two groups with the most homogeneous outcomes &mdash; it has the highest explanatory power for the first binary partition.</p>
+<div class="lifeline"><strong>Key sentence:</strong> The root variable is the one whose best split produces the largest reduction in sum of squared errors, making it the single most informative first partition of the data.</div>
+</div>
+</details>
+
+<details>
+<summary>Trees as an alternative to nearest neighbours <span class="tag once">1/5</span>
+<span class="years">Asked: 2022</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Both nonparametric, but trees define nearness by <strong>relevant interactions</strong> (not Euclidean distance)</li>
+<li>Trees auto-select variables and handle mixed types; give piecewise-constant predictions</li>
+</ul></div>
+<hr class="detail-sep">
+<p>Both are <strong>nonparametric</strong> methods estimating conditional expectations without assuming functional form. Key differences:</p>
+<ul>
+    <li>Trees define &ldquo;nearness&rdquo; by <strong>relevant variable interactions</strong> (data-driven), not Euclidean distance.</li>
+    <li>Trees <strong>automatically select</strong> relevant variables (irrelevant ones are never split on).</li>
+    <li>Trees handle mixed data types (continuous + categorical) naturally.</li>
+    <li>Trees give <strong>piecewise-constant</strong> (discontinuous) predictions; kNN can be smoother.</li>
+</ul>
+<div class="lifeline"><strong>Key sentence:</strong> Both are nonparametric, but trees adaptively define neighbourhoods based on the data's structure rather than using a fixed distance metric, automatically selecting relevant variables and handling mixed data types.</div>
+</div>
+</details>
+
+<details>
+<summary>Random forests reduce variance through two mechanisms <span class="tag hot">5/5</span>
+<span class="years">Asked: 2021, 2022, 2023, 2024, 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li><strong>Bagging:</strong> average many trees to reduce variance</li>
+<li><strong>Random feature selection:</strong> decorrelates trees so averaging is more effective</li>
+<li>Without decorrelation, all trees split on the same dominant predictor &rarr; averaging gains limited</li>
+</ul></div>
+<hr class="detail-sep">
+<p>Two mechanisms:</p>
+<ol>
+    <li><strong>Bootstrap aggregation (bagging):</strong> Grow each tree on a bootstrap sample, then average predictions. Averaging \(B\) estimates reduces variance (by a factor related to \(B\) and tree correlation).</li>
+    <li><strong>Random feature selection:</strong> At each split, only a random subset of \(m \ll p\) features is considered. This <strong>decorrelates</strong> the trees (they don't all split on the same dominant variable), making the variance reduction from averaging more effective.</li>
+</ol>
+<p>Without random feature selection, all trees would tend to look similar (all splitting on the same strong predictor), limiting the benefit of averaging.</p>
+<div class="lifeline"><strong>Key sentence:</strong> Bagging reduces variance by averaging, but trees built on the same features are correlated (limiting gains). Random feature selection decorrelates the trees, making the averaging dramatically more effective.</div>
+</div>
+</details>
+
+<details>
+<summary>Bias-variance trade-off: single tree vs random forest <span class="tag warm">2/5</span>
+<span class="years">Asked: 2022</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li><strong>Single tree:</strong> tune depth/pruning to balance bias vs variance</li>
+<li><strong>Forest:</strong> grow deep trees (low bias) + average many decorrelated trees (low variance)</li>
+<li>Forests <strong>decompose</strong> the trade-off: trees handle bias, ensemble handles variance</li>
+</ul></div>
+<hr class="detail-sep">
+<p><strong>Single tree:</strong> Use hyperparameters (depth, minimum leaf size, pruning) to control complexity. Deep trees have <em>low bias but high variance</em> (overfit); shallow trees have <em>high bias but low variance</em>.</p>
+<p><strong>Random forest:</strong> Grow deep trees (low bias, high variance individually) and average them. The averaging + decorrelation reduces variance <em>without</em> increasing bias.</p>
+<p>The key insight: forests <strong>decompose</strong> the trade-off. Individual trees handle bias (grow deep), the ensemble handles variance (average + decorrelate).</p>
+<div class="lifeline"><strong>Key sentence:</strong> Single trees manage the trade-off via depth/pruning. Forests separate the two: grow deep trees for low bias, then average many decorrelated trees to control variance. This achieves low bias AND low variance simultaneously.</div>
+</div>
+</details>
+
+<details>
+<summary>What does &ldquo;honesty&rdquo; mean for a tree? <span class="tag hot">4/5</span>
+<span class="years">Asked: 2023, 2024 (x2), 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Each observation used for <strong>either</strong> placing splits <strong>or</strong> estimating leaf values, <strong>not both</strong></li>
+<li>Prevents <strong>adaptive bias</strong>: splits chosen for large effects also inflate leaf estimates</li>
+</ul></div>
+<hr class="detail-sep">
+<p>A tree is <strong>honest</strong> if, for each training observation \(i\), it is only used for <em>one</em> of two purposes:</p>
+<ol>
+    <li>Deciding <strong>where to place splits</strong> (tree structure), OR</li>
+    <li>Estimating the <strong>within-leaf treatment effect/mean</strong> (leaf values).</li>
+</ol>
+<p><strong>Not both.</strong> Typically, one subsample determines structure, another estimates leaf values.</p>
+<p><strong>Why it matters:</strong> Without honesty, splits are chosen to create leaves with large apparent effects, which also inflates the leaf estimates (adaptive bias). Honesty prevents the same data from influencing both the partition and the estimates.</p>
+<div class="lifeline"><strong>Key sentence:</strong> Honesty means each observation is used either for placing splits or for estimating leaf values, not both. This prevents adaptive bias where split selection inflates the apparent treatment effects within leaves.</div>
+</div>
+</details>
+
+<details>
+<summary>RF vs GRF: why individual tree predictions are inappropriate for GRF <span class="tag warm">3/5</span>
+<span class="years">Asked: 2024 (x2), 2025</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>RF: trees make predictions (leaf averages) &rarr; forest averages them</li>
+<li>GRF: trees define <strong>neighbourhoods</strong> (who is similar to target) &rarr; forest solves local estimating equation</li>
+<li>No &ldquo;individual tree prediction&rdquo; exists in GRF</li>
+</ul></div>
+<hr class="detail-sep">
+<p>In a <strong>standard RF</strong>, the prediction is the average of individual tree predictions: each tree makes a point estimate (leaf average) and the forest averages these.</p>
+<p>In a <strong>GRF</strong>, individual trees do <em>not</em> make predictions. They define <strong>neighbourhoods</strong> &mdash; which observations fall in the same leaf as the target point \(x\). The forest then combines all trees' neighbourhoods into a <strong>weighting function</strong> and solves a local estimating equation using these weights.</p>
+<p>So asking for &ldquo;individual tree predictions&rdquo; is inappropriate for GRF because the trees' role is to define similarity, not to predict.</p>
+<div class="lifeline"><strong>Key sentence:</strong> In GRF, trees define adaptive neighbourhoods (which observations are similar to the target), not predictions. The forest combines these neighbourhoods into weights for solving a local estimating equation &mdash; there is no &ldquo;individual tree prediction&rdquo; to average.</div>
+</div>
+</details>
+
+<details>
+<summary>Genesis of random forests: why they were developed <span class="tag warm">3/5</span>
+<span class="years">Asked: 2022, 2023, 2024</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li><strong>Nonlinearity:</strong> CEF is often nonlinear &mdash; trees handle this nonparametrically</li>
+<li><strong>Dimensionality:</strong> many regressors &rarr; random feature subsets reduce effective dimension</li>
+<li><strong>Instability:</strong> single trees are high-variance &rarr; bagging + decorrelation stabilises</li>
+</ul></div>
+<hr class="detail-sep">
+<p>Random forests arose from three interconnected problems:</p>
+<ol>
+    <li><strong>Departure from linearity:</strong> The assumption that \(\E[Y|X]\) is linear in \(X\) is often wrong. Trees address this nonparametrically.</li>
+    <li><strong>Dimensionality:</strong> When the number of regressors \(p\) is large relative to sample size \(n\), linear models overfit. Trees perform automatic variable selection; random feature subsets at each split further reduce effective dimensionality.</li>
+    <li><strong>Variance of single trees:</strong> Individual trees are unstable (small data changes produce very different trees). Bagging + decorrelation via random features stabilises predictions.</li>
+</ol>
+<div class="lifeline"><strong>Key sentence:</strong> Random forests address three problems simultaneously: nonlinearity (trees are nonparametric), high dimensionality (random feature selection), and instability of single trees (averaging decorrelated trees reduces variance).</div>
+</div>
+</details>
+
+<details>
+<summary>Random forests and non-iid data <span class="tag warm">2/5</span>
+<span class="years">Asked: 2022</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Bootstrap assumes <strong>iid</strong> &mdash; breaks the dependence structure in panel/time series data</li>
+<li>Leads to underestimated uncertainty and potential overfitting</li>
+</ul></div>
+<hr class="detail-sep">
+<p>The bootstrap in random forests <strong>assumes iid observations</strong>. With non-iid data (time series, panel data, spatial dependence), drawing iid bootstrap samples <strong>destroys the dependence structure</strong>.</p>
+<p>This leads to:</p>
+<ul>
+    <li>Underestimation of prediction uncertainty.</li>
+    <li>Potential overfitting (the bootstrap doesn't replicate the true sampling variability).</li>
+    <li>Invalid confidence intervals.</li>
+</ul>
+<div class="lifeline"><strong>Key sentence:</strong> Random forests assume iid data for the bootstrap. With dependent observations (panel, time series), the bootstrap breaks the dependence structure, underestimating uncertainty and potentially overfitting.</div>
+</div>
+</details>
+
+<details>
+<summary>Causal tree vs prediction tree: how do they differ? <span class="tag warm">3/5</span>
+<span class="years">Asked: 2023, 2024</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li>Prediction tree minimises <strong>outcome MSE</strong>; causal tree minimises <strong>treatment-effect MSE</strong></li>
+<li>Causal tree requires <strong>honesty</strong> + <strong>three-way data split</strong> (structure / estimation / test)</li>
+</ul></div>
+<hr class="detail-sep">
+<p><strong>Prediction tree:</strong> Splits to minimise prediction MSE for the outcome: \(\E[\text{MSE}_\mu]\). The goal is to predict \(Y\) well.</p>
+<p><strong>Causal tree:</strong> Splits to maximise <strong>treatment effect heterogeneity</strong>: \(\E[\text{MSE}_\tau]\). The goal is to find subgroups where the treatment effect \(\tau(x)\) differs most.</p>
+<p>Key differences:</p>
+<ul>
+    <li>Causal trees use a <strong>separate estimation sample</strong> (honesty) to avoid adaptive bias.</li>
+    <li>The criterion optimises <strong>treatment effect MSE</strong>, not outcome MSE.</li>
+    <li>A <strong>three-way split</strong>: training data builds the tree, estimation data fills the leaves, test data evaluates performance.</li>
+</ul>
+<div class="lifeline"><strong>Key sentence:</strong> Prediction trees minimise outcome MSE; causal trees minimise treatment-effect MSE. Causal trees additionally require honesty (separate samples for structure vs estimation) and a three-way data split to prevent adaptive bias.</div>
+</div>
+</details>
+
+<details>
+<summary>Train/test split and further splitting of training data <span class="tag warm">2/5</span>
+<span class="years">Asked: 2021, 2024</span></summary>
+<div class="answer">
+<div class="flash"><ul>
+<li><strong>Train/test:</strong> evaluate on unseen data to detect overfitting</li>
+<li><strong>Further split training</strong> into structure + estimation samples &rarr; ensures honesty</li>
+<li>Prevents the same observations from influencing both tree shape and leaf estimates</li>
+</ul></div>
+<hr class="detail-sep">
+<p><strong>Train/test split:</strong> The model's performance should be evaluated on data it hasn't seen, to detect overfitting. The test set \(\mathcal{S}^{te}\) is held out for unbiased evaluation.</p>
+<p><strong>Further splitting the training data:</strong> For causal/honest trees, the training data is further split into:</p>
+<ul>
+    <li><strong>Structure sample:</strong> determines where to place splits.</li>
+    <li><strong>Estimation sample:</strong> estimates leaf values (treatment effects / means).</li>
+</ul>
+<p>This prevents the same observations from influencing both the tree structure and the leaf estimates, reducing <strong>adaptive bias</strong>.</p>
+<div class="lifeline"><strong>Key sentence:</strong> The train/test split prevents overfitting. Further splitting the training data into structure and estimation samples ensures honesty &mdash; the observations used to decide splits don't influence the leaf estimates.</div>
+</div>
+</details>
+
+</div>
+</div>
+
+<footer>
+    <p>Extracted from R301B exams 2021&ndash;2025 &bull; 47 conceptual items across 6 categories</p>
+    <p style="margin-top:0.3rem;">Focus on <span class="tag hot" style="font-size:0.7rem;">4&ndash;5/5</span> items first &mdash; these appear nearly every year</p>
+</footer>
+
+</div>
+</body>
+</html>
